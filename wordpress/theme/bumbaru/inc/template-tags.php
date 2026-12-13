@@ -420,6 +420,10 @@ function bu_product_card( $product, $eager = false, $with_tags = false, $motiv =
 	$url    = $motiv ? $motiv['url'] : get_permalink( $product->get_id() );
 	$img    = $motiv ? $motiv['img'] : bu_card_img( $product );
 	$svg    = $motiv ? $motiv['svg'] : '';
+	// Ukras sa imenom ili set bez fotografije: crtež ukrasa (kao pregled uživo) umesto „Fotografija uskoro”.
+	if ( ! $svg && ! $img && function_exists( 'bumbaru_card_preview_svg' ) ) {
+		$svg = bumbaru_card_preview_svg( $product );
+	}
 	$price  = bu_price_html( $product );
 	$custom = bu_pmeta( $product, 'custom' );
 	$type   = bu_config_type( $product );

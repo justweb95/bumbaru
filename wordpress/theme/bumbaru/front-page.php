@@ -8,7 +8,7 @@ $faq = array(
 	array( 'q' => 'Kako se poručuje?', 'a' => 'Izaberite proizvod, upišite ime ili izaberite boju i kliknite „Poruči preko sajta”: upišete ime, adresu i telefon i potvrdite porudžbinu, bez naloga. Ili kliknite „Poruči preko Messengera”, pa se poruka sa vašim izborom složi sama. <a href="' . esc_url( bu_page_url( 'pomoc' ) ) . '#kako-poruciti">Više u Pomoći</a>' ),
 	array( 'q' => 'Kako se plaća?', 'a' => 'Pouzećem, kuriru kad paket stigne. Kartica i nalog nisu potrebni. <a href="' . esc_url( bu_page_url( 'pomoc' ) ) . '#placanje">Više u Pomoći</a>' ),
 	array( 'q' => 'Koliko košta dostava?', 'a' => 'Za porudžbine od ' . bu_free_ship_label() . ' dostava je besplatna, a ispod toga je plaćate kuriru po cenovniku Post Express-a. Paket stiže za 1–2 radna dana od slanja. <a href="' . esc_url( bu_page_url( 'pomoc' ) ) . '#dostava">Više u Pomoći</a>' ),
-	array( 'q' => 'Kada stiže?', 'a' => 'Proizvodi sa imenom se prave 1–2 radna dana, a kurir nosi 1–2 radna dana. <a href="' . esc_url( bu_page_url( 'pomoc' ) ) . '#rokovi">Više u Pomoći</a>' ),
+	array( 'q' => 'Kada stiže?', 'a' => 'Proizvodi sa imenom se prave 1–2 radna dana, a kurir nosi još 1–2 radna dana. <a href="' . esc_url( bu_page_url( 'pomoc' ) ) . '#rokovi">Više u Pomoći</a>' ),
 	array( 'q' => 'Mogu li ime da napišem ćirilicom?', 'a' => 'Možete. Štampamo tačno kako upišete, latinicom ili ćirilicom.' ),
 	array( 'q' => 'Mogu li da pošaljem poklon na drugu adresu?', 'a' => 'Možete, ali primalac plaća kuriru, jer je plaćanje pouzećem.' ),
 	array( 'q' => 'Mogu li da vratim proizvod?', 'a' => 'Proizvode bez imena u roku od 14 dana od prijema. Proizvode sa imenom samo zbog greške ili oštećenja. <a href="' . esc_url( bu_page_url( 'pomoc' ) ) . '#reklamacije-i-povracaj">Više u Pomoći</a>' ),
