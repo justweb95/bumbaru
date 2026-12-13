@@ -103,8 +103,7 @@ Novo u 2.7 (13. 12. 2026)
     fotografiji; ranije je ćirilica u 3MF-u izlazila drugim fontom.
   • Pikselasta slova: pukotine su sada urezane u 3D model (širina ~0,6 mm, kroz sloj slova se vidi osnova),
     isti raspored kao u pregledu; u pregledu su pukotine u boji osnove.
-  • U porudžbini uz privezak i ukras: „Preuzmi 3MF” i novo „Preuzmi STL” (zip, jedan STL po boji).
-    U Generator modela → Za štampu takođe „Skini STL”.
+  • U porudžbini uz privezak i ukras ostaje „Preuzmi 3MF” (gotov fajl za štampu, sve boje u jednom fajlu).
 – Modlice: gotovi fajlovi za štampu uz porudžbinu.
   • Uz svaku stavku sa modlicama (pojedinačne, Sastavite svoj set, slavski setovi, novogodišnje modlice)
     dugme „Preuzmi fajlove za štampu”: zip sa 3MF za svaki izabrani motiv (broj komada u imenu fajla),

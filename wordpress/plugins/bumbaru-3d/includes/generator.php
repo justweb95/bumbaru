@@ -506,6 +506,5 @@ add_action( 'woocommerce_after_order_itemmeta', function ( $item_id, $item ) {
 	echo '<p class="bu-gen-links" style="margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
 		. ( $sk ? '<span style="background:#e3efe5;color:#2f5b3b;font-weight:700;font-size:11px;padding:2px 8px;border-radius:999px">3D model skinut ' . esc_html( mysql2date( 'j. n. \\u H:i', $sk ) ) . '</span>' : '<span style="background:#F5C137;color:#312018;font-weight:700;font-size:11px;padding:2px 8px;border-radius:999px">Model još nije skinut</span>' )
 		. '<a class="button button-small button-primary" target="_blank" href="' . esc_url( bumbaru_gen_url( $oid, $item_id, true ) ) . '">Preuzmi 3MF</a>'
-		. '<a class="button button-small" target="_blank" href="' . esc_url( bumbaru_gen_url( $oid, $item_id, 'stl' ) ) . '">Preuzmi STL</a>'
 		. '<a class="button button-small" target="_blank" href="' . esc_url( bumbaru_gen_url( $oid, $item_id ) ) . '">Otvori u generatoru</a></p>';
 }, 20, 2 );

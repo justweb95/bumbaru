@@ -209,7 +209,6 @@
             + (it.skinuto ? '<span class="bg-badge bg-badge-done">Skinuto ' + esc(it.skinuto) + '</span>' : '<span class="bg-badge bg-badge-new">Novo</span>') + '</div>'
             + '<small>' + esc(names) + '</small>'
             + '<div class="bg-item-a"><button type="button" class="button button-small button-primary" data-skini>' + (it.skinuto ? 'Skini ponovo' : 'Skini 3MF') + '</button>'
-            + '<button type="button" class="button button-small" data-skini-stl>Skini STL</button>'
             + '<button type="button" class="button button-small" data-otvori>Otvori</button></div></div>';
         }).join('')
         + (items.filter(function (x) { return x.rows.length; }).length > 1 ? '<button type="button" class="button button-small bg-all" data-o="' + o.id + '" data-skini-sve-o>Skini celu porudžbinu u jedan 3MF</button>' : '')
