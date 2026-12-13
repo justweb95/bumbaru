@@ -1358,3 +1358,7 @@ body.has-sbar .kp-toast { bottom: 88px !important; }
   }
   @media (prefers-reduced-motion: reduce) { .tpl-kviz .kv-q.in, .tpl-kviz .kv-item.in, .tpl-kviz .kv-bee.hop { animation: none; } .tpl-kviz .kv-fill, .tpl-kviz .kv-bee, .tpl-kviz .kv-opt { transition: none; } }
 
+/* 2.7: nema na stanju */
+.badge-oos { background: #E9E4DC; color: #5A4A3E; }
+.oos-box { margin: 18px 0; padding: 18px 20px; border-radius: 18px; background: var(--honey-soft); display: grid; gap: 8px; justify-items: start; }
+.oos-box .h3 { margin: 0; }

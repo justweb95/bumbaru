@@ -261,7 +261,7 @@ get_header();
 		<div class="info">
 			<div class="badges">
 				<?php if ( $custom ) : ?>
-					<span class="badge badge-custom">Po meri</span><span class="badge">Izrada 3–5 radnih dana</span>
+					<span class="badge badge-custom">Po meri</span><span class="badge">Izrada 1–2 radna dana</span>
 				<?php elseif ( $cat ) : ?>
 					<span class="badge"><?php echo esc_html( $cat->name ); ?></span>
 				<?php endif; ?>
@@ -288,6 +288,13 @@ get_header();
 			<?php if ( $lead ) : ?><p class="lead" style="color:var(--ink)"><?php echo esc_html( $lead ); ?></p><?php endif; ?>
 
 			<?php $bu_set = $plugin && ! empty( bumbaru_config( $product )['komplet']['glavni'] ); // set: kupuje se samo kroz „Napravite svoj set” ?>
+			<?php if ( ! $product->is_in_stock() ) : ?>
+				<div class="oos-box">
+					<p class="h3">Trenutno nema na stanju</p>
+					<p class="small muted">Ovaj proizvod sada ne pravimo. Pišite nam ako želite da vam javimo kad ga opet bude.</p>
+					<a class="btn btn-lg" href="<?php echo esc_url( bu_messenger_url() ); ?>" target="_blank" rel="noopener"><?php echo bu_icon( 'messenger' ); ?>Pišite nam</a>
+				</div>
+			<?php else : ?>
 			<form class="order<?php echo $bu_set ? ' is-set' : ''; ?>" id="poruci" data-order-form data-id="<?php echo esc_attr( $sku ); ?>" data-personal="<?php echo esc_attr( $type ); ?>" data-bu="<?php echo esc_attr( wp_json_encode( $bu_data ) ); ?>" action="<?php echo esc_url( $url ); ?>" method="post" novalidate>
 				<?php
 				if ( $plugin ) {
@@ -323,7 +330,7 @@ get_header();
 					<button class="btn btn-primary btn-lg buy-btn" type="submit"><?php echo bu_icon( 'messenger' ); ?>Poruči preko Messengera</button>
 				<?php endif; ?>
 				<ul class="notes small">
-					<?php if ( $ng ) : ?><li><?php echo bu_icon( 'calendar', 18 ); ?><?php echo esc_html( bu_site( 'ng_deadline' ) ); ?></li><?php endif; ?>
+					<?php if ( $ng && bu_site( 'ng_deadline' ) ) : ?><li><?php echo bu_icon( 'calendar', 18 ); ?><?php echo esc_html( bu_site( 'ng_deadline' ) ); ?></li><?php endif; ?>
 					<?php if ( $is_key ) : ?><li><?php echo bu_icon( 'camera', 18 ); ?>Pregled je okviran, a pravi izgled priveska je na fotografijama.</li><?php endif; ?>
 					<?php if ( $buy ) : ?>
 						<li><?php echo bu_icon( 'cash', 18 ); ?>Plaćate pouzećem, kuriru kad paket stigne. Bez naloga i bez kartice.</li>
@@ -335,6 +342,7 @@ get_header();
 					<?php endif; ?>
 				</ul>
 			</form>
+			<?php endif; ?>
 
 			<?php
 			if ( $plugin ) {
@@ -369,7 +377,7 @@ get_header();
 		<section class="about-grid" aria-labelledby="o-proizvodu">
 			<div class="about-card reveal">
 				<img class="about-bee fx-float" src="<?php echo esc_url( bu_img( 'brand/pcelica.webp' ) ); ?>" alt="" width="320" height="320" loading="lazy" />
-				<span class="badge badge-honey"><?php echo esc_html( $custom ? 'Po meri · 3–5 dana' : ( $cat ? $cat->name : 'Bumbaru' ) ); ?></span>
+				<span class="badge badge-honey"><?php echo esc_html( $custom ? 'Po meri · 1–2 dana' : ( $cat ? $cat->name : 'Bumbaru' ) ); ?></span>
 				<h2 id="o-proizvodu" class="h1"><?php echo esc_html( $about_title ); ?></h2>
 				<svg class="draw-trail" viewBox="0 0 260 24" aria-hidden="true">
 					<defs><mask id="dtm" maskUnits="userSpaceOnUse" x="0" y="0" width="260" height="24"><path class="dt-m" pathLength="100" d="M4 16 C60 2 110 26 160 12 S 230 4 256 10" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" /></mask></defs>

@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 $bu_ime    = $current_user->first_name ? $current_user->first_name : $current_user->display_name;
-$bu_orders = wc_get_orders( array( 'customer_id' => get_current_user_id(), 'limit' => 3, 'orderby' => 'date', 'order' => 'DESC', 'status' => array( 'wc-pending', 'wc-processing', 'wc-on-hold', 'wc-completed', 'wc-cancelled', 'wc-refunded' ) ) );
+$bu_orders = wc_get_orders( array( 'customer_id' => get_current_user_id(), 'limit' => 3, 'orderby' => 'date', 'order' => 'DESC', 'status' => array_values( array_diff( array_keys( wc_get_order_statuses() ), array( 'wc-failed', 'wc-checkout-draft' ) ) ) ) );
 $bu_cards  = array(
 	array( 'orders', 'list', 'Porudžbine', 'Šta ste poručili, status i detalji svake porudžbine.', 'tone-honey' ),
 	array( 'edit-address', 'pin', 'Adrese', 'Adresa za dostavu se sama upisuje kad poručujete.', 'tone-wing' ),
