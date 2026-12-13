@@ -117,3 +117,7 @@ Novo u 2.7 (13. 12. 2026)
   rukavica, Organizator za kesice začina, Kutijica za 3 cigarete i upaljač. Uz svaki: dodajte fotografije,
   u Kalkulatoru cene upišite filament, grame i vreme iz slajsera (cena prati kalkulator), pa Objavi.
   Gotov 3MF za svaki je u paketu modela, pa i uz njihove porudžbine stoji „Preuzmi fajlove za štampu”.
+
+Novo u 2.7.1 (13. 12. 2026)
+– Pikselasta slova: novi font „Minecrafter” (sa licem kripera na slovu A), u pregledu i u 3MF-u, sa urezanim
+  pukotinama. Dodata slova Č Ć Š Ž Đ i cela srpska ćirilica u istom pikselastom stilu.
