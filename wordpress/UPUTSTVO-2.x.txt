@@ -122,6 +122,9 @@ Novo u 2.7.1 (13. 12. 2026)
 – Pikselasta slova: novi font „Minecrafter” (sa licem kripera na slovu A), u pregledu i u 3MF-u, sa urezanim
   pukotinama. Dodata slova Č Ć Š Ž Đ i cela srpska ćirilica u istom pikselastom stilu.
 
-Novo u 2.7.2 (13. 12. 2026)
-– Statusi porudžbina su sada u pluginu: Štampa se, Čeka kurira, Poslato (posle „U obradi”), sa bojama u spisku
-  i u grupnim akcijama. Porudžbine sa nekim drugim statusom iz baze koji WooCommerce ne poznaje se takođe vide.
+Novo u 2.7.3 (13. 12. 2026) – vraćeno kako je bilo u 2.6.7
+– Statusi: Čeka potvrdu → U izradi → Štampa se → Čeka kurira → Poslata (adresa statusa „poslata”, kao ranije,
+  pa se porudžbine #630, #635 i #638 opet vide). Uz Štampa se, Čeka kurira i Poslata kupac ponovo dobija mejl
+  („Vaša porudžbina #… se štampa”, „… je spakovana”, „… je na putu”) sa trakom Primljena → Potvrđena → Štampa se →
+  Čeka kurira → Poslata; u mejlu „na putu” piše iznos za plaćanje kuriru. Mejlovi se isključuju u
+  WooCommerce → Podešavanja → E-pošta.
