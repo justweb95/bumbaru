@@ -172,6 +172,27 @@ function bumbaru_read_choice( $product, $src ) {
 		if ( 'sareno' === $b ) {
 			$raw['sareno'] = bumbaru_sareno();
 		}
+		// Porodični set, „Svaki drugačiji”: svaki ukras ima svoj motiv, boju, boju imena i slova.
+		if ( 'set' === $type && 'razno' === $get( 'nacin', '' ) && is_array( $get( 'ukrasi', null ) ) ) {
+			$r = bumbaru_set_ukrasi( $c, $get( 'ukrasi' ), $raw['imena'] );
+			if ( is_wp_error( $r ) ) {
+				return $r;
+			}
+			// Zajednički redovi (Imena, Motiv, Slova, Boja ukrasa, Boja imena) zamene se redom za svaki ukras.
+			$lines = array_values( array_filter( $lines, function ( $l ) {
+				return ! in_array( $l[0], array( 'Imena', 'Motiv', 'Slova', 'Boja ukrasa', 'Boja imena' ), true );
+			} ) );
+			foreach ( $r as $i => $u ) {
+				$lines[] = array( 'Ukras ' . ( $i + 1 ), bumbaru_set_ukras_opis( $u ) );
+			}
+			$raw['nacin']      = 'razno';
+			$raw['ukrasi']     = $r;
+			$raw['motiv']      = $r[0]['motiv'];
+			$raw['boja']       = $r[0]['boja'];
+			$raw['boja_imena'] = $r[0]['boja_imena'];
+			$raw['font']       = $r[0]['font'];
+			unset( $raw['sareno'] );
+		}
 	}
 	if ( 'privezak' === $type ) {
 		$kc    = $c['keychain'];
@@ -651,3 +672,61 @@ function bumbaru_checkout_die( $message, $title = '', $args = array() ) {
 	_ajax_wp_die_handler( $message, $title, $args );
 }
 
+/**
+ * Porodični set, „Svaki drugačiji”: provera izbora za svaki ukras (ime iz $names, motiv iz dozvoljenih,
+ * boje na stanju, slova). Vraća [ [ ime, motiv, boja, boja_imena, font ] … ] ili WP_Error.
+ */
+function bumbaru_set_ukrasi( $c, $in, $names ) {
+	$dozv = wp_list_pluck( bumbaru_motivi_za( $c ), 'id' );
+	$in   = array_values( $in );
+	$out  = array();
+	foreach ( array_values( $names ) as $i => $ime ) {
+		$u  = isset( $in[ $i ] ) && is_array( $in[ $i ] ) ? $in[ $i ] : array();
+		$cl = isset( $u['ime'] ) ? bumbaru_clean_name( $u['ime'] ) : '';
+		if ( '' !== $cl && $cl !== $ime ) {
+			$ime = $cl;
+		}
+		if ( '' === $ime ) {
+			return new WP_Error( 'imena', 'Upišite ime za ukras ' . ( $i + 1 ) . '.' );
+		}
+		$mid = isset( $u['motiv'] ) ? sanitize_key( (string) $u['motiv'] ) : '';
+		$nc  = isset( $u['bojaImena'] ) ? sanitize_key( (string) $u['bojaImena'] ) : 'bela';
+		$out[] = array(
+			'ime'        => $ime,
+			'motiv'      => in_array( $mid, $dozv, true ) ? $mid : $dozv[0],
+			'boja'       => bumbaru_valid_color( isset( $u['boja'] ) ? $u['boja'] : '', 'crvena' ),
+			'boja_imena' => 'ista' === $nc ? 'ista' : bumbaru_valid_color( $nc, 'bela' ),
+			'font'       => bumbaru_font( isset( $u['font'] ) ? sanitize_key( (string) $u['font'] ) : 'pacifico' )['id'],
+		);
+	}
+	return $out;
+}
+
+/** „Marko – Pahuljice, crvena, ime bela, slova Okrugla”. */
+function bumbaru_set_ukras_opis( $u ) {
+	$lc = function ( $t ) {
+		return mb_strtolower( $t, 'UTF-8' );
+	};
+	return $u['ime'] . ' – ' . bumbaru_motiv( $u['motiv'] )['label'] . ', ' . $lc( bumbaru_color_label( $u['boja'] ) )
+		. ', ime ' . ( 'ista' === $u['boja_imena'] ? 'kao ukras' : $lc( bumbaru_color_label( $u['boja_imena'] ) ) )
+		. ', slova ' . bumbaru_font( $u['font'] )['label'];
+}
+
+/** Ukrasi iz seta za crtež i generator: [ ime, motiv, boja, boja_imena, font ] za svaki ukras (stare porudžbine: zajednički izbor). */
+function bumbaru_set_raw_ukrasi( $raw ) {
+	if ( ! empty( $raw['ukrasi'] ) && is_array( $raw['ukrasi'] ) ) {
+		return array_values( $raw['ukrasi'] );
+	}
+	$out = array();
+	foreach ( array_values( (array) ( isset( $raw['imena'] ) ? $raw['imena'] : array() ) ) as $i => $ime ) {
+		$b     = isset( $raw['boja'] ) ? $raw['boja'] : 'crvena';
+		$out[] = array(
+			'ime'        => (string) $ime,
+			'motiv'      => isset( $raw['motiv'] ) ? $raw['motiv'] : 'zvezde',
+			'boja'       => 'sareno' === $b ? ( ! empty( $raw['sareno'][ $i ] ) ? $raw['sareno'][ $i ] : 'bela' ) : $b,
+			'boja_imena' => isset( $raw['boja_imena'] ) ? $raw['boja_imena'] : 'ista',
+			'font'       => isset( $raw['font'] ) ? $raw['font'] : 'pacifico',
+		);
+	}
+	return $out;
+}

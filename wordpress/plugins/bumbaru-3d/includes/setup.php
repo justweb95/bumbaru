@@ -410,16 +410,16 @@ function bumbaru_migrate_25b() {
 function bumbaru_ng26_cene() {
 	return array(
 		// slug => [ redovna cena ('' = na upit), opcije (null = ne menja se) ]
-		'irvas-lutkica-pleteni-izgled'     => array( 490, 'Veličina = Mali [490] | Srednji [890] | Veliki [1290] | Privezak [450]' ),
-		'snesko-lutkica-pleteni-izgled'    => array( 490, 'Veličina = Mali [490] | Srednji [890] | Veliki [1290] | Privezak [450]' ),
-		'deda-mraz-lutkica-pleteni-izgled' => array( 490, 'Veličina = Mali [490] | Srednji [890] | Veliki [1290] | Privezak [450]' ),
+		'irvas-lutkica-pleteni-izgled'     => array( 490, 'Veličina = Mali [490] | Srednji [890] | Veliki [1290]' ),
+		'snesko-lutkica-pleteni-izgled'    => array( 490, 'Veličina = Mali [490] | Srednji [890] | Veliki [1290]' ),
+		'deda-mraz-lutkica-pleteni-izgled' => array( 490, 'Veličina = Mali [490] | Srednji [890] | Veliki [1290]' ),
 		'spiralna-jelka-sa-zvezdom'        => array( 590, 'Veličina = Mala [590] | Velika [1490] | Par: mala i velika [2190]' ),
 		'jelka-sa-postoljem'               => array( 590, '' ),
 		'rebrasta-ovalna-tacna'            => array( 590, null ),
 		'ukras-za-jelku-sa-imenom'         => array( 390, null ),
 		'rotirajuci-ukras-sa-imenom'       => array( 390, null ),
 		'porodicni-set-ukrasa-sa-imenima'  => array( 1120, null ),
-		'jelkica-pleteni-izgled'           => array( '', 'Veličina = Mali | Srednji | Veliki | Privezak' ),
+		'jelkica-pleteni-izgled'           => array( '', 'Veličina = Mali | Srednji | Veliki' ),
 	);
 }
 
@@ -676,4 +676,60 @@ function bumbaru_migrate_265() {
 	wp_cache_flush();
 	do_action( 'litespeed_purge_all' );
 	update_option( 'bumbaru_migrate_265', 1 );
+}
+
+/**
+ * 2.6.7: lutkice u pletenom izgledu (irvas, sneško, Deda Mraz, jelkica) više nemaju veličinu „Privezak” (bila 450 din,
+ * pa je kartica u katalogu pisala „od 450 din”, a strana proizvoda 490). Privezak je na upit, preko poruke.
+ * Opcije i tekstovi (kratak opis, opis, uvod, karakteristike, pitanja, SEO) dolaze iz data/products.json.
+ */
+function bumbaru_migrate_267() {
+	if ( get_option( 'bumbaru_migrate_267' ) || ! function_exists( 'wc_get_product' ) ) {
+		return;
+	}
+	$slugs = array( 'irvas-lutkica-pleteni-izgled', 'snesko-lutkica-pleteni-izgled', 'deda-mraz-lutkica-pleteni-izgled', 'jelkica-pleteni-izgled' );
+	$paket = array();
+	foreach ( bumbaru_import_data( 'products.json' ) as $p ) {
+		if ( in_array( $p['slug'], $slugs, true ) ) {
+			$paket[ $p['slug'] ] = $p;
+		}
+	}
+	foreach ( $slugs as $slug ) {
+		$post = get_page_by_path( $slug, OBJECT, 'product' );
+		$prod = $post ? wc_get_product( $post->ID ) : null;
+		if ( ! $prod ) {
+			continue;
+		}
+		$id  = $prod->get_id();
+		$cfg = get_post_meta( $id, '_bu_config', true );
+		if ( is_array( $cfg ) && isset( $cfg['options'] ) && is_string( $cfg['options'] ) ) {
+			$cfg['options'] = preg_replace( '/\s*\|\s*Privezak(\s*\[[^\]]*\])?/u', '', $cfg['options'] );
+			update_post_meta( $id, '_bu_config', $cfg );
+		}
+		if ( isset( $paket[ $slug ] ) ) {
+			$p = $paket[ $slug ];
+			$prod->set_short_description( $p['short'] );
+			$prod->set_description( implode( "\n\n", $p['about'] ) );
+			$prod->save();
+			$specs = array();
+			foreach ( $p['specs'] as $s ) {
+				$specs[] = $s[0] . ' | ' . $s[1];
+			}
+			$faq = array();
+			foreach ( $p['faq'] as $x ) {
+				$faq[] = $x['q'] . ' | ' . $x['a'];
+			}
+			update_post_meta( $id, '_bu_lead', $p['lead'] );
+			update_post_meta( $id, '_bu_specs', implode( "\n", $specs ) );
+			update_post_meta( $id, '_bu_faq', implode( "\n", $faq ) );
+			update_post_meta( $id, '_bu_seo_title', $p['seoTitle'] );
+			update_post_meta( $id, '_bu_seo_desc', $p['meta'] );
+		}
+		if ( function_exists( 'wc_delete_product_transients' ) ) {
+			wc_delete_product_transients( $id );
+		}
+	}
+	wp_cache_flush();
+	do_action( 'litespeed_purge_all' );
+	update_option( 'bumbaru_migrate_267', 1 );
 }

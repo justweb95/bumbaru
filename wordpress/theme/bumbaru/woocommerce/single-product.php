@@ -261,7 +261,7 @@ get_header();
 		<div class="info">
 			<div class="badges">
 				<?php if ( $custom ) : ?>
-					<span class="badge badge-custom">Po meri</span><span class="badge">Izrada 3–5 radnih dana</span>
+					<span class="badge badge-custom">Po meri</span><span class="badge">Izrada 1–2 radna dana</span>
 				<?php elseif ( $cat ) : ?>
 					<span class="badge"><?php echo esc_html( $cat->name ); ?></span>
 				<?php endif; ?>
@@ -369,7 +369,7 @@ get_header();
 		<section class="about-grid" aria-labelledby="o-proizvodu">
 			<div class="about-card reveal">
 				<img class="about-bee fx-float" src="<?php echo esc_url( bu_img( 'brand/pcelica.webp' ) ); ?>" alt="" width="320" height="320" loading="lazy" />
-				<span class="badge badge-honey"><?php echo esc_html( $custom ? 'Po meri · 3–5 dana' : ( $cat ? $cat->name : 'Bumbaru' ) ); ?></span>
+				<span class="badge badge-honey"><?php echo esc_html( $custom ? 'Po meri · 1–2 dana' : ( $cat ? $cat->name : 'Bumbaru' ) ); ?></span>
 				<h2 id="o-proizvodu" class="h1"><?php echo esc_html( $about_title ); ?></h2>
 				<svg class="draw-trail" viewBox="0 0 260 24" aria-hidden="true">
 					<defs><mask id="dtm" maskUnits="userSpaceOnUse" x="0" y="0" width="260" height="24"><path class="dt-m" pathLength="100" d="M4 16 C60 2 110 26 160 12 S 230 4 256 10" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" /></mask></defs>

@@ -27,7 +27,7 @@ add_action( 'woocommerce_product_data_panels', function () {
 		<div class="options_group">
 			<?php
 			woocommerce_wp_textarea_input( array( 'id' => '_bu_lead', 'label' => 'Uvod', 'value' => $m( 'lead' ), 'description' => 'Tekst ispod naslova na strani proizvoda.', 'desc_tip' => false ) );
-			woocommerce_wp_checkbox( array( 'id' => '_bu_custom', 'label' => 'Po meri', 'value' => $m( 'custom' ) ? 'yes' : 'no', 'description' => 'Oznaka „Po meri · 3–5 dana” i „Proveravamo svako ime”.' ) );
+			woocommerce_wp_checkbox( array( 'id' => '_bu_custom', 'label' => 'Po meri', 'value' => $m( 'custom' ) ? 'yes' : 'no', 'description' => 'Oznaka „Po meri · 1–2 dana” i „Proveravamo svako ime”.' ) );
 			woocommerce_wp_checkbox( array( 'id' => '_bu_price_from', 'label' => 'Cena „od”', 'value' => $m( 'price_from' ) ? 'yes' : 'no', 'description' => 'Na kartici piše „od …”. Kad opcije menjaju cenu, „od” se dodaje samo.' ) );
 			?>
 		</div>

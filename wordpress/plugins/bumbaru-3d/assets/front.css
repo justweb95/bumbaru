@@ -158,3 +158,48 @@ body:has(form.is-set) .sbar { display: none !important; }
 .cs-cfg [data-cs-err-ime], .cs-cfg [data-cs-err-steam] { min-height: 1em; }
 .gallery.is-mini .cs-stage { inset: 2% 0; }
 .tpl-product .slide.cs-slide .cs-hint { z-index: 1; bottom: 10px; font-size: 12px; line-height: 16px; color: rgba(255, 255, 255, .72); }
+
+/* Porodični set: „Svi isti” ili „Svaki drugačiji” (set.js) */
+.set-nacin .sn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sn-card { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 12px 12px 14px; border: 2px solid var(--line, #ADA498); border-radius: 18px; background: #fff; cursor: pointer; transition: border-color .2s, background-color .2s, transform .2s; }
+.sn-card input { position: absolute; opacity: 0; pointer-events: none; }
+.sn-card strong { font-size: 17px; line-height: 1.2; font-weight: 800; }
+.sn-card small { font-size: 13px; line-height: 1.35; color: var(--ink-muted, #4E3E33); }
+.sn-card:has(input:checked) { border: 3px solid var(--ink, #312018); background: var(--honey-soft, #F5E2A8); padding: 11px 11px 13px; }
+.sn-card:has(input:checked) strong::before { content: '✓ '; }
+.sn-card:has(input:focus-visible) { outline: 3px solid var(--honey, #F5C137); outline-offset: 2px; }
+.sn-dots { display: flex; gap: 4px; margin-bottom: 4px; }
+.sn-dots i { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--ink, #312018); }
+.set-isto, .set-razno { display: flex; flex-direction: column; gap: inherit; }
+.set-isto[hidden], .set-razno[hidden] { display: none; }
+/* Pregled: izabrani ukras ima žuti isprekidani krug, dodir bira ukras */
+.set-slot .set-ring { fill: none; stroke: var(--honey, #F5C137); stroke-width: 9; stroke-dasharray: 18 12; opacity: 0; transition: opacity .25s; }
+.set-slot.on .set-ring { opacity: 1; }
+/* Niz malih ukrasa */
+.sr-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.sr-pick { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px; padding: 6px 2px 8px; border: 2px solid var(--line, #ADA498); border-radius: 16px; background: #fff; color: var(--ink, #312018); cursor: pointer; font: inherit; transition: border-color .2s, background-color .2s, transform .15s; }
+.sr-pick[hidden] { display: none; }
+.sr-pick svg { width: 100%; max-width: 64px; height: auto; aspect-ratio: 1; }
+.sr-pick .sr-lab { font-size: 11px; line-height: 1.2; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-pick .sr-lab b { color: var(--leaf, #335A22); }
+.sr-pick.prazno .sr-lab { color: var(--berry, #9A3420); }
+.sr-pick.on { border: 3px solid var(--ink, #312018); background: var(--honey-soft, #F5E2A8); padding: 5px 1px 7px; }
+.sr-pick:active { transform: scale(.96); }
+/* Izbor za jedan ukras */
+.sr-ed { display: flex; flex-direction: column; gap: 18px; padding: 16px; border: 2px solid var(--ink, #312018); border-radius: 22px; background: #fff; }
+.sr-title { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 800; }
+.sr-ed .sr-ime { font-size: 20px; font-weight: 700; min-height: 52px; }
+.sr-nav { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+.sr-nav .btn { min-height: 52px; padding: 0 12px; font-size: 17px; }
+.sr-nav .btn[disabled] { opacity: .35; }
+.sr-copy { align-self: flex-start; border: 0; background: none; padding: 6px 0; font: inherit; font-weight: 700; color: var(--leaf, #335A22); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+.sr-copy small { font-weight: 400; color: var(--ink-muted, #4E3E33); }
+.sr-msg { margin: -8px 0 0; min-height: 0; font-weight: 700; color: var(--leaf, #335A22); }
+.sr-msg:empty { display: none; }
+@media (max-width: 380px) {
+  .sr-strip { gap: 5px; }
+  .sn-card strong { font-size: 15px; }
+  .sr-nav { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .sr-pick, .sn-card, .set-slot .set-ring { transition: none; } }
+.sr-pick.prazno .sr-lab { white-space: normal; text-align: center; overflow: visible; }

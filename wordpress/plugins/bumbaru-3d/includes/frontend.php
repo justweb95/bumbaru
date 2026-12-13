@@ -49,6 +49,9 @@ add_action( 'wp_enqueue_scripts', function () {
 		if ( $p && in_array( bumbaru_config( $p )['type'], array( 'ukras', 'set' ), true ) ) {
 			wp_enqueue_style( 'bumbaru-ukrasi-fontovi', BUMBARU3D_URL . 'assets/fonts/ukrasi.css', array(), BUMBARU3D_VERSION );
 		}
+		if ( $p && 'set' === bumbaru_config( $p )['type'] ) {
+			wp_enqueue_script( 'bumbaru-set', BUMBARU3D_URL . 'assets/set.js', array( 'bumbaru-product' ), BUMBARU3D_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		}
 		if ( $p && 'privezak' === bumbaru_config( $p )['type'] ) {
 			wp_enqueue_style( 'bumbaru-privesci-fontovi', BUMBARU3D_URL . 'assets/fonts/privesci.css', array(), BUMBARU3D_VERSION );
 		}
@@ -299,11 +302,14 @@ function bumbaru_live_slide( $product ) {
 			$l    = 4 === $n
 				? array( 's' => 0.92, 'pts' => array( array( 165, 36 ), array( 435, 36 ), array( 165, 312 ), array( 435, 312 ) ) )
 				: array( 's' => 0.76, 'pts' => array( array( 108, 44 ), array( 300, 44 ), array( 492, 44 ), array( 204, 318 ), array( 396, 318 ) ) );
-			$out .= '<svg viewBox="0 0 600 600" role="img" aria-label="Pregled porodičnog seta od ' . $n . ' ukrasa" data-preview="set' . $n . '"' . ( 5 === $n ? ' hidden' : '' ) . '>';
+			// data-setprev (ne data-preview): pregled seta crta set.js, za oba načina (svi isti / svaki drugačiji).
+			$out .= '<svg viewBox="0 0 600 600" role="img" aria-label="Pregled porodičnog seta od ' . $n . ' ukrasa" data-setprev="' . $n . '"' . ( 5 === $n ? ' hidden' : '' ) . '>';
 			foreach ( $l['pts'] as $i => $pt ) {
-				$out .= '<g transform="translate(' . $pt[0] . ' ' . $pt[1] . ') scale(' . $l['s'] . ') translate(-120 -49)" filter="url(#orn-sh)">'
+				$out .= '<g class="set-slot" data-slot="' . $i . '" transform="translate(' . $pt[0] . ' ' . $pt[1] . ') scale(' . $l['s'] . ') translate(-120 -49)">'
+					. '<circle class="set-ring" cx="120" cy="182" r="122" />'
+					. '<g filter="url(#orn-sh)">'
 					. bumbaru_ornament_g( array( 'motif' => bumbaru_motivi_za( $c )[0]['id'], 'color' => bumbaru_pick_color( 'crvena' ), 'nameColor' => bumbaru_pick_color( 'bela', 1 ), 'fallback' => $names[ $i ], 'key' => 's' . $i ) )
-					. '</g>';
+					. '</g></g>';
 			}
 			$out .= '</svg>';
 		}
@@ -516,6 +522,25 @@ function bumbaru_config_fields( $product ) {
 			. '<label class="chip"><input type="radio" name="broj" value="4" checked data-label="4 ukrasa" />4 ukrasa</label>'
 			. '<label class="chip"><input type="radio" name="broj" value="5" data-label="5 ukrasa" />5 ukrasa' . ( $extra && $base ? '<small class="chip-cena">+' . esc_html( bumbaru_din( $extra ) ) . '</small>' : '' ) . '</label>'
 			. '</div></fieldset>';
+		// Svi isti (kao ranije) ili svaki ukras drugačiji (set.js): dve velike kartice sa bojama.
+		$sar  = bumbaru_sareno();
+		$red  = bumbaru_color( bumbaru_pick_color( 'crvena' ) )['face'];
+		$dots = function ( $cols ) {
+			$o = '<span class="sn-dots" aria-hidden="true">';
+			foreach ( $cols as $hex ) {
+				$o .= '<i style="background:' . esc_attr( $hex ) . '"></i>';
+			}
+			return $o . '</span>';
+		};
+		$out .= '<fieldset class="field set-nacin"><legend class="flabel">Kako želite ukrase?</legend><div class="sn-grid">'
+			. '<label class="sn-card"><input type="radio" name="nacin" value="isto" checked data-label="Svi isti" />' . $dots( array( $red, $red, $red, $red ) )
+			. '<strong>Svi isti</strong><small>Isti izgled, različita imena</small></label>'
+			. '<label class="sn-card"><input type="radio" name="nacin" value="razno" data-label="Svaki drugačiji" />' . $dots( array_map( function ( $id ) {
+				return bumbaru_color( $id )['face'];
+			}, array_slice( $sar, 0, 4 ) ) )
+			. '<strong>Svaki drugačiji</strong><small>Svaki ukras ima svoj motiv, boju i slova</small></label>'
+			. '</div></fieldset>'
+			. '<div class="set-isto" data-set-isto>';
 	}
 	// Imena (set ili stari porodični privezak).
 	$fields = 'set' === $type ? 5 : ( 'imena' === $type ? 4 : 0 );
@@ -544,6 +569,9 @@ function bumbaru_config_fields( $product ) {
 		$out .= bumbaru_color_picker( 'boja', 'Boja ukrasa', 'crvena', array( 'mix' => 'set' === $type ? 'Šareno' : '' ) );
 		$out .= '<div>' . bumbaru_color_picker( 'bojaImena', 'Boja imena', 'bela', array( 'extra' => array( array( 'value' => 'ista', 'label' => 'Kao ukras', 'css' => 'linear-gradient(135deg, #EEEAE3 50%, #ADA498 50%)', 'checked' => false ) ) ) )
 			. '<p class="hint" style="margin-top:8px">Ime je izdignuto preko podloge u boji ukrasa i štampa se u istom komadu, bez lepljenja.</p></div>';
+	}
+	if ( 'set' === $type ) {
+		$out .= '</div>' . bumbaru_set_razno_fields( $c );
 	}
 
 	// Izbor motiva ili boja sa trakom popusta.
@@ -698,10 +726,10 @@ function bumbaru_set_ponuda() {
 }
 
 /** Izbor fonta za ime na ukrasu: dugme sa primerom imena u tom fontu. */
-function bumbaru_font_picker( $set = false ) {
+function bumbaru_font_picker( $set = false, $name = 'font' ) {
 	$o = '<fieldset class="field"><legend class="flabel">' . ( $set ? 'Slova za sva imena' : 'Slova' ) . '</legend><div class="chips font-chips">';
 	foreach ( bumbaru_fontovi() as $i => $f ) {
-		$o .= '<label class="chip font-chip"><input type="radio" name="font" value="' . esc_attr( $f['id'] ) . '"' . ( 0 === $i ? ' checked' : '' ) . ' data-label="' . esc_attr( $f['label'] ) . '" />'
+		$o .= '<label class="chip font-chip"><input type="radio" name="' . esc_attr( $name ) . '" value="' . esc_attr( $f['id'] ) . '"' . ( 0 === $i ? ' checked' : '' ) . ' data-label="' . esc_attr( $f['label'] ) . '" />'
 			. '<span class="font-ex" style="font-family:' . esc_attr( $f['css'] ) . '">Ime</span><small>' . esc_html( $f['label'] ) . '</small></label>';
 	}
 	return $o . '</div><p class="hint">Ćirilicu imaju sva slova osim „Četkica” (tada ime štampamo okruglim slovima).</p></fieldset>';
@@ -878,4 +906,38 @@ function bumbaru_firme_html( $product ) {
 		. '<p class="fm-out" aria-live="polite"><span data-fm-jed></span><b data-fm-uk></b></p></div>'
 		. '<button class="btn btn-lg fm-btn" type="button" data-fm-send>' . bumbaru_icon( 'messenger' ) . 'Pošaljite upit za firmu</button></div>';
 	return $o;
+}
+
+/**
+ * Porodični set, „Svaki drugačiji” (set.js): niz malih ukrasa (dodir bira ukras) i izbor za izabrani ukras:
+ * ime, motiv, slova, boja ukrasa i boja imena. Polja imaju svoja imena (u_*), pa ih product.js ne dira;
+ * set.js pamti izbor svakog ukrasa i šalje ga u korpu kao „ukrasi”.
+ */
+function bumbaru_set_razno_fields( $c ) {
+	$mot  = bumbaru_motivi_za( $c );
+	$data = array(
+		'sareno' => bumbaru_sareno(),
+		'fall'   => array( 'Marko', 'Jelena', 'Luka', 'Mila', 'Ana' ),
+	);
+	$o  = '<div class="set-razno" data-set-razno="' . esc_attr( wp_json_encode( $data ) ) . '" hidden>';
+	$o .= '<fieldset class="field"><legend class="flabel">Dodirnite ukras koji menjate</legend><div class="sr-strip" data-sr-strip></div></fieldset>';
+	$o .= '<div class="sr-ed" data-sr-ed>';
+	$o .= '<p class="sr-title" data-sr-title>Ukras 1</p>';
+	$o .= '<div class="field"><label class="flabel" for="sr-ime">Ime na ukrasu</label>'
+		. '<input id="sr-ime" class="input sr-ime" maxlength="12" placeholder="Upišite ime" autocomplete="off" data-sr-ime />'
+		. '<p class="hint"><span data-sr-err>Do 12 slova, latinicom ili ćirilicom.</span><span data-sr-cnt>0/12</span></p></div>';
+	$o .= '<fieldset class="field"' . ( count( $mot ) < 2 ? ' hidden' : '' ) . '><legend class="flabel">Motiv</legend><div class="tile-grid">';
+	foreach ( $mot as $i => $m ) {
+		$o .= '<label class="tile"><input type="radio" name="u_motiv" value="' . esc_attr( $m['id'] ) . '"' . ( 0 === $i ? ' checked' : '' ) . ' data-label="' . esc_attr( $m['label'] ) . '" />'
+			. '<svg viewBox="-12 34 264 256" aria-hidden="true"><use href="#orn-' . esc_attr( $m['id'] ) . '" fill="#7A6A5A" stroke="#7A6A5A" /></svg>' . esc_html( $m['label'] ) . '</label>';
+	}
+	$o .= '</div></fieldset>';
+	$o .= bumbaru_color_picker( 'u_boja', 'Boja ukrasa', 'crvena' );
+	$o .= bumbaru_color_picker( 'u_bojaImena', 'Boja imena', 'bela', array( 'extra' => array( array( 'value' => 'ista', 'label' => 'Kao ukras', 'css' => 'linear-gradient(135deg, #EEEAE3 50%, #ADA498 50%)', 'checked' => false ) ) ) );
+	$o .= bumbaru_font_picker( false, 'u_font' );
+	$o .= '<div class="sr-nav"><button type="button" class="btn" data-sr-prev><span aria-hidden="true">←</span><span data-sr-prevt>Nazad</span></button>'
+		. '<button type="button" class="btn btn-primary" data-sr-next><span data-sr-nextt>Sledeći ukras</span><span aria-hidden="true" data-sr-nexta>→</span></button></div>';
+	$o .= '<button type="button" class="sr-copy" data-sr-copy>Ovaj izgled stavi na sve ukrase <small>(imena ostaju)</small></button>';
+	$o .= '<p class="sr-msg" data-sr-msg role="status" aria-live="polite"></p>';
+	return $o . '</div></div>';
 }

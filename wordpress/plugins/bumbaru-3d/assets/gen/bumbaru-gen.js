@@ -652,6 +652,11 @@
         tx = function (x) { return sx * (x - CX) + CX - dx; };
       }
       glyphs.forEach(function (sub) { sub.pts.forEach(function (q) { q[0] = tx(q[0]); }); });
+      if (f.mode === 'traka') {
+        // Ime tačno na sredini trake po stvarnom crtežu slova (velika pahulja, rotirajući: sredina ukrasa y = 182).
+        var ycT = (M && M.ime && +M.ime.y) || CY, bv = fpath.getBoundingBox(), dyT = ycT - (bv.y1 + bv.y2) / 2;
+        glyphs.forEach(function (sub) { sub.pts.forEach(function (q) { q[1] += dyT; }); });
+      }
       var name = grow(fill(glyphs, 'nonzero'), parseFloat(f.sw || '1.2') / 2); // kao linija oko slova na sajtu
       if (f.rails) name = union(name, stroke(parsePath(f.rails), parseFloat(f.railW)));
       // Ime nikad van spoljne ivice obruča (npr. rep slova J u fontu Great Vibes), isto kao na sajtu (orn-cn).

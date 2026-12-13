@@ -113,10 +113,10 @@ function bumbaru_gen_item_rows( $item ) {
 		$one = array( 'model' => 'ukras', 'ime' => (string) $raw['ime'], 'motiv' => $motiv, 'boja' => $raw['boja'], 'bojaImena' => $nc, 'font' => $font );
 		$rows = array_fill( 0, $qty, $one );
 	} else {
+		$ukrasi = bumbaru_set_raw_ukrasi( $raw ); // svaki ukras sa svojim motivom, bojama i slovima
 		for ( $q = 0; $q < $qty; $q++ ) {
-			foreach ( array_values( (array) $raw['imena'] ) as $i => $ime ) {
-				$b      = 'sareno' === $raw['boja'] ? ( ! empty( $raw['sareno'][ $i ] ) ? $raw['sareno'][ $i ] : 'bela' ) : $raw['boja'];
-				$rows[] = array( 'model' => 'ukras', 'ime' => (string) $ime, 'motiv' => $motiv, 'boja' => $b, 'bojaImena' => $nc, 'font' => $font );
+			foreach ( $ukrasi as $u ) {
+				$rows[] = array( 'model' => 'ukras', 'ime' => (string) $u['ime'], 'motiv' => $u['motiv'], 'boja' => $u['boja'], 'bojaImena' => $u['boja_imena'], 'font' => $u['font'] );
 			}
 		}
 	}

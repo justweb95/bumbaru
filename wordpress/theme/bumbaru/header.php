@@ -29,6 +29,7 @@ $shop    = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( '
 <?php wp_body_open(); ?>
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
 <?php if ( function_exists( 'bumbaru_ornament_defs' ) && ! empty( $GLOBALS['bu_ornaments'] ) ) : ?>
+<?php $GLOBALS['bu_orn_defs_done'] = true; ?>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><?php echo bumbaru_ornament_defs(); // phpcs:ignore WordPress.Security.EscapeOutput ?></defs></svg>
 <?php endif; ?>
 <div class="ribbon<?php echo $ak ? ' rib-ak' : ''; ?>">
