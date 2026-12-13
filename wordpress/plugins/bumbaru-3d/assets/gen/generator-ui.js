@@ -152,7 +152,7 @@
   var tab = 'nove';
   function pendingRows(o) {
     var n = 0;
-    o.items.forEach(function (it) { if (!it.skinuto) n += it.rows.length || (it.podloga ? 1 : 0); });
+    o.items.forEach(function (it) { if (!it.skinuto) n += it.rows.length || (it.podloga || it.fajlovi ? 1 : 0); });
     return n;
   }
   function visibleOrders() {
@@ -164,8 +164,16 @@
     C.orders.forEach(function (o) { if (o.aktivna) { var k = pendingRows(o); nove += k; if (k) noveItems++; } });
     $('[data-gen-ceka]').textContent = nove ? '(' + nove + ')' : '';
     var all = $('[data-gen-allnew]');
-    all.hidden = !(tab === 'nove' && nove > 1 && noveItems > 0);
-    $('[data-gen-skini-sve]').textContent = 'Skini sve nove u jedan 3MF (' + nove + ' kom)';
+    var noveRows = 0, noveFajl = 0;
+    C.orders.forEach(function (o) { if (o.aktivna) o.items.forEach(function (it) { if (!it.skinuto) { noveRows += it.rows.length; if (it.fajlovi) noveFajl++; } }); });
+    all.hidden = !(tab === 'nove' && noveRows > 1);
+    $('[data-gen-skini-sve]').textContent = 'Skini sve nove u jedan 3MF (' + noveRows + ' kom)';
+    var af = $('[data-gen-allfiles]');
+    if (af) {
+      af.hidden = !(tab === 'nove' && noveFajl > 0 && C.stampaSve);
+      af.querySelector('a').href = C.stampaSve || '#';
+      af.querySelector('a').textContent = 'Skini sve nove fajlove modlica (zip, ' + noveFajl + (noveFajl === 1 ? ' stavka)' : ' stavke)');
+    }
     if (!list.length) {
       box.innerHTML = '<p class="bg-empty">' + (tab === 'nove' ? 'Nema ničeg novog za štampu. 🐝' : 'Još nema porudžbina sa ukrasima ili privescima.') + '</p>';
       return;
@@ -174,6 +182,14 @@
       var items = o.items.filter(function (it) { return tab === 'sve' || !it.skinuto; });
       return '<div class="bg-order"><div class="bg-order-h"><strong>#' + esc(o.broj) + '</strong> ' + esc(o.kupac) + ' <span>' + esc(o.datum) + ' · ' + esc(o.status) + '</span></div>'
         + items.map(function (it) {
+          if (it.fajlovi) {
+            // Modlice i gotovi proizvodi: zip sa gotovim 3MF (skalirani na veličinu iz porudžbine) i PORUDZBINA.txt
+            return '<div class="bg-item' + (it.skinuto ? ' is-done' : '') + '" data-o="' + o.id + '" data-i="' + it.id + '">'
+              + '<div class="bg-item-t"><b>' + esc(it.naziv) + (it.kom > 1 ? ' × ' + it.kom : '') + '</b>'
+              + (it.skinuto ? '<span class="bg-badge bg-badge-done">Skinuto ' + esc(it.skinuto) + '</span>' : '<span class="bg-badge bg-badge-new">Novo</span>') + '</div>'
+              + '<small>' + esc(it.opis) + '</small>'
+              + '<div class="bg-item-a"><a class="button button-small button-primary" href="' + esc(it.fajlovi) + '" data-fajl-dl>' + (it.skinuto ? 'Skini fajlove ponovo' : 'Skini fajlove za štampu') + '</a></div></div>';
+          }
           if (it.podloga) {
             // CS2 mapa u ramu: 3MF mape (gotov fajl) i podloga A4 (štampa ili PNG); obe oznake se pamte na serveru
             var zn = function (t, da) { return t ? '<span class="bg-badge bg-badge-done">' + da + ' ' + esc(t) + '</span>' : ''; };
@@ -193,6 +209,7 @@
             + (it.skinuto ? '<span class="bg-badge bg-badge-done">Skinuto ' + esc(it.skinuto) + '</span>' : '<span class="bg-badge bg-badge-new">Novo</span>') + '</div>'
             + '<small>' + esc(names) + '</small>'
             + '<div class="bg-item-a"><button type="button" class="button button-small button-primary" data-skini>' + (it.skinuto ? 'Skini ponovo' : 'Skini 3MF') + '</button>'
+            + '<button type="button" class="button button-small" data-skini-stl>Skini STL</button>'
             + '<button type="button" class="button button-small" data-otvori>Otvori</button></div></div>';
         }).join('')
         + (items.filter(function (x) { return x.rows.length; }).length > 1 ? '<button type="button" class="button button-small bg-all" data-o="' + o.id + '" data-skini-sve-o>Skini celu porudžbinu u jedan 3MF</button>' : '')
@@ -241,11 +258,12 @@
       renderOrders();
     });
   }
-  function quick(c, base) {
+  function quick(c, base, stl) {
     if (!font || !defs) { $('[data-gen-err]').textContent = 'Font i motivi se još učitavaju, sačekajte sekund.'; return; }
     try {
       var built = buildItems(c.rows);
-      save(G.to3MF(built, { naslov: base }), base + '.3mf', 'model/3mf');
+      if (stl) saveSTL(built, base);
+      else save(G.to3MF(built, { naslov: base }), base + '.3mf', 'model/3mf');
       mark(c.keys);
     } catch (ex) {
       $('[data-gen-err]').textContent = 'Greška: ' + ex.message;
@@ -261,6 +279,11 @@
     if (!card) return;
     var o = findOrder(+card.getAttribute('data-o')), iid = +card.getAttribute('data-i') || 0;
     if (!o) return;
+    if (e.target.closest('[data-fajl-dl]')) {
+      o.items.forEach(function (it) { if (it.id === iid && !it.skinuto) it.skinuto = 'sada'; });
+      setTimeout(renderOrders, 300);
+      return;
+    }
     var dl = e.target.closest('[data-cs-dl]');
     if (dl) {
       // server upiše oznaku pri preuzimanju; ovde se samo osveži lista (stavka je gotova kad su skinuti 3MF i podloga)
@@ -273,9 +296,9 @@
       setTimeout(renderOrders, 300);
       return;
     }
-    if (e.target.closest('[data-skini]') || e.target.closest('[data-skini-sve-o]')) {
+    if (e.target.closest('[data-skini]') || e.target.closest('[data-skini-sve-o]') || e.target.closest('[data-skini-stl]')) {
       var c = collect(o, iid, false);
-      quick(c, nameFor(o, c));
+      quick(c, nameFor(o, c), !!e.target.closest('[data-skini-stl]'));
     } else if (e.target.closest('[data-otvori]')) {
       loadItem(o.id, iid);
       root.querySelectorAll('.bg-item').forEach(function (b) { b.classList.toggle('is-on', b === card); });
@@ -374,17 +397,22 @@
     save(G.to3MF(items, { naslov: fileBase() }), fileBase() + '.3mf', 'model/3mf');
   }
   $('[data-gen-3mf]').addEventListener('click', export3MF);
-  $('[data-gen-stl]').addEventListener('click', function () {
-    if (!items.length) return;
+  /** STL: jedan fajl po delu (boji); više delova ide u zip. */
+  function saveSTL(list, base) {
     var files = [];
-    items.forEach(function (it, k) {
+    list.forEach(function (it, k) {
       it.delovi.forEach(function (p) {
-        files.push({ name: (items.length > 1 ? (k + 1) + '-' : '') + slug(it.ime) + '-' + slug(p.naziv) + '.stl', data: G.toSTL([p.mesh], it.x, it.y) });
+        files.push({ name: (list.length > 1 ? (k + 1) + '-' : '') + slug(it.ime) + '-' + slug(p.naziv) + '.stl', data: G.toSTL([p.mesh], it.x, it.y) });
       });
     });
-    if (files.length === 1) save(files[0].data, fileBase() + '.stl', 'model/stl');
-    else save(G.zip(files), fileBase() + '-stl.zip', 'application/zip');
-  });
+    if (files.length === 1) save(files[0].data, base + '.stl', 'model/stl');
+    else save(G.zip(files), base + '-stl.zip', 'application/zip');
+  }
+  function exportSTL() {
+    if (!items.length) return;
+    saveSTL(items, fileBase());
+  }
+  $('[data-gen-stl]').addEventListener('click', exportSTL);
 
   $('[data-gen-save]').addEventListener('click', function () {
     var body = new FormData(), d = dims();
@@ -421,8 +449,8 @@
     font = {}; fids.forEach(function (id, i) { font[id] = r[i]; }); defs = r[fids.length + 1];
     var sel = C.sel || {};
     if (sel.order && loadItem(sel.order, sel.item)) {
-      if (sel.download === '3mf') {
-        export3MF();
+      if (sel.download === '3mf' || sel.download === 'stl') {
+        if (sel.download === 'stl') exportSTL(); else export3MF();
         var so = findOrder(sel.order);
         if (so) mark(collect(so, sel.item, false).keys);
       }

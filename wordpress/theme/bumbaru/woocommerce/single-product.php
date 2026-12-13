@@ -288,6 +288,13 @@ get_header();
 			<?php if ( $lead ) : ?><p class="lead" style="color:var(--ink)"><?php echo esc_html( $lead ); ?></p><?php endif; ?>
 
 			<?php $bu_set = $plugin && ! empty( bumbaru_config( $product )['komplet']['glavni'] ); // set: kupuje se samo kroz „Napravite svoj set” ?>
+			<?php if ( ! $product->is_in_stock() ) : ?>
+				<div class="oos-box">
+					<p class="h3">Trenutno nema na stanju</p>
+					<p class="small muted">Ovaj proizvod sada ne pravimo. Pišite nam ako želite da vam javimo kad ga opet bude.</p>
+					<a class="btn btn-lg" href="<?php echo esc_url( bu_messenger_url() ); ?>" target="_blank" rel="noopener"><?php echo bu_icon( 'messenger' ); ?>Pišite nam</a>
+				</div>
+			<?php else : ?>
 			<form class="order<?php echo $bu_set ? ' is-set' : ''; ?>" id="poruci" data-order-form data-id="<?php echo esc_attr( $sku ); ?>" data-personal="<?php echo esc_attr( $type ); ?>" data-bu="<?php echo esc_attr( wp_json_encode( $bu_data ) ); ?>" action="<?php echo esc_url( $url ); ?>" method="post" novalidate>
 				<?php
 				if ( $plugin ) {
@@ -323,7 +330,7 @@ get_header();
 					<button class="btn btn-primary btn-lg buy-btn" type="submit"><?php echo bu_icon( 'messenger' ); ?>Poruči preko Messengera</button>
 				<?php endif; ?>
 				<ul class="notes small">
-					<?php if ( $ng ) : ?><li><?php echo bu_icon( 'calendar', 18 ); ?><?php echo esc_html( bu_site( 'ng_deadline' ) ); ?></li><?php endif; ?>
+					<?php if ( $ng && bu_site( 'ng_deadline' ) ) : ?><li><?php echo bu_icon( 'calendar', 18 ); ?><?php echo esc_html( bu_site( 'ng_deadline' ) ); ?></li><?php endif; ?>
 					<?php if ( $is_key ) : ?><li><?php echo bu_icon( 'camera', 18 ); ?>Pregled je okviran, a pravi izgled priveska je na fotografijama.</li><?php endif; ?>
 					<?php if ( $buy ) : ?>
 						<li><?php echo bu_icon( 'cash', 18 ); ?>Plaćate pouzećem, kuriru kad paket stigne. Bez naloga i bez kartice.</li>
@@ -335,6 +342,7 @@ get_header();
 					<?php endif; ?>
 				</ul>
 			</form>
+			<?php endif; ?>
 
 			<?php
 			if ( $plugin ) {
