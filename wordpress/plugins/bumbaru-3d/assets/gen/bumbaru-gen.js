@@ -793,6 +793,28 @@
   }
 
   /**
+   * Pukotine na pikselastim slovima (stil „pikseli”), isti raspored kao u pregledu na sajtu (isti seed po imenu):
+   * izlomljene linije koje se urezuju kroz sloj slova, pa se kroz njih vidi osnova (kao na fotografiji proizvoda).
+   * B = okvir slova u jedinicama crteža, w = širina ureza u jedinicama crteža.
+   */
+  function kcPukotine(text, B, w) {
+    var seed = 7;
+    Array.from(text).forEach(function (ch) { seed = (seed * 31 + ch.charCodeAt(0)) % 1e5; });
+    var r = seed + 1, P = function () { r = r * 16807 % 2147483647; return (r - 1) / 2147483646; };
+    var te = 0.12 * KFS, fe = B.x1 - B.x0, ce = B.y1 - B.y0, n = Math.max(3, Math.round(fe / (0.4 * KFS))), subs = [];
+    for (var i = 0; i < n; i++) {
+      var x = B.x0 + P() * fe, y = B.y0 + P() * ce, pts = [[x, y]], k = 2 + Math.floor(P() * 3);
+      for (var j = 0; j < k; j++) {
+        if (P() < 0.5) x += (P() < 0.5 ? -1 : 1) * te * (0.5 + P());
+        else y += (P() < 0.5 ? -1 : 1) * te * (0.5 + P());
+        pts.push([x, y]);
+      }
+      subs.push({ pts: pts, closed: false });
+    }
+    return stroke(subs, w);
+  }
+
+  /**
    * p: { ime, stil (iz STILOVI), vel (mm, veličina slova), duz (mm, najveća dužina priveska; 0 = bez ograničenja), osnova (mm), sloj (mm, okvir), slova (mm),
    *      boje: { slova, okvir, osnova, ivica } = {id, naziv, hex} }
    * ctx: { fonts: [glavni font, rezervni…] (opentype.Font) }
@@ -835,7 +857,13 @@
       sl.push({ v: 'Osnova', o: diff(union(layer(s.osnovaW * KFS), tab), rupa), t: p.osnova, b: p.boje.osnova });
       if (s.okvirW) sl.push({ v: 'Okvir', o: diff(layer(s.okvirW * KFS), rupa), t: p.sloj, b: p.boje.okvir });
       if (s.ivica) sl.push({ v: 'Ivica', o: diff(layer(s.ivica.w * KFS), rupa), t: Math.max(0.4, p.sloj / 2), b: p.boje.ivica });
-      sl.push({ v: 'Slova', o: diff(layer((s.debljina || 0) * KFS), rupa), t: p.slova, b: p.boje.slova });
+      var urez = rupa;
+      if (s.pukotine) {
+        // Urez najmanje 0,6 mm na gotovom privesku (u pregledu je 0,026 veličine slova).
+        var wU = Math.max(0.026 * KFS, 0.6 * KFS / Math.max(1, p.vel));
+        urez = union(rupa, kcPukotine(text, B, wU));
+      }
+      sl.push({ v: 'Slova', o: diff(layer((s.debljina || 0) * KFS), urez), t: p.slova, b: p.boje.slova });
 
       // Veličina: slova p.vel mm, ali ceo privezak (sa ušicom) najviše p.duz mm dug (duža imena se smanje).
       var W = bbox(sl[0].o), k = p.vel / KFS;

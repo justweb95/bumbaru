@@ -733,3 +733,207 @@ function bumbaru_migrate_267() {
 	do_action( 'litespeed_purge_all' );
 	update_option( 'bumbaru_migrate_267', 1 );
 }
+
+/** 2.7: rečenice o roku za Novu godinu (16. 12. / 20. 12.) se brišu iz tekstova. */
+function bumbaru_bez_roka( $s ) {
+	if ( ! is_string( $s ) || ( false === strpos( $s, '16. 12' ) && false === strpos( $s, '20. 12' ) && false === strpos( $s, 'Stiže li do Nove godine?' ) ) ) {
+		return $s;
+	}
+	$parovi = array(
+		' Za Novu godinu porudžbine sa imenom primamo do 16. 12.'      => '',
+		'Za Novu godinu porudžbine sa imenom primamo do 16. 12.'       => '',
+		', plaćate pouzećem, a porudžbine sa imenom primamo do 16. 12.' => ' i plaćate pouzećem.',
+		' Porudžbine sa imenom primamo do 16. 12, a ostale do 20. 12.' => '',
+		'Porudžbine sa imenom primamo do 16. 12, a ostale do 20. 12.'  => '',
+		'Stiže ako poručite do 16. 12. '                               => '',
+		'; za Novu godinu poslednja porudžbina 16. 12.'                => '',
+		'; za Novu godinu do 16. 12.'                                  => '',
+		'Sa imenom do 16. 12, ostale porudžbine do 20. 12.'            => 'Proizvodi sa imenom: izrada 1–2 radna dana.',
+		'Poručite do 16. 12. i stiže pre Nove godine.'                 => '',
+		'Stiže li do Nove godine?'                                     => 'Za koliko stiže?',
+	);
+	return trim( strtr( $s, $parovi ) );
+}
+
+/** Proizvod po adresi (i nacrt), ili null. */
+function bumbaru_p27( $slug ) {
+	$post = get_page_by_path( $slug, OBJECT, 'product' );
+	return $post && 'trash' !== $post->post_status ? wc_get_product( $post->ID ) : null;
+}
+
+/**
+ * 2.7: bez roka 16. 12. u tekstovima, privesci Deda Mraz i irvas „Nema na stanju”, bajkovita slova postaju stil
+ * u „Privezak sa imenom” (stari proizvod je nacrt, adresa vodi na novi), četiri nova proizvoda kao nacrt.
+ */
+function bumbaru_migrate_27() {
+	if ( get_option( 'bumbaru_migrate_27' ) ) {
+		return;
+	}
+	global $wpdb;
+	// 1. Tekstovi proizvoda (opis, kratak opis, Bumbaru polja) i kategorija.
+	$ids = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'product' AND post_status <> 'trash' AND ( post_content LIKE '%16. 12%' OR post_excerpt LIKE '%16. 12%' OR post_content LIKE '%20. 12%' )" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$ids = array_merge( $ids, $wpdb->get_col( "SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_bu\\_%' AND ( meta_value LIKE '%16. 12%' OR meta_value LIKE '%20. 12%' OR meta_value LIKE '%Stiže li do Nove godine?%' )" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	foreach ( array_unique( array_map( 'intval', $ids ) ) as $pid ) {
+		$post = get_post( $pid );
+		if ( ! $post ) {
+			continue;
+		}
+		$c = bumbaru_bez_roka( $post->post_content );
+		$e = bumbaru_bez_roka( $post->post_excerpt );
+		if ( $c !== $post->post_content || $e !== $post->post_excerpt ) {
+			wp_update_post( array( 'ID' => $pid, 'post_content' => $c, 'post_excerpt' => $e ) );
+		}
+		foreach ( array( '_bu_lead', '_bu_specs', '_bu_details', '_bu_faq', '_bu_seo_title', '_bu_seo_desc' ) as $k ) {
+			$v = get_post_meta( $pid, $k, true );
+			if ( is_string( $v ) && bumbaru_bez_roka( $v ) !== $v ) {
+				update_post_meta( $pid, $k, bumbaru_bez_roka( $v ) );
+			}
+		}
+	}
+	$terms = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false ) );
+	foreach ( is_wp_error( $terms ) ? array() : $terms as $t ) {
+		if ( bumbaru_bez_roka( $t->description ) !== $t->description ) {
+			wp_update_term( $t->term_id, 'product_cat', array( 'description' => bumbaru_bez_roka( $t->description ) ) );
+		}
+		foreach ( get_term_meta( $t->term_id ) as $k => $vals ) {
+			$v = maybe_unserialize( $vals[0] );
+			if ( is_string( $v ) && bumbaru_bez_roka( $v ) !== $v ) {
+				update_term_meta( $t->term_id, $k, bumbaru_bez_roka( $v ) );
+			} elseif ( is_array( $v ) ) {
+				$n = map_deep( $v, 'bumbaru_bez_roka' );
+				if ( $n !== $v ) {
+					update_term_meta( $t->term_id, $k, $n );
+				}
+			}
+		}
+	}
+	$site = get_option( 'bumbaru_site' );
+	if ( is_array( $site ) ) {
+		foreach ( array( 'ribbon_ng', 'ng_deadline', 'ribbon_stalna', 'ribbon_2', 'ribbon_3' ) as $k ) {
+			if ( isset( $site[ $k ] ) && is_string( $site[ $k ] ) && ( false !== strpos( $site[ $k ], '16. 12' ) || false !== strpos( $site[ $k ], '20. 12' ) ) ) {
+				$site[ $k ] = 'ribbon_ng' === $k ? 'Proizvodi sa imenom: izrada 1–2 radna dana.' : bumbaru_bez_roka( $site[ $k ] );
+			}
+		}
+		update_option( 'bumbaru_site', $site );
+	}
+
+	// 2. Privesci Deda Mraz i irvas: nema na stanju (vraća se u proizvodu → Zalihe).
+	foreach ( array( 'privezak-deda-mraz', 'privezak-irvas' ) as $slug ) {
+		$p = bumbaru_p27( $slug );
+		if ( $p ) {
+			$p->set_stock_status( 'outofstock' );
+			$p->save();
+		}
+	}
+
+	// 3. Bajkovita slova: stil u „Privezak sa imenom” (sa fotografijom), stari proizvod je nacrt.
+	$glavni = bumbaru_p27( 'privezak-sa-imenom' );
+	$baj    = bumbaru_p27( 'privezak-sa-imenom-bajkovita-slova' );
+	if ( $glavni ) {
+		$cfg = get_post_meta( $glavni->get_id(), '_bu_config', true );
+		$cfg = is_array( $cfg ) ? $cfg : array();
+		$st  = isset( $cfg['keychain']['stilovi'] ) ? (array) $cfg['keychain']['stilovi'] : array( 'pisana', 'stampana' );
+		if ( ! in_array( 'bajka', $st, true ) ) {
+			$st[] = 'bajka';
+		}
+		$cfg['type']                   = isset( $cfg['type'] ) ? $cfg['type'] : 'privezak';
+		$cfg['keychain']['stilovi']    = $st;
+		$cfg['keychain']['sareno']     = false;
+		update_post_meta( $glavni->get_id(), '_bu_config', $cfg );
+		if ( $baj && $baj->get_image_id() ) {
+			$gal = $glavni->get_gallery_image_ids();
+			$img = (int) $baj->get_image_id();
+			$full = $baj->get_gallery_image_ids();
+			$add  = $full ? (int) $full[0] : $img; // cela fotografija iz galerije, ako postoji
+			if ( ! in_array( $add, array_map( 'intval', $gal ), true ) && $add !== (int) $glavni->get_image_id() ) {
+				$gal[] = $add;
+				$glavni->set_gallery_image_ids( $gal );
+				$glavni->save();
+			}
+		}
+	}
+	if ( $baj && 'draft' !== $baj->get_status() ) {
+		$baj->set_status( 'draft' );
+		$baj->save();
+	}
+
+	// 4. Novi proizvodi iz paketa (nacrt, bez fotografija): dodaju se samo ako ih još nema.
+	if ( function_exists( 'bumbaru_import_product' ) ) {
+		foreach ( bumbaru_import_data( 'products.json' ) as $i => $p ) {
+			if ( in_array( $p['slug'], array( 'zidni-drzac-za-srafcigere', 'zidni-drzac-za-kutiju-rukavica', 'organizator-za-kesice-zacina', 'kutijica-za-3-cigarete-i-upaljac' ), true ) && ! bumbaru_p27( $p['slug'] ) ) {
+				bumbaru_import_product( $i );
+			}
+		}
+	}
+	wp_cache_flush();
+	do_action( 'litespeed_purge_all' );
+	update_option( 'bumbaru_migrate_27', 1 );
+}
+
+// Stari proizvod „Privezak sa imenom, bajkovita slova” → „Privezak sa imenom” sa izabranim bajkovitim slovima.
+add_action( 'template_redirect', function () {
+	if ( ! is_404() && ! is_singular( 'product' ) ) {
+		return;
+	}
+	$path = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ), '/' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	if ( 'privezak-sa-imenom-bajkovita-slova' !== basename( $path ) ) {
+		return;
+	}
+	$p = get_page_by_path( 'privezak-sa-imenom-bajkovita-slova', OBJECT, 'product' );
+	if ( $p && 'publish' === $p->post_status ) {
+		return; // ako ga opet objavite, radi kao ranije
+	}
+	$cilj = get_page_by_path( 'privezak-sa-imenom', OBJECT, 'product' );
+	if ( $cilj ) {
+		wp_safe_redirect( add_query_arg( 'stil', 'bajka', get_permalink( $cilj ) ), 301 );
+		exit;
+	}
+} );
+
+/** 2.7.3: rok izrade 1–2 radna dana (kao u 2.6.7), i u tekstovima u bazi i u traci na vrhu. */
+function bumbaru_rok_12( $s ) {
+	return is_string( $s ) ? strtr( $s, array( '3–5 radnih dana' => '1–2 radna dana', '3–5 radna dana' => '1–2 radna dana', '3–5 dana' => '1–2 dana' ) ) : $s;
+}
+function bumbaru_migrate_273() {
+	if ( get_option( 'bumbaru_migrate_273' ) ) {
+		return;
+	}
+	global $wpdb;
+	$ids = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'product' AND ( post_content LIKE '%3–5 %' OR post_excerpt LIKE '%3–5 %' )" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$ids = array_merge( $ids, $wpdb->get_col( "SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_bu\\_%' AND meta_value LIKE '%3–5 %'" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	foreach ( array_unique( array_map( 'intval', $ids ) ) as $pid ) {
+		$post = get_post( $pid );
+		if ( $post && ( bumbaru_rok_12( $post->post_content ) !== $post->post_content || bumbaru_rok_12( $post->post_excerpt ) !== $post->post_excerpt ) ) {
+			wp_update_post( array( 'ID' => $pid, 'post_content' => bumbaru_rok_12( $post->post_content ), 'post_excerpt' => bumbaru_rok_12( $post->post_excerpt ) ) );
+		}
+		foreach ( array( '_bu_lead', '_bu_specs', '_bu_details', '_bu_faq', '_bu_seo_title', '_bu_seo_desc' ) as $k ) {
+			$v = get_post_meta( $pid, $k, true );
+			if ( is_string( $v ) && bumbaru_rok_12( $v ) !== $v ) {
+				update_post_meta( $pid, $k, bumbaru_rok_12( $v ) );
+			}
+		}
+	}
+	$terms = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false ) );
+	foreach ( is_wp_error( $terms ) ? array() : $terms as $t ) {
+		if ( bumbaru_rok_12( $t->description ) !== $t->description ) {
+			wp_update_term( $t->term_id, 'product_cat', array( 'description' => bumbaru_rok_12( $t->description ) ) );
+		}
+		foreach ( get_term_meta( $t->term_id ) as $k => $vals ) {
+			$v = maybe_unserialize( $vals[0] );
+			$n = is_array( $v ) ? map_deep( $v, 'bumbaru_rok_12' ) : bumbaru_rok_12( $v );
+			if ( $n !== $v ) {
+				update_term_meta( $t->term_id, $k, $n );
+			}
+		}
+	}
+	$site = get_option( 'bumbaru_site' );
+	if ( is_array( $site ) ) {
+		$n = map_deep( $site, 'bumbaru_rok_12' );
+		if ( $n !== $site ) {
+			update_option( 'bumbaru_site', $n );
+		}
+	}
+	wp_cache_flush();
+	do_action( 'litespeed_purge_all' );
+	update_option( 'bumbaru_migrate_273', 1 );
+}

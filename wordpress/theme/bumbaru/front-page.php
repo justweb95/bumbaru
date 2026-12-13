@@ -76,7 +76,7 @@ get_header();
 					// Dve kartice u vrhu: glavna slika proizvoda iz WooCommerce-a (menja se u samom proizvodu).
 					$hero_cards = array(
 						array( 'irvas-lutkica-pleteni-izgled', 'Irvas lutkica', '-3deg', '' ),
-						array( 'spiralna-jelka-sa-zvezdom', 'Spiralna jelka sa zvezdom', '3deg', ' fc-2' ),
+						array( 'ukras-za-jelku-sa-imenom', 'Ukras sa imenom', '3deg', ' fc-2' ),
 					);
 					foreach ( $hero_cards as $i => $hc ) :
 						$hp  = function_exists( 'bu_product_by_slug' ) ? bu_product_by_slug( $hc[0] ) : null;
@@ -142,7 +142,7 @@ get_header();
 					</div>
 					<button class="btn btn-primary btn-lg" type="submit">Prikaži na ukrasu</button>
 				</form>
-				<p class="small muted">Do 12 slova. Sa imenom primamo do 16. 12.</p>
+				<p class="small muted">Do 12 slova.</p>
 			</div>
 			<?php if ( function_exists( 'bumbaru_ornament_g' ) ) : ?>
 			<div class="ukr-stage" role="img" aria-label="Tri ukrasa za jelku sa imenima: zeleni sa planinama, beli sa zvezdama i crveni sa mašnom">

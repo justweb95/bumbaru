@@ -169,6 +169,21 @@ function bumbaru_gen_order_data( $o ) {
 			);
 			continue;
 		}
+		$fajlovi = function_exists( 'bumbaru_stampa_item_files' ) ? bumbaru_stampa_item_files( $it ) : array();
+		if ( $fajlovi ) {
+			// Modlice i gotovi proizvodi (stampa.php): zip sa gotovim 3MF fajlovima, oznaka se upiše pri preuzimanju.
+			$sk      = (string) $it->get_meta( '_bu_gen_skinuto' );
+			$items[] = array(
+				'id'      => (int) $iid,
+				'naziv'   => $it->get_name(),
+				'kom'     => (int) $it->get_quantity(),
+				'rows'    => array(),
+				'fajlovi' => bumbaru_stampa_url( $o->get_id(), $iid ),
+				'opis'    => bumbaru_stampa_opis( $fajlovi ),
+				'skinuto' => $sk ? mysql2date( 'j. n. \u H:i', $sk ) : '',
+			);
+			continue;
+		}
 		if ( $rows ) {
 			$sk      = (string) $it->get_meta( '_bu_gen_skinuto' );
 			$items[] = array(
@@ -240,6 +255,9 @@ function bumbaru_gen_pending_count() {
 				if ( ! $it->get_meta( '_bu_gen_skinuto' ) ) {
 					$n += count( bumbaru_gen_item_rows( $it ) );
 				}
+				if ( ! $it->get_meta( '_bu_gen_skinuto' ) && function_exists( 'bumbaru_stampa_item_files' ) && bumbaru_stampa_item_files( $it ) ) {
+					$n++; // modlice / gotov proizvod: jedan zip po stavci
+				}
 				if ( function_exists( 'bumbaru_cs_item_raw' ) && bumbaru_cs_item_raw( $it ) && bumbaru_cs_ceka( $it ) ) {
 					$n++; // CS2 mapa: dok nisu skinuti i 3MF mape i podloga
 				}
@@ -309,7 +327,7 @@ function bumbaru_gen_url( $order_id = 0, $item_id = 0, $download = false ) {
 		$args['stavka'] = (int) $item_id;
 	}
 	if ( $download ) {
-		$args['preuzmi'] = '3mf';
+		$args['preuzmi'] = 'stl' === $download ? 'stl' : '3mf';
 	}
 	return add_query_arg( $args, admin_url( 'admin.php' ) );
 }
@@ -368,6 +386,7 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 		'fontovi'  => bumbaru_fontovi(),
 		'stilovi'  => bumbaru_astro_data( 'STILOVI' ),
 		'kcFonts'  => bumbaru_gen_kc_fonts(),
+		'stampaSve' => function_exists( 'bumbaru_stampa_url' ) ? add_query_arg( 'sve', 1, bumbaru_stampa_url( 0 ) ) : '',
 		'defs'     => BUMBARU3D_URL . 'data/ornament-defs.svg?v=' . $v,
 		'colors'   => $colors,
 		'motivi'   => bumbaru_motivi(),
@@ -406,13 +425,14 @@ function bumbaru_page_generator() {
 	?>
 	<div class="bg-wrap" data-gen>
 		<aside class="bu-card bg-orders">
-			<h2>Porudžbine sa ukrasima, privescima i CS2 mapama</h2>
+			<h2>Porudžbine za štampu</h2>
 			<p class="description">Nove porudžbine se pojave ovde same, sa imenima, motivom (ili stilom slova) i bojama. „Skini 3MF” odmah preuzme model; „Otvori” ga učita ispod da ga pregledate ili izmenite. Za CS2 mapu u ramu „Štampaj podlogu A4” otvara podlogu za štampu na foto papiru.</p>
 			<div class="bg-tabs" role="tablist">
 				<button type="button" class="bg-tab is-on" data-gen-tab="nove" role="tab">Za štampu <span data-gen-ceka></span></button>
 				<button type="button" class="bg-tab" data-gen-tab="sve" role="tab">Sve</button>
 			</div>
 			<p data-gen-allnew hidden><button type="button" class="button button-primary bg-allnew" data-gen-skini-sve></button></p>
+			<p data-gen-allfiles hidden><a class="button bg-allnew" data-gen-fajlovi-sve href="#">Skini sve nove fajlove modlica (zip)</a></p>
 			<div data-gen-orders><p>Učitavam…</p></div>
 		</aside>
 		<section class="bu-card bg-main">

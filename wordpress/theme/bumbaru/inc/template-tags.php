@@ -18,11 +18,11 @@ function bu_site_defaults() {
 		'whatsapp'       => '',
 		'season'         => 'nova-godina',
 		'paleta'         => 'svetla',
-		'ribbon_ng'      => 'Sa imenom do 16. 12, ostale porudžbine do 20. 12.',
+		'ribbon_ng'      => 'Proizvodi sa imenom: izrada 1–2 radna dana.',
 		'ribbon_stalna'  => 'Proizvodi na stanju šalju se isti dan.',
 		'ribbon_2'       => 'Plaćanje pouzećem',
 		'ribbon_3'       => 'Besplatna dostava od 2.500 din',
-		'ng_deadline'    => 'Poručite do 16. 12. i stiže pre Nove godine.',
+		'ng_deadline'    => '',
 	);
 }
 
@@ -454,13 +454,18 @@ function bu_product_card( $product, $eager = false, $with_tags = false, $motiv =
 			} elseif ( $cp && $cp['stpct'] ) {
 				echo '<span class="ak-sticker" aria-label="' . esc_attr( 'Akcijska cena, −' . $cp['stpct'] . '%' ) . '">−' . (int) $cp['stpct'] . '%</span>';
 			}
-			if ( $pdo ) {
+			$nema = ! $product->is_in_stock();
+			if ( $nema ) {
+				echo '<span class="badge badge-oos">Nema na stanju</span>';
+			} elseif ( $pdo ) {
 				echo '<span class="badge badge-custom">Popust do ' . esc_html( $pdo ) . '%</span>';
 			} elseif ( $custom ) {
 				echo '<span class="badge badge-custom">Po meri · 1–2 dana</span>';
 			}
 			$needs_choice = bu_has_options( $product );
-			if ( bu_buyable( $product ) && ! $needs_choice ) {
+			if ( $nema ) {
+				// Nema na stanju: bez dugmeta za porudžbinu.
+			} elseif ( bu_buyable( $product ) && ! $needs_choice ) {
 				// Odmah u korpu.
 				printf(
 					'<a class="quick" href="%s" data-add-to-cart="%d" aria-label="%s">%s</a>',

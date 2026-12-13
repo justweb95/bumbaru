@@ -470,11 +470,14 @@ function bumbaru_config_fields( $product ) {
 	if ( 'privezak' === $type ) {
 		$kc      = $c['keychain'];
 		$stilovi = array_values( array_filter( array_map( 'bumbaru_kc_style', $kc['stilovi'] ) ) );
-		$prvi    = $stilovi[0];
+		// ?stil=bajka u adresi unapred izabere taj stil (2.7).
+		$hoce = isset( $_GET['stil'] ) ? sanitize_key( wp_unslash( $_GET['stil'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		$izab = max( 0, (int) array_search( $hoce, wp_list_pluck( $stilovi, 'id' ), true ) );
+		$prvi = $stilovi[ $izab ];
 		if ( count( $stilovi ) > 1 ) {
 			$out .= '<fieldset class="field"><legend class="flabel">Stil slova</legend><div class="style-grid">';
 			foreach ( $stilovi as $i => $st ) {
-				$out .= '<label class="style-tile"><input type="radio" name="stil" value="' . esc_attr( $st['id'] ) . '"' . ( 0 === $i ? ' checked' : '' ) . ' data-label="' . esc_attr( $st['label'] ) . '" />'
+				$out .= '<label class="style-tile"><input type="radio" name="stil" value="' . esc_attr( $st['id'] ) . '"' . ( $izab === $i ? ' checked' : '' ) . ' data-label="' . esc_attr( $st['label'] ) . '" />'
 					. '<img class="style-img" src="' . esc_url( BUMBARU3D_URL . 'assets/stil/' . $st['id'] . '.webp' ) . '" alt="" width="360" height="180" loading="lazy" />'
 					. '<span class="style-name">' . esc_html( $st['label'] ) . '</span></label>';
 			}
