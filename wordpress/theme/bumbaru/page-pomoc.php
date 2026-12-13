@@ -44,7 +44,7 @@ get_header();
 	<ul class="facts">
 		<li><?php echo bu_icon( 'cash', 22 ); ?><span><strong>Plaćanje pouzećem</strong><span class="small muted">Kuriru, kad paket stigne.</span></span></li>
 		<li><?php echo bu_icon( 'truck', 22 ); ?><span><strong>Besplatna dostava od <?php echo esc_html( bu_free_ship_label() ); ?></strong><span class="small muted">Post Express, 1–2 radna dana.</span></span></li>
-		<li><?php echo bu_icon( 'calendar', 22 ); ?><span><strong>Sa imenom 3–5 dana</strong><span class="small muted">Izrada, pa kurir 1–2 radna dana.</span></span></li>
+		<li><?php echo bu_icon( 'calendar', 22 ); ?><span><strong>Sa imenom 1–2 dana</strong><span class="small muted">Izrada, pa kurir 1–2 radna dana.</span></span></li>
 	</ul>
 
 	<div class="layout">
@@ -79,7 +79,7 @@ get_header();
 			<section id="rokovi">
 				<h2 class="h2">Rokovi izrade</h2>
 				<table class="specs"><tbody>
-					<tr><th scope="row">Proizvodi sa imenom</th><td>izrada 3–5 radnih dana</td></tr>
+					<tr><th scope="row">Proizvodi sa imenom</th><td>izrada 1–2 radna dana</td></tr>
 					<tr><th scope="row">Ostali proizvodi</th><td>rok slanja javljamo kad potvrdimo porudžbinu</td></tr>
 					<tr><th scope="row">Po meri</th><td>rok javljamo zajedno sa cenom</td></tr>
 				</tbody></table>

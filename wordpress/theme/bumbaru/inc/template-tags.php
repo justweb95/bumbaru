@@ -18,7 +18,7 @@ function bu_site_defaults() {
 		'whatsapp'       => '',
 		'season'         => 'nova-godina',
 		'paleta'         => 'svetla',
-		'ribbon_ng'      => 'Proizvodi sa imenom: izrada 3–5 radnih dana.',
+		'ribbon_ng'      => 'Proizvodi sa imenom: izrada 1–2 radna dana.',
 		'ribbon_stalna'  => 'Proizvodi na stanju šalju se isti dan.',
 		'ribbon_2'       => 'Plaćanje pouzećem',
 		'ribbon_3'       => 'Besplatna dostava od 2.500 din',
@@ -456,7 +456,7 @@ function bu_product_card( $product, $eager = false, $with_tags = false, $motiv =
 			} elseif ( $pdo ) {
 				echo '<span class="badge badge-custom">Popust do ' . esc_html( $pdo ) . '%</span>';
 			} elseif ( $custom ) {
-				echo '<span class="badge badge-custom">Po meri · 3–5 dana</span>';
+				echo '<span class="badge badge-custom">Po meri · 1–2 dana</span>';
 			}
 			$needs_choice = bu_has_options( $product );
 			if ( $nema ) {

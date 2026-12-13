@@ -692,7 +692,7 @@ function bumbaru_bez_roka( $s ) {
 		'Stiže ako poručite do 16. 12. '                               => '',
 		'; za Novu godinu poslednja porudžbina 16. 12.'                => '',
 		'; za Novu godinu do 16. 12.'                                  => '',
-		'Sa imenom do 16. 12, ostale porudžbine do 20. 12.'            => 'Proizvodi sa imenom: izrada 3–5 radnih dana.',
+		'Sa imenom do 16. 12, ostale porudžbine do 20. 12.'            => 'Proizvodi sa imenom: izrada 1–2 radna dana.',
 		'Poručite do 16. 12. i stiže pre Nove godine.'                 => '',
 		'Stiže li do Nove godine?'                                     => 'Za koliko stiže?',
 	);
@@ -755,7 +755,7 @@ function bumbaru_migrate_27() {
 	if ( is_array( $site ) ) {
 		foreach ( array( 'ribbon_ng', 'ng_deadline', 'ribbon_stalna', 'ribbon_2', 'ribbon_3' ) as $k ) {
 			if ( isset( $site[ $k ] ) && is_string( $site[ $k ] ) && ( false !== strpos( $site[ $k ], '16. 12' ) || false !== strpos( $site[ $k ], '20. 12' ) ) ) {
-				$site[ $k ] = 'ribbon_ng' === $k ? 'Proizvodi sa imenom: izrada 3–5 radnih dana.' : bumbaru_bez_roka( $site[ $k ] );
+				$site[ $k ] = 'ribbon_ng' === $k ? 'Proizvodi sa imenom: izrada 1–2 radna dana.' : bumbaru_bez_roka( $site[ $k ] );
 			}
 		}
 		update_option( 'bumbaru_site', $site );
@@ -833,3 +833,51 @@ add_action( 'template_redirect', function () {
 		exit;
 	}
 } );
+
+/** 2.7.3: rok izrade 1–2 radna dana (kao u 2.6.7), i u tekstovima u bazi i u traci na vrhu. */
+function bumbaru_rok_12( $s ) {
+	return is_string( $s ) ? strtr( $s, array( '3–5 radnih dana' => '1–2 radna dana', '3–5 radna dana' => '1–2 radna dana', '3–5 dana' => '1–2 dana' ) ) : $s;
+}
+function bumbaru_migrate_273() {
+	if ( get_option( 'bumbaru_migrate_273' ) ) {
+		return;
+	}
+	global $wpdb;
+	$ids = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'product' AND ( post_content LIKE '%3–5 %' OR post_excerpt LIKE '%3–5 %' )" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$ids = array_merge( $ids, $wpdb->get_col( "SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_bu\\_%' AND meta_value LIKE '%3–5 %'" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	foreach ( array_unique( array_map( 'intval', $ids ) ) as $pid ) {
+		$post = get_post( $pid );
+		if ( $post && ( bumbaru_rok_12( $post->post_content ) !== $post->post_content || bumbaru_rok_12( $post->post_excerpt ) !== $post->post_excerpt ) ) {
+			wp_update_post( array( 'ID' => $pid, 'post_content' => bumbaru_rok_12( $post->post_content ), 'post_excerpt' => bumbaru_rok_12( $post->post_excerpt ) ) );
+		}
+		foreach ( array( '_bu_lead', '_bu_specs', '_bu_details', '_bu_faq', '_bu_seo_title', '_bu_seo_desc' ) as $k ) {
+			$v = get_post_meta( $pid, $k, true );
+			if ( is_string( $v ) && bumbaru_rok_12( $v ) !== $v ) {
+				update_post_meta( $pid, $k, bumbaru_rok_12( $v ) );
+			}
+		}
+	}
+	$terms = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false ) );
+	foreach ( is_wp_error( $terms ) ? array() : $terms as $t ) {
+		if ( bumbaru_rok_12( $t->description ) !== $t->description ) {
+			wp_update_term( $t->term_id, 'product_cat', array( 'description' => bumbaru_rok_12( $t->description ) ) );
+		}
+		foreach ( get_term_meta( $t->term_id ) as $k => $vals ) {
+			$v = maybe_unserialize( $vals[0] );
+			$n = is_array( $v ) ? map_deep( $v, 'bumbaru_rok_12' ) : bumbaru_rok_12( $v );
+			if ( $n !== $v ) {
+				update_term_meta( $t->term_id, $k, $n );
+			}
+		}
+	}
+	$site = get_option( 'bumbaru_site' );
+	if ( is_array( $site ) ) {
+		$n = map_deep( $site, 'bumbaru_rok_12' );
+		if ( $n !== $site ) {
+			update_option( 'bumbaru_site', $n );
+		}
+	}
+	wp_cache_flush();
+	do_action( 'litespeed_purge_all' );
+	update_option( 'bumbaru_migrate_273', 1 );
+}

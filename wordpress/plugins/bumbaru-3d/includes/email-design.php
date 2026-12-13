@@ -104,13 +104,13 @@ add_action( 'woocommerce_email_before_order_table', function ( $order, $sent_to_
 		return;
 	}
 	if ( $plain_text ) {
-		echo "\nŠta sledi:\n1. Porudžbina je primljena.\n2. Izrada (3D štampa): 3–5 radnih dana. Ako ima ime, proveravamo ga pre štampe.\n3. Šaljemo Post Express-om (1–2 radna dana), plaćate pouzećem.\n\n";
+		echo "\nŠta sledi:\n1. Porudžbina je primljena.\n2. Izrada (3D štampa): 1–2 radna dana. Ako ima ime, proveravamo ga pre štampe.\n3. Šaljemo Post Express-om (1–2 radna dana), plaćate pouzećem.\n\n";
 		return;
 	}
 	$c     = bumbaru_mail_colors();
 	$koraci = array(
 		array( '1', 'Primljeno', 'Porudžbina je stigla do nas.', $c['lsoft'] ),
-		array( '2', 'Izrada', '3–5 radnih dana. Ime proveravamo pre štampe.', $c['hsoft'] ),
+		array( '2', 'Izrada', '1–2 radna dana. Ime proveravamo pre štampe.', $c['hsoft'] ),
 		array( '3', 'Slanje', 'Post Express 1–2 dana, plaćate pouzećem.', $c['sky'] ),
 	);
 	?>

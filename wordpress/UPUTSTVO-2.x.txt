@@ -91,7 +91,7 @@ Novo u 2.7 (13. 12. 2026)
 
 – Početna: u vrhu su Irvas lutkica i Ukras sa imenom (umesto Spiralne jelke).
 – Rok „16. 12.” je uklonjen svuda: početna, traka na vrhu, Pomoć, opisi i česta pitanja proizvoda i kategorija.
-  Traka na vrhu sada kaže „Proizvodi sa imenom: izrada 3–5 radnih dana.” (menja se u Podešavanjima sajta).
+  Traka na vrhu sada kaže „Proizvodi sa imenom: izrada 1–2 radna dana.” (menja se u Podešavanjima sajta).
 – Privezak Deda Mraz i Privezak irvas: „Nema na stanju”. Na kartici piše „Nema na stanju”, na strani proizvoda
   nema dugmadi za porudžbinu (samo „Pišite nam”). Vraćate ih u proizvodu → Zalihe → „Na stanju”.
 – Privesci sa imenom:
@@ -128,3 +128,7 @@ Novo u 2.7.3 (13. 12. 2026) – vraćeno kako je bilo u 2.6.7
   („Vaša porudžbina #… se štampa”, „… je spakovana”, „… je na putu”) sa trakom Primljena → Potvrđena → Štampa se →
   Čeka kurira → Poslata; u mejlu „na putu” piše iznos za plaćanje kuriru. Mejlovi se isključuju u
   WooCommerce → Podešavanja → E-pošta.
+
+Novo u 2.7.4 (13. 12. 2026) – vraćeno iz 2.6.7
+– Rok izrade je opet 1–2 radna dana svuda (oznaka „Po meri · 1–2 dana”, strana proizvoda, Pomoć, početna,
+  blok „Šta sledi” u mejlu i tekstovi proizvoda i kategorija u bazi).
