@@ -1,11 +1,10 @@
 Bumbaru Mine
 ============
-Izmenjena verzija fonta "MineCrafter 2.0", autor asherz08 (2011).
-Original: Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0)
-https://creativecommons.org/licenses/by-sa/3.0/
+Izmenjena verzija fonta "Minecrafter", autor JoannaVu (fontspace.com/minecrafter-font-f123510).
+Licenca originala: Freeware, Non-Commercial (besplatno samo za nekomercijalnu upotrebu).
+Za prodaju proizvoda sa ovim fontom potrebna je dozvola ili komercijalna licenca autora.
 
-Izmene (Bumbaru, 2026): dodata slova Č č Ć ć Š š Ž ž Đ đ, promenjeno ime fonta,
-font je smanjen na latinicu za veb. Izmenjena verzija se deli pod istom licencom
-(CC BY-SA 3.0).
+Izmene (Bumbaru, 2026): dodata slova Č č Ć ć Š š Ž ž Đ đ i srpska ćirilica u istom pikselastom stilu,
+promenjeno ime fonta u „Bumbaru Mine”.
 
 Font nije povezan sa kompanijama Mojang ni Microsoft niti ga one podržavaju.

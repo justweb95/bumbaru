@@ -27,7 +27,7 @@ add_action( 'woocommerce_product_data_panels', function () {
 		<div class="options_group">
 			<?php
 			woocommerce_wp_textarea_input( array( 'id' => '_bu_lead', 'label' => 'Uvod', 'value' => $m( 'lead' ), 'description' => 'Tekst ispod naslova na strani proizvoda.', 'desc_tip' => false ) );
-			woocommerce_wp_checkbox( array( 'id' => '_bu_custom', 'label' => 'Po meri', 'value' => $m( 'custom' ) ? 'yes' : 'no', 'description' => 'Oznaka „Po meri · 3–5 dana” i „Proveravamo svako ime”.' ) );
+			woocommerce_wp_checkbox( array( 'id' => '_bu_custom', 'label' => 'Po meri', 'value' => $m( 'custom' ) ? 'yes' : 'no', 'description' => 'Oznaka „Po meri · 1–2 dana” i „Proveravamo svako ime”.' ) );
 			woocommerce_wp_checkbox( array( 'id' => '_bu_price_from', 'label' => 'Cena „od”', 'value' => $m( 'price_from' ) ? 'yes' : 'no', 'description' => 'Na kartici piše „od …”. Kad opcije menjaju cenu, „od” se dodaje samo.' ) );
 			?>
 		</div>
@@ -135,7 +135,7 @@ add_action( 'woocommerce_product_data_panels', function () {
 			?>
 		</div>
 		<div class="options_group" data-for-type="privezak">
-			<?php $kc = $cfg['keychain'] ? $cfg['keychain'] : array( 'stilovi' => array( 'pisana' ), 'startImena' => 1, 'minImena' => 1, 'maxImena' => 6, 'sareno' => true ); ?>
+			<?php $kc = $cfg['keychain'] ? $cfg['keychain'] : array( 'stilovi' => array( 'pisana' ), 'startImena' => 1, 'minImena' => 1, 'maxImena' => 6, 'sareno' => false ); ?>
 			<p class="form-field"><label>Stilovi slova</label></p>
 			<p class="form-field bu-checks" style="padding-left:162px">
 				<?php foreach ( bumbaru_astro_data( 'STILOVI' ) as $st ) : ?>
@@ -146,7 +146,6 @@ add_action( 'woocommerce_product_data_panels', function () {
 			woocommerce_wp_text_input( array( 'id' => 'bu_kc_start', 'name' => 'bu_config[keychain][startImena]', 'label' => 'Imena na početku', 'type' => 'number', 'value' => $kc['startImena'], 'custom_attributes' => array( 'min' => 1, 'max' => 12 ) ) );
 			woocommerce_wp_text_input( array( 'id' => 'bu_kc_min', 'name' => 'bu_config[keychain][minImena]', 'label' => 'Najmanje imena', 'type' => 'number', 'value' => $kc['minImena'], 'custom_attributes' => array( 'min' => 1, 'max' => 12 ) ) );
 			woocommerce_wp_text_input( array( 'id' => 'bu_kc_max', 'name' => 'bu_config[keychain][maxImena]', 'label' => 'Najviše imena', 'type' => 'number', 'value' => $kc['maxImena'], 'custom_attributes' => array( 'min' => 1, 'max' => 12 ), 'description' => 'Svako ime je jedan privezak; cena proizvoda je cena jednog priveska.', 'desc_tip' => false ) );
-			woocommerce_wp_checkbox( array( 'id' => 'bu_kc_sareno', 'name' => 'bu_config[keychain][sareno]', 'label' => 'Šareno', 'value' => ! empty( $kc['sareno'] ) ? 'yes' : 'no', 'description' => 'Kupac može da izabere „Šareno”: svako ime u drugoj boji.' ) );
 			?>
 		</div>
 		<div class="options_group" data-for-type="motivi boje">
@@ -285,7 +284,7 @@ add_action( 'woocommerce_process_product_meta', function ( $id ) {
 			'startImena' => isset( $k['startImena'] ) ? (int) $k['startImena'] : 1,
 			'minImena'   => isset( $k['minImena'] ) ? (int) $k['minImena'] : 1,
 			'maxImena'   => isset( $k['maxImena'] ) ? (int) $k['maxImena'] : 6,
-			'sareno'     => ! empty( $k['sareno'] ),
+			'sareno'     => false,
 			'slike'      => isset( $prev['keychain']['slike'] ) ? $prev['keychain']['slike'] : array(),
 		);
 	}

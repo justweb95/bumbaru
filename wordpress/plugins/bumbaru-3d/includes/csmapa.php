@@ -161,7 +161,7 @@ function bumbaru_cs_img( $file ) {
 /** Podaci za crtež podloge (csmapa.js): mape sa slikama, tekstovi, znak levo. */
 function bumbaru_cs_data( $samo = null ) {
 	$mape = array();
-	// Stvarne mere 3D mape u mm (najduža strana 160 mm), iz assets/cs/mape.json koji pravi scripts/cs-mape.mjs.
+	// Stvarne mere 3D mape u mm, kako se štampa (X 70 %, Y 70 %, Z 60 % originala; najduža strana 112 mm), iz assets/cs/mape.json koji pravi scripts/cs-mape.mjs.
 	$f    = BUMBARU3D_DIR . 'assets/cs/mape.json';
 	$mere = file_exists( $f ) ? json_decode( (string) file_get_contents( $f ), true ) : array();
 	$mere = is_array( $mere ) ? $mere : array();
@@ -173,7 +173,7 @@ function bumbaru_cs_data( $samo = null ) {
 		$m['logo']  = bumbaru_cs_img( 'logo-' . $id . '.webp' );
 		$m['siva']  = bumbaru_cs_img( 'logo-' . $id . '-siva.webp' );
 		$m['mapa']  = bumbaru_cs_img( 'mapa-' . $id . '.webp' );
-		$m['mm']    = isset( $mere[ $id ][0], $mere[ $id ][1] ) ? array( (float) $mere[ $id ][0], (float) $mere[ $id ][1] ) : array( 160, 160 );
+		$m['mm']    = isset( $mere[ $id ][0], $mere[ $id ][1] ) ? array( (float) $mere[ $id ][0], (float) $mere[ $id ][1] ) : array( 112, 112 );
 		$mape[ $id ] = $m;
 	}
 	return array( 'mape' => $mape, 'tekst' => bumbaru_cs_tekstovi(), 'znak' => bumbaru_cs_img( 'cs-znak.webp' ) );
