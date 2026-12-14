@@ -22,10 +22,10 @@
   function slika(href, x, y, w, h, extra) {
     return href ? '<image href="' + esc(href) + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" preserveAspectRatio="xMidYMid meet"' + (extra || '') + '/>' : '';
   }
-  // Prostor za 3D mapu u pravoj veličini (mm na A4, najduža strana 160): slika mape (pregled),
+  // Prostor za 3D mapu u pravoj veličini (mm na A4, najduža strana 112 – štampa na 70/70/60 %): slika mape (pregled),
   // isprekidan obris (štampa, po želji) ili ništa.
   function mapa(m, o, cx, cy) {
-    var mm = m.mm || [160, 160], w = mm[0], h = mm[1], x = cx - w / 2, y = cy - h / 2;
+    var mm = m.mm || [112, 112], w = mm[0], h = mm[1], x = cx - w / 2, y = cy - h / 2;
     if (o.stampa) {
       return o.obris ? '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="2" fill="none" stroke="#B9B9B9" stroke-width=".35" stroke-dasharray="2 1.6"/><text x="' + cx + '" y="' + (cy + 1.5) + '" text-anchor="middle" font-family="' + F_TEKST + '" font-size="4" fill="#B0B0B0">3D mapa ' + w + ' × ' + h + ' mm</text>' : '';
     }

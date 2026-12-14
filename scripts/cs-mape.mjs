@@ -3,7 +3,7 @@
 //   logo-<id>-siva.webp  – isti logo u svetlo sivoj (900 px), velika pozadina iza 3D mape
 //   mapa-<id>.webp       – 3D mapa odozgo, providna pozadina (900 px), iz gotovo/pregled/<id>.png (nivelisana, finalna),
 //                          a dok nje nema iz <id>-ravna.png; ako nema nijedne, konfigurator crta pločicu (placeholder)
-//   mape.json            – stvarne mere mape u mm { id: [širina, visina] }: PNG je 10 px po mm (najduža strana 160 mm),
+//   mape.json            – stvarne mere mape u mm { id: [širina, visina] }: PNG je 10 px po mm (najduža strana 112 mm = 70 % od originalnih 160 mm),
 //                          pa pregled i obris na štampi imaju pravu veličinu na A4
 //   cs-znak.webp         – znak levo gore na MVP podlozi, iz izvornog fajla cs2-znak.png/webp (bez njega: nišan)
 //   3mf/<id>.3mf         – gotov 3MF mape za štampu, iz gotovo/3mf/<id>.3mf; folder je zaključan (.htaccess),
@@ -44,8 +44,9 @@ async function siva(file, size) {
   return sharp(data, { raw: info }).webp({ quality: 82, alphaQuality: 90 }).toBuffer();
 }
 
-// Stvarna najduža strana štampane mape (gotovo/izvestaji/*.md). Sve mape se štampaju sa najdužom stranom 160 mm.
-const NAJDUZA = {}; // npr. { ancient: 170 } ako neka mapa odstupi od 160 mm
+// Stvarna najduža strana štampane mape. Original je 160 mm, a štampa se na X 70 %, Y 70 %, Z 60 % → 112 mm.
+// 3MF iz gotovo/3mf posle kopiranja skalirati: python3 scripts/cs-3mf-skaliraj.py wordpress/plugins/bumbaru-3d/assets/cs/3mf/*.3mf
+const NAJDUZA = {}; // npr. { ancient: 119 } ako neka mapa odstupi od 112 mm
 const mere = {};
 const fale = [];
 for (const [id, logo] of Object.entries(MAPE)) {
@@ -57,8 +58,8 @@ for (const [id, logo] of Object.entries(MAPE)) {
   const pf = prvi(join(SRC, 'gotovo/pregled', `${id}.png`), join(SRC, 'gotovo/pregled', `${id}-ravna.png`));
   if (pf) {
     const mt = await sharp(pf).metadata();
-    // Najduža strana mape u mm (iz izveštaja 3D modela); podrazumevano 160 mm.
-    const k = (NAJDUZA[id] || 160) / Math.max(mt.width, mt.height);
+    // Najduža strana mape u mm (iz izveštaja 3D modela); podrazumevano 112 mm (160 × 0,7).
+    const k = (NAJDUZA[id] || 112) / Math.max(mt.width, mt.height);
     mere[id] = [Math.round(mt.width * k * 10) / 10, Math.round(mt.height * k * 10) / 10];
     writeFileSync(join(OUT, `mapa-${id}.webp`), await sharp(pf).resize(900, 900, { fit: 'inside' }).webp({ quality: 84, alphaQuality: 90 }).toBuffer());
     console.log('mapa', id, mere[id].join(' × ') + ' mm', '←', pf);
