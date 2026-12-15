@@ -18,11 +18,11 @@ function bu_site_defaults() {
 		'whatsapp'       => '',
 		'season'         => 'nova-godina',
 		'paleta'         => 'svetla',
-		'ribbon_ng'      => 'Sa imenom do 16. 12, ostale porudžbine do 20. 12.',
+		'ribbon_ng'      => 'Proizvodi sa imenom: izrada 1–2 radna dana.',
 		'ribbon_stalna'  => 'Proizvodi na stanju šalju se isti dan.',
 		'ribbon_2'       => 'Plaćanje pouzećem',
 		'ribbon_3'       => 'Besplatna dostava od 2.500 din',
-		'ng_deadline'    => 'Poručite do 16. 12. i stiže pre Nove godine.',
+		'ng_deadline'    => '',
 	);
 }
 
@@ -420,6 +420,10 @@ function bu_product_card( $product, $eager = false, $with_tags = false, $motiv =
 	$url    = $motiv ? $motiv['url'] : get_permalink( $product->get_id() );
 	$img    = $motiv ? $motiv['img'] : bu_card_img( $product );
 	$svg    = $motiv ? $motiv['svg'] : '';
+	// Ukras sa imenom ili set bez fotografije: crtež ukrasa (kao pregled uživo) umesto „Fotografija uskoro”.
+	if ( ! $svg && ! $img && function_exists( 'bumbaru_card_preview_svg' ) ) {
+		$svg = bumbaru_card_preview_svg( $product );
+	}
 	$price  = bu_price_html( $product );
 	$custom = bu_pmeta( $product, 'custom' );
 	$type   = bu_config_type( $product );
@@ -450,13 +454,18 @@ function bu_product_card( $product, $eager = false, $with_tags = false, $motiv =
 			} elseif ( $cp && $cp['stpct'] ) {
 				echo '<span class="ak-sticker" aria-label="' . esc_attr( 'Akcijska cena, −' . $cp['stpct'] . '%' ) . '">−' . (int) $cp['stpct'] . '%</span>';
 			}
-			if ( $pdo ) {
+			$nema = ! $product->is_in_stock();
+			if ( $nema ) {
+				echo '<span class="badge badge-oos">Nema na stanju</span>';
+			} elseif ( $pdo ) {
 				echo '<span class="badge badge-custom">Popust do ' . esc_html( $pdo ) . '%</span>';
 			} elseif ( $custom ) {
-				echo '<span class="badge badge-custom">Po meri · 3–5 dana</span>';
+				echo '<span class="badge badge-custom">Po meri · 1–2 dana</span>';
 			}
 			$needs_choice = bu_has_options( $product );
-			if ( bu_buyable( $product ) && ! $needs_choice ) {
+			if ( $nema ) {
+				// Nema na stanju: bez dugmeta za porudžbinu.
+			} elseif ( bu_buyable( $product ) && ! $needs_choice ) {
 				// Odmah u korpu.
 				printf(
 					'<a class="quick" href="%s" data-add-to-cart="%d" aria-label="%s">%s</a>',

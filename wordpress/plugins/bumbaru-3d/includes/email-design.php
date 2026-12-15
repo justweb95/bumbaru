@@ -94,6 +94,49 @@ address.address, .address { background-color: {$c['paper']} !important; border: 
 #template_footer #credit, #template_footer #credit p, #credit { color: {$c['muted']} !important; font-family: {$font} !important; font-size: 13px !important; line-height: 1.6 !important; text-align: center !important; }
 #template_footer #credit a, #credit a { color: {$c['ink']} !important; }
 .bu-mail-steps td { font-family: {$font} !important; }
+/* Tabela porudžbine ima okvir: WooCommerce prvoj i poslednjoj koloni skida unutrašnji razmak (padding 0),
+   pa su reči udarale u okvir i ispadale iz njega. Svaka ćelija dobija razmak, a duge reči (mejl, adresa) se lome. */
+#body_content table.td > thead > tr > th, #body_content table.td > tbody > tr > td, #body_content table.td > tbody > tr > th,
+#body_content table.td > tfoot > tr > th, #body_content table.td > tfoot > tr > td,
+#body_content table.email-order-details > thead > tr > th:first-child, #body_content table.email-order-details > tbody > tr > td:first-child,
+#body_content table.email-order-details > tfoot > tr > th:first-child, #body_content table.email-order-details > tfoot > tr > td:first-child { padding-left: 16px !important; }
+#body_content table.td > thead > tr > th, #body_content table.td > tbody > tr > td, #body_content table.td > tbody > tr > th,
+#body_content table.td > tfoot > tr > th, #body_content table.td > tfoot > tr > td,
+#body_content table.email-order-details > thead > tr > th:last-child, #body_content table.email-order-details > tbody > tr > td:last-child,
+#body_content table.email-order-details > tfoot > tr > th:last-child, #body_content table.email-order-details > tfoot > tr > td:last-child { padding-right: 16px !important; }
+#body_content table.td > thead > tr > th, #body_content table.td > tbody > tr > td, #body_content table.td > tbody > tr > th,
+#body_content table.td > tfoot > tr > th, #body_content table.td > tfoot > tr > td { padding-top: 12px !important; padding-bottom: 12px !important; overflow-wrap: break-word; }
+/* Količina i cena se ne lome (inače tabela na telefonu deli „2.490 din” u tri reda). */
+#body_content table.email-order-details > thead > tr > th + th, #body_content table.email-order-details > tbody > tr > td + td { white-space: nowrap; }
+#body_content .email-order-details tbody tr:last-child td { padding-bottom: 14px !important; }
+#body_content .email-order-details tfoot tr:first-child td, #body_content .email-order-details tfoot tr:first-child th { padding-top: 14px !important; }
+#body_content .wc-item-meta p, .email-order-item-meta { overflow-wrap: anywhere; }
+/* Zbir (Svega / Dostava / Ukupno / Način plaćanja): novi WooCommerce mejlovi ga crtaju u posebnoj (ugnježdenoj)
+   tabeli sa okvirom, pa pravila iznad (samo direktna deca) ne stižu do ćelija i tekst udara u okvir. */
+#body_content table.td tfoot th, #body_content table.td tfoot td,
+#body_content table.order-totals th, #body_content table.order-totals td,
+#body_content .order-totals th, #body_content .order-totals td,
+#body_content tr.order-totals > th, #body_content tr.order-totals > td { padding: 10px 16px !important; }
+#body_content table.td tfoot tr:first-child th, #body_content table.td tfoot tr:first-child td,
+#body_content .order-totals:first-child > th, #body_content .order-totals:first-child > td { padding-top: 16px !important; }
+#body_content table.td tfoot tr:last-child th, #body_content table.td tfoot tr:last-child td,
+#body_content .order-totals:last-child > th, #body_content .order-totals:last-child > td { padding-bottom: 16px !important; }
+#template_container { box-sizing: border-box; max-width: 100% !important; }
+#body_content .order-item-data td { padding: 0 !important; }
+#body_content .email-order-item-thumbnail { padding-right: 10px !important; }
+address.address, .address { word-break: break-all !important; }
+#body_content_inner { overflow-wrap: break-word; }
+@media screen and (max-width: 600px) {
+  #wrapper { padding: 16px 10px 16px 8px !important; }
+  #template_container { box-shadow: 4px 4px 0 {$c['ink']} !important; }
+  #header_wrapper { padding: 22px 18px 18px !important; }
+  #template_header h1, #header_wrapper h1 { font-size: 22px !important; }
+  #body_content_inner_cell { padding: 16px 14px !important; }
+  #body_content table.td > thead > tr > th, #body_content table.td > tbody > tr > td, #body_content table.td > tbody > tr > th,
+  #body_content table.td > tfoot > tr > th, #body_content table.td > tfoot > tr > td { padding: 10px 10px !important; font-size: 14px !important; }
+  .bu-mail-steps td.bu-step { display: block !important; width: 100% !important; padding: 0 0 8px !important; }
+  #addresses td { display: block !important; width: 100% !important; padding: 0 0 10px !important; }
+}
 ";
 	return $css;
 } );
@@ -104,13 +147,13 @@ add_action( 'woocommerce_email_before_order_table', function ( $order, $sent_to_
 		return;
 	}
 	if ( $plain_text ) {
-		echo "\nŠta sledi:\n1. Porudžbina je primljena.\n2. Izrada (3D štampa): 3–5 radnih dana. Ako ima ime, proveravamo ga pre štampe.\n3. Šaljemo Post Express-om (1–2 radna dana), plaćate pouzećem.\n\n";
+		echo "\nŠta sledi:\n1. Porudžbina je primljena.\n2. Izrada (3D štampa): 1–2 radna dana. Ako ima ime, proveravamo ga pre štampe.\n3. Šaljemo Post Express-om (1–2 radna dana), plaćate pouzećem.\n\n";
 		return;
 	}
 	$c     = bumbaru_mail_colors();
 	$koraci = array(
 		array( '1', 'Primljeno', 'Porudžbina je stigla do nas.', $c['lsoft'] ),
-		array( '2', 'Izrada', '3–5 radnih dana. Ime proveravamo pre štampe.', $c['hsoft'] ),
+		array( '2', 'Izrada', '1–2 radna dana. Ime proveravamo pre štampe.', $c['hsoft'] ),
 		array( '3', 'Slanje', 'Post Express 1–2 dana, plaćate pouzećem.', $c['sky'] ),
 	);
 	?>
@@ -122,8 +165,8 @@ add_action( 'woocommerce_email_before_order_table', function ( $order, $sent_to_
 		</tr>
 		<tr>
 			<?php foreach ( $koraci as $i => $k ) : ?>
-				<td valign="top" width="33%" style="padding:<?php echo 0 === $i ? '0 6px 0 0' : ( 2 === $i ? '0 0 0 6px' : '0 3px' ); ?>;">
-					<div style="background-color:<?php echo esc_attr( $k[3] ); ?>;border:2px solid <?php echo esc_attr( $c['ink'] ); ?>;border-radius:16px;padding:12px 12px 14px;color:<?php echo esc_attr( $c['ink'] ); ?>;">
+				<td class="bu-step" valign="top" width="33%" style="padding:<?php echo 0 === $i ? '0 6px 0 0' : ( 2 === $i ? '0 0 0 6px' : '0 3px' ); ?>;">
+					<div style="background-color:<?php echo esc_attr( $k[3] ); ?>;border:2px solid <?php echo esc_attr( $c['ink'] ); ?>;border-radius:16px;padding:10px 10px 12px;color:<?php echo esc_attr( $c['ink'] ); ?>;">
 						<span style="display:inline-block;width:26px;height:26px;line-height:26px;border-radius:13px;background-color:#ffffff;border:2px solid <?php echo esc_attr( $c['ink'] ); ?>;text-align:center;font-weight:800;font-size:13px;"><?php echo esc_html( $k[0] ); ?></span>
 						<div style="margin:8px 0 2px;font-weight:800;font-size:15px;"><?php echo esc_html( $k[1] ); ?></div>
 						<div style="font-size:13px;line-height:1.45;color:<?php echo esc_attr( $c['muted'] ); ?>;"><?php echo esc_html( $k[2] ); ?></div>

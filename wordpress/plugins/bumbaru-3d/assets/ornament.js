@@ -27,7 +27,12 @@
     if (f && f.l) Array.from(FM.chars).forEach(function (ch, i) { if (f.w[i] !== null) m[ch] = [f.l[i], f.r[i]]; });
     return m;
   }
-  var INKS = {};
+  var INKS = {}, VERT = {};
+  function vert(id) {
+    var f = FM && (FM.fonts[id] || FM.fonts.pacifico), m = {};
+    if (f && f.t) Array.from(FM.chars).forEach(function (ch, i) { if (f.t[i] !== null && f.t[i] !== undefined) m[ch] = [f.t[i], f.b[i]]; });
+    return m;
+  }
   function fitName(raw, fallback, M, fontId) {
     var cfg = (M && M.ime) || {};
     var name = String(raw || '').trim().slice(0, 12) || fallback || 'Mila';
@@ -46,6 +51,12 @@
     var fs = traka ? Math.max(16, Math.min(+cfg.fs, W / inkEm)) : Math.max(22, Math.min(FS_MAX, W / inkEm));
     var sx = traka ? 1 : Math.max(1, Math.min(SX_MAX, W / (inkEm * fs)));
     var y = yc + fm.yk * fs;
+    // Traka (velika pahulja, rotirajući): crtež imena (od vrha najvišeg do dna najnižeg slova) tačno na sredini trake.
+    if (traka && fm.t) {
+      var V = VERT[F.id] || (VERT[F.id] = vert(F.id)), top = -1e9, bot = 1e9;
+      chars.forEach(function (ch) { var v = V[ch]; if (v) { top = Math.max(top, v[0]); bot = Math.min(bot, v[1]); } });
+      if (top > bot) y = yc + (top + bot) / 2000 * fs;
+    }
     var w = inkEm * fs * sx + sw;
     var dx = sx * c0 * fs; // pomeri crtež tako da mu je sredina tačno na sredini ukrasa
     var rails = '';

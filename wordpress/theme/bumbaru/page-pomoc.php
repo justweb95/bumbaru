@@ -20,7 +20,6 @@ $faq = array(
 	array( 'q' => 'Od čega su proizvodi?', 'a' => 'Od 3D štampane plastike. Ukrase i poklone štampamo od PLA, a delove za radionicu i auto koji trpe toplotu i vlagu od PETG ili ASA.' ),
 	array( 'q' => 'Koliko košta dostava?', 'a' => 'Za porudžbine od ' . bu_free_ship_label() . ' dostava Post Expressom je besplatna. Ispod tog iznosa dostavu plaćate kuriru pri preuzimanju, po cenovniku Post Express-a.' ),
 	array( 'q' => 'Mogu li da platim karticom?', 'a' => 'Za sada ne. Plaćate pouzećem, kuriru kad paket stigne.' ),
-	array( 'q' => 'Šta ako poručim proizvod sa imenom posle 16. 12.?', 'a' => 'Pišite nam pre porudžbine, pa ćemo vam reći da li stiže do praznika.' ),
 	array( 'q' => 'Mogu li da pošaljem poklon na drugu adresu?', 'a' => 'Možete: pri plaćanju označite „Dostava na drugu adresu”. Primalac plaća kuriru, jer je plaćanje pouzećem.' ),
 	array( 'q' => 'Moram li da napravim nalog na sajtu?', 'a' => 'Ne. Porudžbinu potvrđujete bez naloga, upišete samo podatke za dostavu.' ),
 	array( 'q' => 'Pravite li proizvode po meri?', 'a' => 'Pravimo. Pošaljite meru, skicu ili fotografiju preko stranice <a href="' . esc_url( bu_page_url( 'po-meri' ) ) . '">Po meri</a>, a mi javljamo cenu i rok.' ),
@@ -45,7 +44,7 @@ get_header();
 	<ul class="facts">
 		<li><?php echo bu_icon( 'cash', 22 ); ?><span><strong>Plaćanje pouzećem</strong><span class="small muted">Kuriru, kad paket stigne.</span></span></li>
 		<li><?php echo bu_icon( 'truck', 22 ); ?><span><strong>Besplatna dostava od <?php echo esc_html( bu_free_ship_label() ); ?></strong><span class="small muted">Post Express, 1–2 radna dana.</span></span></li>
-		<li><?php echo bu_icon( 'calendar', 22 ); ?><span><strong>Sa imenom 3–5 dana</strong><span class="small muted">Za Novu godinu do 16. 12.</span></span></li>
+		<li><?php echo bu_icon( 'calendar', 22 ); ?><span><strong>Sa imenom 1–2 dana</strong><span class="small muted">Izrada, pa kurir 1–2 radna dana.</span></span></li>
 	</ul>
 
 	<div class="layout">
@@ -80,11 +79,11 @@ get_header();
 			<section id="rokovi">
 				<h2 class="h2">Rokovi izrade</h2>
 				<table class="specs"><tbody>
-					<tr><th scope="row">Proizvodi sa imenom</th><td>izrada 3–5 radnih dana</td></tr>
+					<tr><th scope="row">Proizvodi sa imenom</th><td>izrada 1–2 radna dana</td></tr>
 					<tr><th scope="row">Ostali proizvodi</th><td>rok slanja javljamo kad potvrdimo porudžbinu</td></tr>
 					<tr><th scope="row">Po meri</th><td>rok javljamo zajedno sa cenom</td></tr>
 				</tbody></table>
-				<p>Za Novu godinu: porudžbine primamo do 20. 12, a proizvode sa imenom do 16. 12. Ako u porudžbini ima proizvoda sa imenom, šaljemo sve zajedno kad budu gotovi.</p>
+				<p>Ako u porudžbini ima proizvoda sa imenom, šaljemo sve zajedno kad budu gotovi.</p>
 			</section>
 			<section id="reklamacije-i-povracaj">
 				<h2 class="h2">Reklamacije i povraćaj</h2>

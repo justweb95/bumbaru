@@ -295,7 +295,7 @@ function bumbaru_config( $product ) {
 			'startImena' => $start,
 			'minImena'   => $min,
 			'maxImena'   => $max,
-			'sareno'     => ! empty( $k['sareno'] ),
+			'sareno'     => false, // 2.7: bez „Šareno” kod privezaka (stare porudžbine sa šarenim i dalje rade u generatoru)
 			'slike'      => isset( $k['slike'] ) && is_array( $k['slike'] ) ? array_map( 'intval', $k['slike'] ) : array(),
 		);
 	}

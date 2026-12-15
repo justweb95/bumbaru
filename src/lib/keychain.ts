@@ -255,7 +255,7 @@ export function nacrtaj(svg: SVGSVGElement, c: Crtez) {
       kt.removeAttribute('stroke');
       clip.appendChild(kt);
       defs.appendChild(clip);
-      const pg = el('g', { 'clip-path': `url(#${id}-c${n})`, stroke: senka(slova, 0.45), 'stroke-width': 0.026 * FS, fill: 'none', 'stroke-linecap': 'square', 'stroke-linejoin': 'miter', opacity: 0.9 });
+      const pg = el('g', { 'clip-path': `url(#${id}-c${n})`, stroke: osnova, 'stroke-width': 0.03 * FS, fill: 'none', 'stroke-linecap': 'square', 'stroke-linejoin': 'miter', opacity: 0.9 });
       let seed = 7; for (const ch of tekst) seed = (seed * 31 + ch.charCodeAt(0)) % 100000;
       const r = rnd(seed + 1);
       const korak = 0.12 * FS; // jedan „piksel”

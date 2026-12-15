@@ -8,7 +8,7 @@ $faq = array(
 	array( 'q' => 'Kako se poručuje?', 'a' => 'Izaberite proizvod, upišite ime ili izaberite boju i kliknite „Poruči preko sajta”: upišete ime, adresu i telefon i potvrdite porudžbinu, bez naloga. Ili kliknite „Poruči preko Messengera”, pa se poruka sa vašim izborom složi sama. <a href="' . esc_url( bu_page_url( 'pomoc' ) ) . '#kako-poruciti">Više u Pomoći</a>' ),
 	array( 'q' => 'Kako se plaća?', 'a' => 'Pouzećem, kuriru kad paket stigne. Kartica i nalog nisu potrebni. <a href="' . esc_url( bu_page_url( 'pomoc' ) ) . '#placanje">Više u Pomoći</a>' ),
 	array( 'q' => 'Koliko košta dostava?', 'a' => 'Za porudžbine od ' . bu_free_ship_label() . ' dostava je besplatna, a ispod toga je plaćate kuriru po cenovniku Post Express-a. Paket stiže za 1–2 radna dana od slanja. <a href="' . esc_url( bu_page_url( 'pomoc' ) ) . '#dostava">Više u Pomoći</a>' ),
-	array( 'q' => 'Kada stiže?', 'a' => 'Proizvodi sa imenom se prave 3–5 radnih dana, a kurir nosi 1–2 radna dana. <a href="' . esc_url( bu_page_url( 'pomoc' ) ) . '#rokovi">Više u Pomoći</a>' ),
+	array( 'q' => 'Kada stiže?', 'a' => 'Proizvodi sa imenom se prave 1–2 radna dana, a kurir nosi još 1–2 radna dana. <a href="' . esc_url( bu_page_url( 'pomoc' ) ) . '#rokovi">Više u Pomoći</a>' ),
 	array( 'q' => 'Mogu li ime da napišem ćirilicom?', 'a' => 'Možete. Štampamo tačno kako upišete, latinicom ili ćirilicom.' ),
 	array( 'q' => 'Mogu li da pošaljem poklon na drugu adresu?', 'a' => 'Možete, ali primalac plaća kuriru, jer je plaćanje pouzećem.' ),
 	array( 'q' => 'Mogu li da vratim proizvod?', 'a' => 'Proizvode bez imena u roku od 14 dana od prijema. Proizvode sa imenom samo zbog greške ili oštećenja. <a href="' . esc_url( bu_page_url( 'pomoc' ) ) . '#reklamacije-i-povracaj">Više u Pomoći</a>' ),
@@ -49,7 +49,7 @@ $hang = array(
 $prednosti = array(
 	array( 'cash', 'Plaćanje pouzećem', 'Plaćate kuriru kad paket stigne.' ),
 	array( 'truck', 'Besplatna dostava od ' . bu_free_ship_label(), 'Post Express za 1–2 radna dana.' ),
-	array( 'star', 'Izrada po meri', 'Ime, mera ili boja: 3–5 radnih dana.' ),
+	array( 'star', 'Izrada po meri', 'Ime, mera ili boja: 1–2 radna dana.' ),
 	array( 'shield', 'Proveravamo svako ime', 'Pre štampe, a ako nešto nije jasno, pišemo vam.' ),
 );
 $ukras_url = bu_product_url( 'ukras-za-jelku-sa-imenom' );
@@ -76,7 +76,7 @@ get_header();
 					// Dve kartice u vrhu: glavna slika proizvoda iz WooCommerce-a (menja se u samom proizvodu).
 					$hero_cards = array(
 						array( 'irvas-lutkica-pleteni-izgled', 'Irvas lutkica', '-3deg', '' ),
-						array( 'spiralna-jelka-sa-zvezdom', 'Spiralna jelka sa zvezdom', '3deg', ' fc-2' ),
+						array( 'ukras-za-jelku-sa-imenom', 'Ukras sa imenom', '3deg', ' fc-2' ),
 					);
 					foreach ( $hero_cards as $i => $hc ) :
 						$hp  = function_exists( 'bu_product_by_slug' ) ? bu_product_by_slug( $hc[0] ) : null;
@@ -142,7 +142,7 @@ get_header();
 					</div>
 					<button class="btn btn-primary btn-lg" type="submit">Prikaži na ukrasu</button>
 				</form>
-				<p class="small muted">Do 12 slova. Sa imenom primamo do 16. 12.</p>
+				<p class="small muted">Do 12 slova.</p>
 			</div>
 			<?php if ( function_exists( 'bumbaru_ornament_g' ) ) : ?>
 			<div class="ukr-stage" role="img" aria-label="Tri ukrasa za jelku sa imenima: zeleni sa planinama, beli sa zvezdama i crveni sa mašnom">
@@ -187,7 +187,7 @@ get_header();
 				<a class="polaroid" style="--r:4deg;right:6%;top:16%" href="<?php echo esc_url( $ukras_url ); ?>"><img src="<?php echo esc_url( bu_img( 'c/ukras-luka-sm.webp' ) ); ?>" alt="" width="640" height="640" loading="lazy" /><span>Luka · zelena</span></a>
 			</div>
 			<div class="cat-body">
-				<span class="badge badge-custom">Po meri · 3–5 dana</span>
+				<span class="badge badge-custom">Po meri · 1–2 dana</span>
 				<h3 class="h2">Pokloni sa imenom</h3>
 				<p class="muted">Ime upišete latinicom ili ćirilicom i odmah vidite kako izgleda. Pre štampe proveravamo svako ime.</p>
 				<ul class="cat-list">

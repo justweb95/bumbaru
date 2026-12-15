@@ -86,3 +86,49 @@ Novo u 2.5
   • Proizvodi bez cene (privesci sa imenom, Zlatna i Mini jelka, Jelkica za punjenje, Patuljak, Prstenovi za
     salvete, Nastavak za lanac, Polica i Zidni držač, privesci Irvas i Deda Mraz) i dalje se poručuju preko
     Messengera; upišite im cenu u proizvodu ako želite da se kupuju na sajtu.
+
+Novo u 2.7 (13. 12. 2026)
+
+– Početna: u vrhu su Irvas lutkica i Ukras sa imenom (umesto Spiralne jelke).
+– Rok „16. 12.” je uklonjen svuda: početna, traka na vrhu, Pomoć, opisi i česta pitanja proizvoda i kategorija.
+  Traka na vrhu sada kaže „Proizvodi sa imenom: izrada 1–2 radna dana.” (menja se u Podešavanjima sajta).
+– Privezak Deda Mraz i Privezak irvas: „Nema na stanju”. Na kartici piše „Nema na stanju”, na strani proizvoda
+  nema dugmadi za porudžbinu (samo „Pišite nam”). Vraćate ih u proizvodu → Zalihe → „Na stanju”.
+– Privesci sa imenom:
+  • Nema više „Šareno” (ni u boji slova ni u boji okvira). Stare porudžbine sa šarenim rade kao i pre.
+  • „Privezak sa imenom, bajkovita slova” je sada nacrt; bajkovita slova su treći stil u „Privezak sa imenom”
+    (sa fotografijom u galeriji). Stara adresa vodi na /proizvod/privezak-sa-imenom/?stil=bajka.
+    Adresa sa ?stil=pisana / stampana / bajka unapred izabere stil.
+  • Slova kao od kockica: 3D model ćirilice sada ima prava slova (Nunito Black Italic sa ćirilicom), kao na
+    fotografiji; ranije je ćirilica u 3MF-u izlazila drugim fontom.
+  • Pikselasta slova: pukotine su sada urezane u 3D model (širina ~0,6 mm, kroz sloj slova se vidi osnova),
+    isti raspored kao u pregledu; u pregledu su pukotine u boji osnove.
+  • U porudžbini uz privezak i ukras ostaje „Preuzmi 3MF” (gotov fajl za štampu, sve boje u jednom fajlu).
+– Modlice: gotovi fajlovi za štampu uz porudžbinu.
+  • Uz svaku stavku sa modlicama (pojedinačne, Sastavite svoj set, slavski setovi, novogodišnje modlice)
+    dugme „Preuzmi fajlove za štampu”: zip sa 3MF za svaki izabrani motiv (broj komada u imenu fajla),
+    već skaliran na veličinu iz porudžbine (velika 100 %, srednja 80 %, mala 65 %; medaljon u malom setu 80 %,
+    u srednjem slavskom setu veliki), Badnjak u gotovom fajlu za tu veličinu, i PORUDZBINA.txt sa spiskom.
+  • Iste stavke su u Generator modela → Za štampu („Skini fajlove za štampu”, oznaka „Skinuto”, beleška u
+    porudžbini) i „Skini sve nove fajlove modlica (zip)”.
+  • Bumbaru 3D → Modeli za štampu: otpremanje paketa, tabela proizvod → motivi → fajl (crveno „nema fajla”
+    ako nekog nema) i „Zameni jedan motiv” (novi 3MF za jedan motiv).
+– Četiri nova proizvoda kao NACRT (Proizvodi → Nacrti): Zidni držač za šrafcigere, Zidni držač za kutiju
+  rukavica, Organizator za kesice začina, Kutijica za 3 cigarete i upaljač. Uz svaki: dodajte fotografije,
+  u Kalkulatoru cene upišite filament, grame i vreme iz slajsera (cena prati kalkulator), pa Objavi.
+  Gotov 3MF za svaki je u paketu modela, pa i uz njihove porudžbine stoji „Preuzmi fajlove za štampu”.
+
+Novo u 2.7.1 (13. 12. 2026)
+– Pikselasta slova: novi font „Minecrafter” (sa licem kripera na slovu A), u pregledu i u 3MF-u, sa urezanim
+  pukotinama. Dodata slova Č Ć Š Ž Đ i cela srpska ćirilica u istom pikselastom stilu.
+
+Novo u 2.7.3 (13. 12. 2026) – vraćeno kako je bilo u 2.6.7
+– Statusi: Čeka potvrdu → U izradi → Štampa se → Čeka kurira → Poslata (adresa statusa „poslata”, kao ranije,
+  pa se porudžbine #630, #635 i #638 opet vide). Uz Štampa se, Čeka kurira i Poslata kupac ponovo dobija mejl
+  („Vaša porudžbina #… se štampa”, „… je spakovana”, „… je na putu”) sa trakom Primljena → Potvrđena → Štampa se →
+  Čeka kurira → Poslata; u mejlu „na putu” piše iznos za plaćanje kuriru. Mejlovi se isključuju u
+  WooCommerce → Podešavanja → E-pošta.
+
+Novo u 2.7.4 (13. 12. 2026) – vraćeno iz 2.6.7
+– Rok izrade je opet 1–2 radna dana svuda (oznaka „Po meri · 1–2 dana”, strana proizvoda, Pomoć, početna,
+  blok „Šta sledi” u mejlu i tekstovi proizvoda i kategorija u bazi).

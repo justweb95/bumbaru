@@ -18,10 +18,10 @@ function bumbaru_motivi() {
 		array( 'id' => 'pahulje', 'label' => 'Pahuljice', 'hy' => 53, 'ime' => array( 'ri' => 92 ) ),
 		array( 'id' => 'pahulje-masna', 'label' => 'Pahuljice i mašna', 'hy' => 69, 'ime' => array( 'ri' => 92 ) ),
 		array( 'id' => 'kapa', 'label' => 'Kapica Deda Mraza', 'hy' => 55, 'ime' => array( 'ri' => 92.5 ) ),
-		array( 'id' => 'pahulja', 'label' => 'Velika pahulja', 'hy' => 72, 'podloga' => false, 'ime' => array( 'traka' => 1, 'w' => 80, 'y' => 189, 'fs' => 46 ) ),
+		array( 'id' => 'pahulja', 'label' => 'Velika pahulja', 'hy' => 72, 'podloga' => false, 'ime' => array( 'traka' => 1, 'w' => 80, 'y' => 182, 'fs' => 46 ) ),
 		// Okretni (po ideji ArmenioMarques, Christmas Baubles Ball): tri obruča se posle štampe okreću oko osovine,
 		// pahuljica sa imenom u sredini. Obruči, rupe i osovina se prave u generatoru (okrBuild), debljina 4 mm.
-		array( 'id' => 'okretni', 'label' => 'Rotirajući', 'hy' => 69, 'okretni' => true, 'podloga' => false, 'ime' => array( 'traka' => 1, 'w' => 56, 'y' => 189, 'fs' => 34 ) ),
+		array( 'id' => 'okretni', 'label' => 'Rotirajući', 'hy' => 69, 'okretni' => true, 'podloga' => false, 'ime' => array( 'traka' => 1, 'w' => 56, 'y' => 182, 'fs' => 34 ) ),
 	);
 }
 
@@ -158,6 +158,22 @@ function bumbaru_fit_name( $raw, $fallback = 'Mila', $m = null, $font = 'pacific
 	$fs    = $traka ? max( 16, min( (float) $cfg['fs'], $wt / $inkem ) ) : max( 22, min( 70, $wt / $inkem ) );
 	$sx    = $traka ? 1 : max( 1, min( 1.6, $wt / ( $inkem * $fs ) ) );
 	$y     = $yc + $fm['yk'] * $fs;
+	// Traka (velika pahulja, rotirajući): crtež imena tačno na sredini trake (isto u ornament.js).
+	if ( $traka && ! empty( $fm['t'] ) ) {
+		$all = preg_split( '//u', $mt['chars'], -1, PREG_SPLIT_NO_EMPTY );
+		$idx = array_flip( $all );
+		$top = -1e9;
+		$bot = 1e9;
+		foreach ( $chars as $ch ) {
+			if ( isset( $idx[ $ch ] ) && null !== $fm['t'][ $idx[ $ch ] ] ) {
+				$top = max( $top, $fm['t'][ $idx[ $ch ] ] );
+				$bot = min( $bot, $fm['b'][ $idx[ $ch ] ] );
+			}
+		}
+		if ( $top > $bot ) {
+			$y = $yc + ( $top + $bot ) / 2000 * $fs;
+		}
+	}
 	$w     = $inkem * $fs * $sx + $sw;
 	$dx    = $sx * $c0 * $fs;
 	$r     = function ( $v ) {
@@ -237,13 +253,13 @@ function bumbaru_preview_svg( $raw, $max = 0 ) {
 		$svg = '<svg viewBox="0 0 240 300" role="img" aria-label="Pregled ukrasa"><g transform="translate(0 ' . ( 6 - $m['hy'] + 64 ) . ')" filter="url(#orn-sh)">'
 			. bumbaru_ornament_g( array( 'motif' => $m['id'], 'color' => $raw['boja'], 'nameColor' => $raw['boja_imena'], 'name' => $raw['ime'], 'font' => isset( $raw['font'] ) ? $raw['font'] : 'pacifico' ) ) . '</g></svg>';
 	} elseif ( 'set' === $raw['type'] && ! empty( $raw['imena'] ) ) {
-		foreach ( array_values( $raw['imena'] ) as $i => $ime ) {
+		foreach ( bumbaru_set_raw_ukrasi( $raw ) as $i => $u ) {
 			if ( $max && $i >= $max ) {
 				break;
 			}
-			$color = 'sareno' === $raw['boja'] && ! empty( $raw['sareno'][ $i ] ) ? $raw['sareno'][ $i ] : $raw['boja'];
-			$svg  .= '<svg viewBox="0 0 240 300" role="img" aria-label="' . esc_attr( $ime ) . '"><g filter="url(#orn-sh)">'
-				. bumbaru_ornament_g( array( 'motif' => $raw['motiv'], 'color' => $color, 'nameColor' => $raw['boja_imena'], 'name' => $ime, 'font' => isset( $raw['font'] ) ? $raw['font'] : 'pacifico' ) ) . '</g></svg>';
+			$m    = bumbaru_motiv( $u['motiv'] );
+			$svg .= '<svg viewBox="0 0 240 300" role="img" aria-label="' . esc_attr( $u['ime'] ) . '"><g transform="translate(0 ' . ( 6 - $m['hy'] + 64 ) . ')" filter="url(#orn-sh)">'
+				. bumbaru_ornament_g( array( 'motif' => $m['id'], 'color' => $u['boja'], 'nameColor' => $u['boja_imena'], 'name' => $u['ime'], 'font' => $u['font'] ) ) . '</g></svg>';
 		}
 	} elseif ( 'jelka' === $raw['type'] ) {
 		$svg = bumbaru_tree_svg( isset( $raw['tree'] ) ? $raw['tree'] : 'mini', isset( $raw['zvezda'] ) ? $raw['zvezda'] : 'zlatna', isset( $raw['tree_color'] ) ? $raw['tree_color'] : '' );
@@ -293,6 +309,7 @@ function bumbaru_motiv_kartice( $product ) {
 		}
 		$svg = '';
 		if ( ! $img ) {
+			$GLOBALS['bumbaru_card_defs'] = true;
 			$svg = '<svg class="orn-card" viewBox="-40 -14 320 320" role="img" aria-label="' . esc_attr( $m['label'] ) . '"><g transform="translate(0 ' . ( 6 - $m['hy'] + 64 ) . ')" filter="url(#orn-sh)">'
 				. bumbaru_ornament_g( array( 'motif' => $m['id'], 'color' => bumbaru_pick_color( 'crvena' ), 'nameColor' => bumbaru_pick_color( 'bela', 1 ), 'name' => $imena[ $i % count( $imena ) ], 'font' => 'pacifico' ) )
 				. '</g></svg>';
@@ -308,3 +325,45 @@ function bumbaru_motiv_kartice( $product ) {
 	}
 	return $out;
 }
+
+/**
+ * Kartica u katalogu za ukras sa imenom / porodični set bez fotografije: crtež ukrasa sa primerom imena
+ * (isti crtež kao pregled uživo), umesto „Fotografija uskoro”. Prazno za ostale proizvode.
+ */
+function bumbaru_card_preview_svg( $product ) {
+	if ( ! function_exists( 'bumbaru_config' ) ) {
+		return '';
+	}
+	$c = bumbaru_config( $product );
+	if ( ! in_array( $c['type'], array( 'ukras', 'set' ), true ) ) {
+		return '';
+	}
+	$mot = bumbaru_motivi_za( $c );
+	$m   = $mot[0];
+	$GLOBALS['bumbaru_card_defs'] = true;
+	if ( 'ukras' === $c['type'] ) {
+		return '<svg class="orn-card" viewBox="-40 -14 320 320" role="img" aria-label="' . esc_attr( $product->get_name() ) . '"><g transform="translate(0 ' . ( 6 - $m['hy'] + 64 ) . ')" filter="url(#orn-sh)">'
+			. bumbaru_ornament_g( array( 'motif' => $m['id'], 'color' => bumbaru_pick_color( 'crvena' ), 'nameColor' => bumbaru_pick_color( 'bela', 1 ), 'name' => 'Mila', 'font' => 'pacifico' ) )
+			. '</g></svg>';
+	}
+	// Set: tri ukrasa u različitim bojama.
+	$sar = bumbaru_sareno();
+	$out = '<svg class="orn-card" viewBox="0 0 600 600" role="img" aria-label="' . esc_attr( $product->get_name() ) . '">';
+	$pts = array( array( 165, 70, 'Marko' ), array( 435, 70, 'Jelena' ), array( 300, 300, 'Luka' ) );
+	foreach ( $pts as $i => $pt ) {
+		$col  = isset( $sar[ $i + 1 ] ) ? $sar[ $i + 1 ] : $sar[0];
+		$out .= '<g transform="translate(' . $pt[0] . ' ' . $pt[1] . ') scale(0.92) translate(-120 -49)" filter="url(#orn-sh)">'
+			. bumbaru_ornament_g( array( 'motif' => $m['id'], 'color' => $col, 'nameColor' => 'bela' === $col ? bumbaru_pick_color( 'crvena', 1 ) : bumbaru_pick_color( 'bela', 1 ), 'name' => $pt[2], 'font' => 'pacifico' ) )
+			. '</g>';
+	}
+	return $out . '</svg>';
+}
+
+// Crteži u katalogu (kartica bez fotografije) koriste <use href="#orn-…">: definicije idu na dno strane
+// kad ih zaglavlje teme nije već ispisalo (zaglavlje ih ispisuje samo na početnoj i strani proizvoda).
+add_action( 'wp_footer', function () {
+	if ( empty( $GLOBALS['bumbaru_card_defs'] ) || ! empty( $GLOBALS['bu_orn_defs_done'] ) ) {
+		return;
+	}
+	echo '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>' . bumbaru_ornament_defs() . '</defs></svg>'; // phpcs:ignore
+}, 5 );

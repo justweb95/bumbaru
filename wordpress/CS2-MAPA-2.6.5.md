@@ -6,7 +6,7 @@ Beleška za sledećeg agenta/programera. Stanje 27. 11. 2026. Paketi su napravlj
 ## Proizvod
 - PK-02, slug `cs2-mapa-u-ramu`, kategorija „Pokloni sa imenom”, cena 1.490 din (kalkulator, `prati=1`).
 - Fizički: crni A4 ram iz Jyska (350 din) + glossy A4 podloga štampana kod kuće (60 din, procena) + 3D štampana mapa
-  (najduža strana uvek **160 mm**) zalepljena preko sivog logoa mape.
+  (štampa se na **X 70 %, Y 70 %, Z 60 %** originala – najduža strana **112 mm**; 3MF u pluginu su već skalirani, od 2.7.6) zalepljena preko sivog logoa mape.
 - Kalkulator je postavljen na obračun stare ravne Dust II (45 g, 1 h 36 min, rad 20 min, dodaci ram + papir).
   Nove mape sa nivelacijom su teže (Dust II ~72 g, Mirage ~64 g, Inferno 85–95 g) + višebojni purge ~20 g/40 min —
   korisnik treba da upiše stvarne grame/vreme iz slajsera (očekivano 1.590–1.690 din).
