@@ -165,6 +165,10 @@ function bumbaru_cs_data( $samo = null ) {
 	$f    = BUMBARU3D_DIR . 'assets/cs/mape.json';
 	$mere = file_exists( $f ) ? json_decode( (string) file_get_contents( $f ), true ) : array();
 	$mere = is_array( $mere ) ? $mere : array();
+	// Vidljivi deo loga mape (udeo slike: levo, gore, desno, dole), da logo na MVP podlozi bude iste veličine kao znak CS2.
+	$f     = BUMBARU3D_DIR . 'assets/cs/logo-okvir.json';
+	$okvir = file_exists( $f ) ? json_decode( (string) file_get_contents( $f ), true ) : array();
+	$okvir = is_array( $okvir ) ? $okvir : array();
 	foreach ( bumbaru_cs_mape() as $id => $m ) {
 		if ( $samo && ! in_array( $id, $samo, true ) ) {
 			continue;
@@ -173,6 +177,7 @@ function bumbaru_cs_data( $samo = null ) {
 		$m['logo']  = bumbaru_cs_img( 'logo-' . $id . '.webp' );
 		$m['siva']  = bumbaru_cs_img( 'logo-' . $id . '-siva.webp' );
 		$m['mapa']  = bumbaru_cs_img( 'mapa-' . $id . '.webp' );
+		$m['okvir'] = isset( $okvir[ $id ] ) && is_array( $okvir[ $id ] ) && 4 === count( $okvir[ $id ] ) ? array_map( 'floatval', $okvir[ $id ] ) : null;
 		$m['mm']    = isset( $mere[ $id ][0], $mere[ $id ][1] ) ? array( (float) $mere[ $id ][0], (float) $mere[ $id ][1] ) : array( 112, 112 );
 		$mape[ $id ] = $m;
 	}

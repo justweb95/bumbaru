@@ -22,6 +22,17 @@
   function slika(href, x, y, w, h, extra) {
     return href ? '<image href="' + esc(href) + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" preserveAspectRatio="xMidYMid meet"' + (extra || '') + '/>' : '';
   }
+  // Logo mape na MVP podlozi: vidljivi deo loga (bez providnih ivica, m.okvir iz logo-okvir.json) ima istu visinu kao
+  // znak CS2 preko puta (s mm), pa su gornja i donja ivica obe grafike na istoj visini. Oblik se ne razvlači; uži logo
+  // je na sredini kvadrata, a širi se pruža ulevo, da mu desna ivica ostane na x + s (u ravni sa levom ivicom znaka).
+  function logoKvadrat(m, x, y, s) {
+    var o = m.okvir;
+    if (!o || o.length !== 4) return slika(m.logo, x, y, s, s);
+    var S = s / (o[3] - o[1]), cw = S * (o[2] - o[0]);
+    var lx = cw > s ? x + s - cw : x + (s - cw) / 2;
+    var r = function (v) { return +v.toFixed(2); };
+    return slika(m.logo, r(lx - S * o[0]), r(y - S * o[1]), r(S), r(S));
+  }
   // Prostor za 3D mapu u pravoj veličini (mm na A4, najduža strana 112 – štampa na 70/70/60 %): slika mape (pregled),
   // isprekidan obris (štampa, po želji) ili ništa.
   function mapa(m, o, cx, cy) {
@@ -54,9 +65,9 @@
     s += '<text x="105" y="31" text-anchor="middle" font-family="' + F_NASLOV + '" font-weight="800" font-size="21" letter-spacing=".6" fill="#2E2E2E" data-fit="176">' + esc(m.naziv.toUpperCase()) + '</text>';
     s += '<line x1="20" y1="36" x2="190" y2="36" stroke="#E59A2F" stroke-width=".8"/>';
     s += '<text x="105" y="47.5" text-anchor="middle" font-family="' + F_NASLOV + '" font-weight="800" font-size="9.6" letter-spacing=".4" fill="#1E1E1E">COUNTER-STRIKE <tspan fill="#E59A2F">2</tspan></text>';
-    // znak levo i logo mape desno: isti kvadrat 26 mm, iznad mape (mapa počinje na y 77)
+    // znak levo i logo mape desno: isti kvadrat 26 mm, iznad mape (mapa počinje na y 77); logo mape ispunjava kvadrat kao znak
     s += D.znak ? slika(D.znak, 16, 50, 26, 26) : nisan(16, 50, 26);
-    s += slika(m.logo, 168, 50, 26, 26);
+    s += logoKvadrat(m, 168, 50, 26);
     s += slika(m.siva, 20, 72, 170, 170, ' opacity=".9"');
     s += mapa(m, o, 105, 157);
     s += '<text x="105" y="252.5" text-anchor="middle" font-family="' + F_KURZIV + '" font-style="italic" font-weight="900" font-size="13.4" letter-spacing=".2" fill="#F0B416" data-fit="180">' + esc(T.mvp) + '</text>';
