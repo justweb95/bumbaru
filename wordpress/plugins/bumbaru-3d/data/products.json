@@ -9502,5 +9502,170 @@
    "pieces": 1,
    "prati": 0
   }
+ },
+ {
+  "id": "PK-04",
+  "slug": "slovo-za-bebu",
+  "title": "Slovo za bebu sa imenom",
+  "category": "pokloni-sa-imenom",
+  "short": "Veliko 3D slovo (24 cm) sa imenom bebe i pločicama: datum, vreme, kilaža, dužina, stopice i znak dečak/devojčica. Vi slažete raspored, a mi štampamo.",
+  "lead": "Uspomena na rođenje za zid dečije sobe: prvo slovo imena, visoko 24 cm, sa imenom bebe i pločicama sa podacima o rođenju. Upišite ime i podatke, izaberite izgled slova, boje i ukrase, pa elemente prevucite po slovu kako vam se dopada.",
+  "about": [
+   "Slovo štampamo u 3D od PLA plastike, debljine 27 mm. Ime, pločice i ukrasi se štampaju posebno, svaki u svojim bojama, i ulažu u udubljenja na slovu, pa je gotovo slovo debelo oko 3 cm. Pozadi su dve ključaonice za kačenje na zid, a slovo može i da stoji na polici jer mu je dno ravno.",
+   "Na slovo idu ime bebe (četiri vrste rukopisnih slova) i pločice: datum rođenja, vreme, kilaža, dužina, stopice i znak dečak/devojčica. Pločice su uključene u cenu, a natpis na njima je beo. Dodatni ukrasi (patkica, bumbar, zeka, meda, oblačić, zvezdica) koštaju 200 din po komadu, najviše četiri.",
+   "Ime može latinicom ili ćirilicom; veliko slovo se samo izabere po prvom slovu imena, a možete ga i promeniti. U pregledu prevlačite elemente prstom ili mišem; element pocrveni kad ne može da stoji na tom mestu. Izrada traje 2–3 radna dana, a plaćate pouzećem."
+  ],
+  "specs": [
+   [
+    "Veličina",
+    "najveća mera slova 24 cm; debljina oko 3 cm sa imenom i pločicama"
+   ],
+   [
+    "Pločice",
+    "datum, vreme, kilaža, dužina, stopice, znak dečak/devojčica (u ceni)"
+   ],
+   [
+    "Ukrasi",
+    "patkica, bumbar, zeka, meda, oblačić, zvezdica: +200 din po ukrasu, najviše 4"
+   ],
+   [
+    "Pismo",
+    "latinica ili ćirilica"
+   ],
+   [
+    "Kačenje",
+    "dve ključaonice pozadi, šrafovi u paketu; stoji i na polici"
+   ],
+   [
+    "Materijal",
+    "PLA plastika, boje sa liste filamenata na stanju"
+   ],
+   [
+    "Rok",
+    "izrada 2–3 radna dana"
+   ],
+   [
+    "Plaćanje",
+    "pouzećem, kuriru"
+   ]
+  ],
+  "details": [
+   {
+    "q": "Pakovanje",
+    "a": "Slovo pakujemo u kutiju sa zaštitom, spremno za poklon."
+   },
+   {
+    "q": "Rok izrade i dostava",
+    "a": "Izrada 2–3 radna dana, zatim kurir za 1–2 radna dana."
+   },
+   {
+    "q": "Povraćaj i reklamacije",
+    "a": "Slovo pravimo po vašem izboru (ime, podaci, raspored), pa ga ne primamo nazad zbog predomišljanja. Ako stigne oštećeno ili sa našom greškom, šaljemo novo bez troška za vas."
+   },
+   {
+    "q": "Održavanje",
+    "a": "Brišite suvom ili blago vlažnom krpom. Ne kačite iznad grejanja ni na direktno sunce: PLA omekšava na oko 55–60 °C."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Kako se kači na zid?",
+    "a": "Pozadi su dve ključaonice. Dva mala šrafa (u paketu) se zavrnu u zid na razmaku koji piše u uputstvu, slovo se nasadi i spusti. Sa dva šrafa slovo stoji pravo i ne okreće se."
+   },
+   {
+    "q": "Mogu li sam da rasporedim ime i pločice?",
+    "a": "Da. Pregled odmah složi raspored, a vi elemente prevlačite i okrećete kako želite. Ako element ne može da stoji na tom mestu (premalo je na slovu ili se preklapa sa drugim), pocrveni. Imate i tri gotova rasporeda."
+   },
+   {
+    "q": "Da li može ćirilicom?",
+    "a": "Može. Kad ime upišete ćirilicom, i veliko slovo i natpisi na pločicama (meseci, kg, cm) su ćirilicom."
+   },
+   {
+    "q": "Šta ako ime ne stane?",
+    "a": "Ime do 14 slova se samo smanji da stane na slovo. Kod uskih slova (I, J, Г) birajte manje pločica ili raspored „Ime dole”."
+   },
+   {
+    "q": "Da li gotovo slovo izgleda isto kao pregled?",
+    "a": "Skoro isto. Pregled je računarski prikaz; nijanse filamenta i senke mogu malo da se razlikuju, a raspored, ime i natpisi su isti kao u pregledu."
+   }
+  ],
+  "seoTitle": "Slovo za bebu sa imenom: 3D slovo sa datumom rođenja | Bumbaru",
+  "meta": "3D štampano slovo za bebu (24 cm) sa imenom, datumom, vremenom, kilažom i dužinom. Latinica ili ćirilica, ukrasi, raspored po vašoj želji. Plaćanje pouzećem.",
+  "focus": "slovo za bebu",
+  "categories": [
+   "pokloni-sa-imenom"
+  ],
+  "tags": [],
+  "custom": true,
+  "price": 3490,
+  "priceFrom": false,
+  "images": [
+   {
+    "full": "p/slovo-za-bebu/mila-lg.webp",
+    "card": "p/slovo-za-bebu/mila-sq.webp",
+    "w": 1200,
+    "h": 1200,
+    "alt": "Pregled: roze slovo M sa imenom Mila, pločicama za datum, vreme, kilažu i dužinu i žutom patkicom"
+   },
+   {
+    "full": "p/slovo-za-bebu/luka-lg.webp",
+    "card": "p/slovo-za-bebu/luka-sq.webp",
+    "w": 1200,
+    "h": 1200,
+    "alt": "Pregled: plavo slovo L sa imenom Luka, tirkiznim pločicama i medom"
+   },
+   {
+    "full": "p/slovo-za-bebu/ana-lg.webp",
+    "card": "p/slovo-za-bebu/ana-sq.webp",
+    "w": 1200,
+    "h": 1200,
+    "alt": "Pregled: ljubičasto slovo A sa imenom Ана ćirilicom, zekom i zvezdicom"
+   }
+  ],
+  "related": [
+   "ukras-za-jelku-sa-imenom"
+  ],
+  "homeOrder": 0,
+  "hidden": false,
+  "og": "p/slovo-za-bebu/slova-og.jpg",
+  "config": {
+   "type": "slovo",
+   "options": "",
+   "slovo": {
+    "ukras_cena": 200,
+    "max_ukrasa": 4,
+    "ploce": [
+     "datum",
+     "sat",
+     "vaga",
+     "lenjir"
+    ]
+   }
+  },
+  "calc": {
+   "filaments": [
+    {
+     "id": "pla-bela",
+     "g": 230
+    }
+   ],
+   "hours": 10,
+   "minutes": 0,
+   "labor_min": 30,
+   "extras": [
+    {
+     "id": "srafovi",
+     "qty": 1
+    },
+    {
+     "id": "kutija",
+     "qty": 1
+    }
+   ],
+   "other": 0,
+   "margin": "",
+   "pieces": 1,
+   "prati": 0
+  }
  }
 ]

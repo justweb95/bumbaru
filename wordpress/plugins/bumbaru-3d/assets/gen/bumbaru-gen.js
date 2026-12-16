@@ -956,7 +956,7 @@
     parsePath: parsePath,
     fontPathToSubs: fontPathToSubs,
     fill: fill, union: union, diff: diff, inter: inter, grow: grow, stroke: stroke, circle: circle,
-    exPolys: exPolys, extrude: extrude, arrange: arrange,
+    exPolys: exPolys, extrude: extrude, arrange: arrange, connectIslands: connectIslands,
     okrDims: okrDims, to3MF: to3MF, toSTL: toSTL, zip: zip, previewSVG: previewSVG, stats: stats, readGroup: readGroup,
   };
 });

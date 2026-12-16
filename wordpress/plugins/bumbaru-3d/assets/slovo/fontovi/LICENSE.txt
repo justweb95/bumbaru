@@ -1,0 +1,8 @@
+Fontovi za slovo za bebu (podskup: latinica, latinica proširena A, ćirilica). Svi su pod licencom SIL Open Font License 1.1 (https://openfontlicense.org).
+Pacifico.ttf – Pacifico, Vernon Adams, Jacques Le Bailly, Botjo Nikoltchev, Ani Petrova
+Lobster.ttf – Lobster, Pablo Impallari
+GreatVibes.ttf – Great Vibes, Robert Leuschke (TypeSETit)
+MarckScript.ttf – Marck Script, Denis Masharov
+NunitoXB.ttf – Nunito ExtraBold, Vernon Adams, Cyreal, Jacques Le Bailly
+Velika slova (assets/slovo/slova) su obrisi fontova Yeseva One (Jovanny Lemonad), Gabriela (Eduardo Tunni) i Lora (Cyreal), takođe SIL OFL 1.1, podebljani i odsečeni za 3D štampu.
+Zastavice država (assets/staze/zastave) – flag-icons, MIT.

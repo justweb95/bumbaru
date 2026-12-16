@@ -16,6 +16,7 @@
  *  scena     – napravite svoj set (tacna, lutkice, jelke): kupac dodaje i skida proizvode, pregled na tacni (scena.php)
  *  csmapa    – Counter-Strike 2 mapa u ramu: mapa, model podloge, jezik, ime igrača, Steam link, pregled podloge (csmapa.php)
  *  staza     – trkačka staza u ramu: staza, podloga (informacije, pobednici, posveta), jezik, pregled (staze.php)
+ *  slovo     – slovo za bebu: ime, izgled slova, pločice, ukrasi (doplata po ukrasu), raspored prevlačenjem (slovo.php)
  *
  * Uz svaki tip mogu da idu: opcije (sa doplatom ili sopstvenom cenom), izbor boja, poziv na Messenger,
  * komplet „Uz ovo često uzimaju”, popusti za firme i crtež u izabranim bojama.
@@ -35,6 +36,7 @@ function bumbaru_config_types() {
 		'scena'    => 'Napravite svoj set (tacna, lutkice, jelke, pregled na tacni)',
 		'csmapa'   => 'CS2 mapa u ramu (mapa, podloga MVP/General Info, ime igrača, pregled)',
 		'staza'    => 'Trkačka staza u ramu (staza, podloga, jezik, pregled)',
+		'slovo'    => 'Slovo za bebu (ime, pločice, ukrasi, raspored prevlačenjem)',
 		'jelka'    => 'Jelka sa zvezdicom (bira se boja zvezdice, pregled uživo)',
 		'ime'      => 'Privezak sa imenom, jednostavno (jedno ime)',
 		'imena'    => 'Porodični privezak, jednostavno (2–4 imena)',
@@ -268,6 +270,7 @@ function bumbaru_config( $product ) {
 		'scena'        => null,
 		'csmapa'       => null,
 		'staza'        => null,
+		'slovo'        => null,
 		'poziv'        => null,
 		'komplet'      => null,
 		'firme'        => null,
@@ -341,6 +344,9 @@ function bumbaru_config( $product ) {
 	if ( 'staza' === $type && function_exists( 'bumbaru_st_parse' ) ) {
 		$c['staza'] = bumbaru_st_parse( isset( $raw['staza'] ) ? $raw['staza'] : array() );
 	}
+	if ( 'slovo' === $type && function_exists( 'bumbaru_sl_parse' ) ) {
+		$c['slovo'] = bumbaru_sl_parse( isset( $raw['slovo'] ) ? $raw['slovo'] : array() );
+	}
 	if ( ! empty( $raw['poziv']['tekst'] ) && ! empty( $raw['poziv']['dugme'] ) ) {
 		$c['poziv'] = array( 'tekst' => (string) $raw['poziv']['tekst'], 'dugme' => (string) $raw['poziv']['dugme'], 'poruka' => isset( $raw['poziv']['poruka'] ) ? (string) $raw['poziv']['poruka'] : '' );
 	}
@@ -392,7 +398,7 @@ function bumbaru_motivi_za( $config ) {
 
 function bumbaru_has_live( $product ) {
 	$c = bumbaru_config( $product );
-	return in_array( $c['type'], array( 'ukras', 'set', 'jelka', 'privezak', 'csmapa', 'staza' ), true );
+	return in_array( $c['type'], array( 'ukras', 'set', 'jelka', 'privezak', 'csmapa', 'staza', 'slovo' ), true );
 }
 
 /** Kupac bira komade (motive ili boje) sa popustom po broju komada. */

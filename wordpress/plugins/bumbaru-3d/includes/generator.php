@@ -148,6 +148,23 @@ function bumbaru_gen_order_data( $o ) {
 		$rows = bumbaru_gen_item_rows( $it );
 		$cs   = function_exists( 'bumbaru_cs_item_raw' ) ? bumbaru_cs_item_raw( $it ) : null;
 		$sz   = function_exists( 'bumbaru_st_item_raw' ) ? bumbaru_st_item_raw( $it ) : null;
+		$sl   = function_exists( 'bumbaru_sl_item_raw' ) ? bumbaru_sl_item_raw( $it ) : null;
+		if ( $sl ) {
+			// Slovo za bebu: strana „3MF slova” pravi dva fajla (slovo i delovi) iz rasporeda kupca.
+			$sk      = (string) $it->get_meta( '_bu_gen_skinuto' );
+			$items[] = array(
+				'id'      => (int) $iid,
+				'naziv'   => $it->get_name(),
+				'kom'     => (int) $it->get_quantity(),
+				'rows'    => array(),
+				'fajlovi' => bumbaru_sl_3mf_url( $o->get_id(), $iid ),
+				'tab'     => 1,
+				'lFajl'   => 'Skini 3MF slova',
+				'opis'    => bumbaru_sl_opis( $sl ),
+				'skinuto' => $sk ? mysql2date( 'j. n. \u H:i', $sk ) : '',
+			);
+			continue;
+		}
 		if ( $sz ) {
 			// Trkačka staza u ramu: 3MF staze (pravi se u pregledaču) i podloga A4 sa oznakama za lepljenje.
 			$st      = bumbaru_st_status( $it );
@@ -281,6 +298,9 @@ function bumbaru_gen_pending_count() {
 				}
 				if ( ! $it->get_meta( '_bu_gen_skinuto' ) && function_exists( 'bumbaru_stampa_item_files' ) && bumbaru_stampa_item_files( $it ) ) {
 					$n++; // modlice / gotov proizvod: jedan zip po stavci
+				}
+				if ( function_exists( 'bumbaru_sl_item_raw' ) && bumbaru_sl_item_raw( $it ) && ! $it->get_meta( '_bu_gen_skinuto' ) ) {
+					$n++; // slovo za bebu: dok 3MF nije skinut
 				}
 				if ( function_exists( 'bumbaru_st_item_raw' ) && bumbaru_st_item_raw( $it ) && bumbaru_st_ceka( $it ) ) {
 					$n++; // trkačka staza: dok nisu skinuti i 3MF staze i podloga
