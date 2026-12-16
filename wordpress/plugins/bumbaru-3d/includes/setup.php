@@ -984,3 +984,27 @@ function bumbaru_migrate_278() {
 	do_action( 'litespeed_purge_all' );
 	update_option( 'bumbaru_migrate_278', 1 );
 }
+
+/**
+ * 2.8.0: novi proizvod „Slovo za bebu sa imenom” (PK-04, tip „slovo”, 3.490 din, ukras +200 din).
+ * Pravi se iz data/products.json (sa slikama pregleda), ako ga još nema; ostali proizvodi se ne diraju.
+ */
+function bumbaru_migrate_280() {
+	if ( get_option( 'bumbaru_migrate_280' ) || ! function_exists( 'wc_get_product' ) || ! function_exists( 'bumbaru_import_product' ) ) {
+		return;
+	}
+	if ( ! get_page_by_path( 'slovo-za-bebu', OBJECT, 'product' ) ) {
+		if ( function_exists( 'bumbaru_import_terms' ) ) {
+			bumbaru_import_terms();
+		}
+		foreach ( bumbaru_import_data( 'products.json' ) as $i => $p ) {
+			if ( 'slovo-za-bebu' === $p['slug'] ) {
+				bumbaru_import_product( $i ); // upisuje i obračun (calc, prati = 0: cena ostaje 3.490)
+				break;
+			}
+		}
+	}
+	wp_cache_flush();
+	do_action( 'litespeed_purge_all' );
+	update_option( 'bumbaru_migrate_280', 1 );
+}

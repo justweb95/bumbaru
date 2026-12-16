@@ -194,6 +194,18 @@ add_action( 'woocommerce_product_data_panels', function () {
 			woocommerce_wp_select( array( 'id' => 'bu_st_poc', 'name' => 'bu_config[staza][pocetna]', 'label' => 'Staza na početku', 'value' => $stc['pocetna'], 'options' => $sto ) );
 			?>
 		</div>
+		<div class="options_group" data-for-type="slovo">
+			<?php
+			$slc = ! empty( $cfg['slovo'] ) ? $cfg['slovo'] : bumbaru_sl_parse( array() );
+			woocommerce_wp_text_input( array( 'id' => 'bu_sl_uk', 'name' => 'bu_config[slovo][ukras_cena]', 'label' => 'Doplata po ukrasu (din)', 'value' => $slc['ukras_cena'], 'type' => 'number', 'custom_attributes' => array( 'min' => 0, 'step' => 10 ), 'description' => 'Patkica, bumbar, zeka, meda, oblačić, zvezdica. Pločice su u ceni.' ) );
+			woocommerce_wp_text_input( array( 'id' => 'bu_sl_max', 'name' => 'bu_config[slovo][max_ukrasa]', 'label' => 'Najviše ukrasa', 'value' => $slc['max_ukrasa'], 'type' => 'number', 'custom_attributes' => array( 'min' => 0, 'max' => 8, 'step' => 1 ) ) );
+			echo '<p class="form-field"><label>Pločice na početku</label><span>';
+			foreach ( bumbaru_sl_ploce() as $pk => $pn ) {
+				echo '<label style="display:inline-block;margin:0 14px 4px 0;float:none;width:auto"><input type="checkbox" name="bu_config[slovo][ploce][]" value="' . esc_attr( $pk ) . '"' . checked( in_array( $pk, $slc['ploce'], true ), true, false ) . ' /> ' . esc_html( $pn ) . '</label>';
+			}
+			echo '<input type="hidden" name="bu_config[slovo][ploce][]" value="" /></span><span class="description" style="display:block;clear:both">Koje pločice su uključene kad se strana otvori (kupac ih menja). Podaci i fontovi su u pluginu (assets/slovo/).</span></p>';
+			?>
+		</div>
 		<div class="options_group" data-for-type="sastav">
 			<?php
 			$sas = $cfg['sastav'] ? $cfg['sastav'] : array( 'medaljon' => 'sv-nikola', 'broj' => 8 );
@@ -349,6 +361,18 @@ add_action( 'woocommerce_process_product_meta', function ( $id ) {
 			);
 		} elseif ( ! empty( $prev['staza'] ) ) {
 			$cfg['staza'] = $prev['staza'];
+		}
+	}
+	// Slovo za bebu: doplata po ukrasu, najviše ukrasa, pločice na početku.
+	if ( 'slovo' === $cfg['type'] ) {
+		if ( isset( $in['slovo'] ) && is_array( $in['slovo'] ) ) {
+			$cfg['slovo'] = bumbaru_sl_parse( array(
+				'ukras_cena' => isset( $in['slovo']['ukras_cena'] ) ? $in['slovo']['ukras_cena'] : 200,
+				'max_ukrasa' => isset( $in['slovo']['max_ukrasa'] ) ? $in['slovo']['max_ukrasa'] : 4,
+				'ploce'      => array_values( array_filter( isset( $in['slovo']['ploce'] ) ? (array) $in['slovo']['ploce'] : array() ) ),
+			) );
+		} elseif ( ! empty( $prev['slovo'] ) ) {
+			$cfg['slovo'] = $prev['slovo'];
 		}
 	}
 	// Napravite svoj set: nema polja u obrascu, podešavanje ostaje kakvo je bilo (proizvodi, najviše komada, početni set).

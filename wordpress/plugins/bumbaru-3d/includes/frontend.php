@@ -76,6 +76,16 @@ add_action( 'wp_enqueue_scripts', function () {
 			wp_enqueue_style( 'bumbaru-cs-fontovi', BUMBARU3D_URL . 'assets/fonts/csmapa.css', array(), BUMBARU3D_VERSION );
 			wp_enqueue_script( 'bumbaru-staze', BUMBARU3D_URL . 'assets/staze.js', array( 'bumbaru-product' ), BUMBARU3D_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
+		if ( $p && 'slovo' === bumbaru_config( $p )['type'] ) {
+			// Slovo za bebu: ime i natpisi se prave iz fonta u pregledaču (isto kao 3MF u administraciji).
+			$g = BUMBARU3D_URL . 'assets/gen/';
+			wp_enqueue_script( 'bumbaru-clipper', $g . 'vendor/clipper.js', array(), BUMBARU3D_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			wp_enqueue_script( 'bumbaru-opentype', $g . 'vendor/opentype.min.js', array(), BUMBARU3D_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			wp_enqueue_script( 'bumbaru-earcut', $g . 'vendor/earcut.min.js', array(), BUMBARU3D_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			wp_enqueue_script( 'bumbaru-gen', $g . 'bumbaru-gen.js', array( 'bumbaru-clipper', 'bumbaru-earcut' ), BUMBARU3D_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			wp_enqueue_script( 'bumbaru-slovo-geo', BUMBARU3D_URL . 'assets/slovo-geo.js', array( 'bumbaru-gen' ), BUMBARU3D_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			wp_enqueue_script( 'bumbaru-slovo', BUMBARU3D_URL . 'assets/slovo.js', array( 'bumbaru-product', 'bumbaru-slovo-geo', 'bumbaru-opentype' ), BUMBARU3D_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		}
 		if ( $p && 'scena' === bumbaru_config( $p )['type'] ) {
 			wp_enqueue_script( 'bumbaru-scena', BUMBARU3D_URL . 'assets/scena.js', array( 'bumbaru-product' ), BUMBARU3D_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
@@ -293,6 +303,9 @@ function bumbaru_live_slide( $product ) {
 	if ( 'staza' === $c['type'] ) {
 		return bumbaru_st_slide( $product );
 	}
+	if ( 'slovo' === $c['type'] ) {
+		return bumbaru_sl_slide( $product );
+	}
 	$key = 'privezak' === $c['type'];
 	$out = '<div class="slide live" data-slide="live"><span class="badge live-badge"><i class="dotlive"></i>' . ( $key ? 'Okvirni pregled' : 'Pregled uživo' ) . '</span>';
 	if ( 'ukras' === $c['type'] ) {
@@ -416,7 +429,7 @@ function bumbaru_extra_thumbs( $product ) {
 	$c   = bumbaru_config( $product );
 	$out = '';
 	if ( bumbaru_has_live( $product ) ) {
-		$out .= '<button type="button" class="thumb thumb-live" data-thumb="live" aria-pressed="true" aria-label="' . esc_attr( 'jelka' === $c['type'] ? 'Pregled jelke sa izabranom zvezdicom' : ( in_array( $c['type'], array( 'csmapa', 'staza' ), true ) ? 'Pregled podloge u ramu' : 'Pregled sa vašim imenom' ) ) . '">' . bumbaru_icon( 'star', 22 ) . '<span>Pregled</span></button>';
+		$out .= '<button type="button" class="thumb thumb-live" data-thumb="live" aria-pressed="true" aria-label="' . esc_attr( 'jelka' === $c['type'] ? 'Pregled jelke sa izabranom zvezdicom' : ( in_array( $c['type'], array( 'csmapa', 'staza' ), true ) ? 'Pregled podloge u ramu' : ( 'slovo' === $c['type'] ? 'Pregled slova, elementi se prevlače' : 'Pregled sa vašim imenom' ) ) ) . '">' . bumbaru_icon( 'star', 22 ) . '<span>Pregled</span></button>';
 	}
 	if ( 'sastav' === $c['type'] ) {
 		$med  = bumbaru_set_medaljon( $c['sastav']['medaljon'] );
@@ -467,6 +480,10 @@ function bumbaru_config_fields( $product ) {
 	// Trkačka staza u ramu: staza, podloga, jezik, posveta (staze.php).
 	if ( 'staza' === $type ) {
 		$out .= bumbaru_st_fields( $product );
+	}
+	// Slovo za bebu: ime, izgled slova i imena, pločice, ukrasi, boje (slovo.php).
+	if ( 'slovo' === $type ) {
+		$out .= bumbaru_sl_fields( $product );
 	}
 
 	// Ime na ukrasu (ili na jednostavnom privesku).

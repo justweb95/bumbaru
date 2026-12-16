@@ -120,6 +120,16 @@ function bumbaru_read_choice( $product, $src ) {
 		$lines = $r['lines'];
 		$raw   = $r['raw'];
 	}
+	// Slovo za bebu: ime, slovo, pločice, ukrasi i raspored (slovo.php); doplata po ukrasu.
+	if ( 'slovo' === $type ) {
+		$r = bumbaru_sl_choice( $product, $get );
+		if ( is_wp_error( $r ) ) {
+			return $r;
+		}
+		$lines      = $r['lines'];
+		$raw        = $r['raw'];
+		$unit_list += $r['doplata'];
+	}
 	if ( 'csmapa' === $type ) {
 		$r = bumbaru_cs_choice( $product, $get );
 		if ( is_wp_error( $r ) ) {

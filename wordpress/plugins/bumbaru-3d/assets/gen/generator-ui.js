@@ -188,7 +188,7 @@
               + '<div class="bg-item-t"><b>' + esc(it.naziv) + (it.kom > 1 ? ' × ' + it.kom : '') + '</b>'
               + (it.skinuto ? '<span class="bg-badge bg-badge-done">Skinuto ' + esc(it.skinuto) + '</span>' : '<span class="bg-badge bg-badge-new">Novo</span>') + '</div>'
               + '<small>' + esc(it.opis) + '</small>'
-              + '<div class="bg-item-a"><a class="button button-small button-primary" href="' + esc(it.fajlovi) + '" data-fajl-dl>' + (it.skinuto ? 'Skini fajlove ponovo' : 'Skini fajlove za štampu') + '</a></div></div>';
+              + '<div class="bg-item-a"><a class="button button-small button-primary" href="' + esc(it.fajlovi) + '"' + (it.tab ? ' target="_blank"' : '') + ' data-fajl-dl>' + (it.lFajl ? it.lFajl + (it.skinuto ? ' ponovo' : '') : (it.skinuto ? 'Skini fajlove ponovo' : 'Skini fajlove za štampu')) + '</a></div></div>';
           }
           if (it.podloga) {
             // CS2 mapa u ramu: 3MF mape (gotov fajl) i podloga A4 (štampa ili PNG); obe oznake se pamte na serveru
