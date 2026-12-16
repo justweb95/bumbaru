@@ -158,6 +158,8 @@ body:has(form.is-set) .sbar { display: none !important; }
 .cs-cfg [data-cs-err-ime], .cs-cfg [data-cs-err-steam] { min-height: 1em; }
 .gallery.is-mini .cs-stage { inset: 2% 0; }
 .tpl-product .st-stage.is-loading { opacity: .55; transition: opacity .2s; }
+.st-chip { display: inline-flex; align-items: center; gap: 7px; }
+.st-flag { width: 20px; height: 15px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.14); object-fit: cover; }
 .st-cfg [data-st-posveta] { display: flex; flex-direction: column; gap: 4px; }
 .st-cfg [data-st-posveta][hidden] { display: none; }
 .tpl-product .slide.cs-slide .cs-hint { z-index: 1; bottom: 10px; font-size: 12px; line-height: 16px; color: rgba(255, 255, 255, .72); }

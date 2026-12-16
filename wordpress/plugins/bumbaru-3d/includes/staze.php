@@ -32,6 +32,15 @@ function bumbaru_st_lista() {
 	return $l;
 }
 
+/** Zastavica države u kojoj je staza (assets/staze/zastave, flag-icons, MIT). */
+function bumbaru_st_zastava( $s ) {
+	$z = isset( $s['zemlja'] ) ? preg_replace( '/[^a-z]/', '', (string) $s['zemlja'] ) : '';
+	if ( '' === $z || ! file_exists( BUMBARU3D_DIR . 'assets/staze/zastave/' . $z . '.svg' ) ) {
+		return '';
+	}
+	return '<img class="st-flag" src="' . esc_url( BUMBARU3D_URL . 'assets/staze/zastave/' . $z . '.svg?v=' . BUMBARU3D_VERSION ) . '" width="20" height="15" alt="' . esc_attr( isset( $s['drzava'] ) ? $s['drzava'] : '' ) . '" loading="lazy" decoding="async" />';
+}
+
 function bumbaru_st_podloge() {
 	return array( 'info' => 'Opšte informacije', 'pobednici' => 'Pobednici i rekordi', 'posveta' => 'Lična posveta' );
 }
@@ -106,7 +115,7 @@ function bumbaru_st_fields( $product ) {
 	$o  = '<div class="cs-cfg st-cfg" data-staze="' . esc_attr( wp_json_encode( $data ) ) . '">';
 	$o .= '<fieldset class="field"><legend class="flabel">Staza</legend><div class="chips st-staze">';
 	foreach ( $cfg['staze'] as $id ) {
-		$o .= '<label class="chip"><input type="radio" name="st_staza" value="' . esc_attr( $id ) . '"' . checked( $id, $cfg['pocetna'], false ) . ' data-label="' . esc_attr( $lista[ $id ]['naziv'] ) . '" />' . esc_html( $lista[ $id ]['naziv'] ) . '</label>';
+		$o .= '<label class="chip st-chip"' . ( empty( $lista[ $id ]['drzava'] ) ? '' : ' title="' . esc_attr( $lista[ $id ]['drzava'] ) . '"' ) . '><input type="radio" name="st_staza" value="' . esc_attr( $id ) . '"' . checked( $id, $cfg['pocetna'], false ) . ' data-label="' . esc_attr( $lista[ $id ]['naziv'] ) . '" />' . bumbaru_st_zastava( $lista[ $id ] ) . esc_html( $lista[ $id ]['naziv'] ) . '</label>';
 	}
 	$o .= '</div><p class="hint">Sve staze iz kalendara za 2027. Boje sektora su uvek iste: crvena, plava i žuta.</p></fieldset>';
 	$o .= '<fieldset class="field"><legend class="flabel">Podloga</legend><div class="chips">';
