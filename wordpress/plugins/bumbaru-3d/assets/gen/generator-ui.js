@@ -198,7 +198,7 @@
               + (it.sk3mf || it.skPodloga ? zn(it.sk3mf, '3MF') + zn(it.skPodloga, 'Podloga') : '<span class="bg-badge bg-badge-new">Novo</span>') + '</div>'
               + '<small>' + esc(it.opis) + '</small>'
               + '<div class="bg-item-a">'
-              + (it.mapa3mf ? '<a class="button button-small button-primary" href="' + esc(it.mapa3mf) + '" data-cs-dl="sk3mf">' + (it.sk3mf ? 'Skini 3MF mape ponovo' : 'Skini 3MF mape') + '</a>' : '<span class="description">3MF mape nije u pluginu</span>')
+              + (it.mapa3mf ? '<a class="button button-small button-primary" href="' + esc(it.mapa3mf) + '"' + (it.tab3mf ? ' target="_blank"' : '') + ' data-cs-dl="sk3mf">' + (it.l3mf || 'Skini 3MF mape') + (it.sk3mf ? ' ponovo' : '') + '</a>' : '<span class="description">3MF mape nije u pluginu</span>')
               + '<a class="button button-small button-primary" target="_blank" href="' + esc(it.podloga) + '" data-cs-dl="skPodloga">Štampaj podlogu A4</a>'
               + '<a class="button button-small" target="_blank" href="' + esc(it.png) + '" data-cs-dl="skPodloga">Skini A4 (PNG)</a>'
               + '</div></div>';

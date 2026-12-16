@@ -1,0 +1,108 @@
+/* Bumbaru 3D: 3MF trkačke staze za štampu (tip „staza”, includes/staze-admin.php).
+ *
+ * Od podataka staze (assets/staze/<id>.json, isti kao za podlogu) pravi delove u pravom položaju na A4 papiru,
+ * pa se posle štampe svaki deo lepi tačno na svoju isprekidanu oznaku na podlozi:
+ *  - staza: bela osnova 5 mm široka, 0–4 mm; pit-lejn bela 2,4 mm, 0–3 mm; preko osnove staza u bojama sektora
+ *    2,6 mm široka, 4–5,5 mm (crvena, plava, žuta); start/cilj kao bela i obojena polja u vrhu staze;
+ *  - kružići krivina Ø 9 mm, 0–3 mm bela, broj u boji sektora izdignut 0,6 mm (štampa licem nagore, ironing);
+ *  - pločice sektora 26 × 8 mm i PIT IN / PIT OUT 19 × 7 mm, 0–3 mm bela, natpis izdignut 0,6 mm.
+ * Ukupno 4 boje (bela, crvena, plava, žuta), najviše 4 u štampaču.
+ * Radi u pregledaču i u Node-u (provera); potrebni su BumbaruGen (assets/gen/bumbaru-gen.js) i opentype Font
+ * (Montserrat ExtraBold, isti kao natpisi na podlozi).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./gen/bumbaru-gen.js'));
+  else root.BumbaruStaze3MF = factory(root.BumbaruGen);
+})(typeof self !== 'undefined' ? self : this, function (G) {
+  'use strict';
+  var H = 297; // A4 visina: papir ima y nadole, 3MF y nagore
+  var BOJE = [
+    { boja: 'bela', bojaNaziv: 'Bela', hex: '#F3EEE5' },
+    { boja: 'crvena', bojaNaziv: 'Crvena (sektor 1)', hex: '#B3312A' },
+    { boja: 'plava', bojaNaziv: 'Plava (sektor 2)', hex: '#2F6DB5' },
+    { boja: 'zuta', bojaNaziv: 'Žuta (sektor 3)', hex: '#F2C230' },
+  ];
+  var MERE = { osnova: 5, osnovaZ: 4, staza: 2.6, stazaZ: 1.5, pit: 2.4, pitZ: 3, plocaZ: 3, slovaZ: 0.6, krug: 4.5 };
+  var NATPIS = { sr: 'SEKTOR', en: 'SECTOR' };
+
+  /** Clipper putanje u koordinatama papira → poligoni za 3MF (y nagore). */
+  function poligoni(paths) {
+    var A = function (r) { var x = 0; for (var i = 0, n = r.length; i < n; i++) x += r[i][0] * r[(i + 1) % n][1] - r[(i + 1) % n][0] * r[i][1]; return Math.abs(x / 2); };
+    return G.exPolys(paths).filter(function (e) { return A(e.outer) > 0.3; }).map(function (e) {
+      e.holes = e.holes.filter(function (r) { return A(r) > 0.05; });
+      var f = function (r) { return r.map(function (p) { return [p[0], H - p[1]]; }); };
+      return { outer: f(e.outer), holes: e.holes.map(f) };
+    });
+  }
+  function deo(naziv, b, paths, z0, z1) {
+    var oblik = poligoni(paths);
+    return { naziv: naziv, boja: BOJE[b].boja, bojaNaziv: BOJE[b].bojaNaziv, hex: BOJE[b].hex, oblik: oblik, mesh: G.extrude(oblik, z0, z1) };
+  }
+  function zaobljen(cx, cy, w, h, r) {
+    var pts = [], n = 8, x0 = cx - w / 2, y0 = cy - h / 2, x1 = cx + w / 2, y1 = cy + h / 2;
+    [[x1 - r, y0 + r, -90], [x1 - r, y1 - r, 0], [x0 + r, y1 - r, 90], [x0 + r, y0 + r, 180]].forEach(function (c) {
+      for (var k = 0; k <= n; k++) {
+        var a = (c[2] + 90 * k / n) * Math.PI / 180;
+        pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]);
+      }
+    });
+    return G.fill([{ pts: pts, closed: true }]);
+  }
+  /** Natpis (Montserrat ExtraBold) u centru (cx, cy), najviše w × h mm. */
+  function natpis(font, text, cx, cy, w, h) {
+    var p = font.getPath(text, 0, 0, 10);
+    var subs = G.fontPathToSubs(p), x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    subs.forEach(function (s) { s.pts.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); });
+    var k = Math.min(w / (x1 - x0), h / (y1 - y0)), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    subs.forEach(function (s) { s.pts = s.pts.map(function (q) { return [cx + (q[0] - mx) * k, cy + (q[1] - my) * k]; }); });
+    return G.fill(subs, 'nonzero');
+  }
+
+  /**
+   * D = podaci staze, o = { jezik: 'sr'|'en', font: opentype.Font }.
+   * Vraća { items, bajtovi (3MF), delova }.
+   */
+  function napravi(D, o) {
+    o = o || {};
+    var items = [], M = MERE;
+    var full = G.parsePath(D.full);
+    var osnova = G.stroke(full, M.osnova);
+    var delovi = [deo('Staza – bela osnova', 0, osnova, 0, M.osnovaZ)];
+    if (D.pit) {
+      var pit = G.diff(G.stroke(G.parsePath(D.pit.d), M.pit), osnova);
+      if (pit.length) delovi.push(deo('Pit-lejn – bela', 0, pit, 0, M.pitZ));
+    }
+    // start/cilj: bela poprečna linija preko vrha staze (staza u boji je tu prekinuta)
+    var sf = D.sf, a = sf[2] * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a);
+    var bela = G.fill([{ pts: [[-0.8, -4], [0.8, -4], [0.8, 4], [-0.8, 4]].map(function (q) { return [sf[0] + q[0] * ux - q[1] * uy, sf[1] + q[0] * uy + q[1] * ux]; }), closed: true }]);
+    D.sec.forEach(function (d, i) {
+      var traka = G.inter(G.stroke(G.parsePath(d), M.staza), osnova);
+      traka = G.diff(traka, bela);
+      delovi.push(deo('Staza – sektor ' + (i + 1), i + 1, traka, M.osnovaZ, M.osnovaZ + M.stazaZ));
+    });
+    delovi.push(deo('Start/cilj – bela linija', 0, G.inter(bela, G.stroke(full, M.staza)), M.osnovaZ, M.osnovaZ + M.stazaZ));
+    items.push({ naziv: 'Staza ' + (D.facts && D.facts.title_sr || D.id), x: 0, y: 0, delovi: delovi });
+
+    var font = o.font;
+    D.turns.forEach(function (t) {
+      var b = t[3] || 1, kr = G.circle(t[0], t[1], M.krug), d = [deo('Krivina ' + t[2] + ' – bela', 0, kr, 0, M.plocaZ)];
+      if (font) d.push(deo('Krivina ' + t[2] + ' – broj', b, G.inter(natpis(font, String(t[2]), t[0], t[1], 6.6, 5.5), kr), M.plocaZ, M.plocaZ + M.slovaZ));
+      items.push({ naziv: 'Krivina ' + t[2], x: 0, y: 0, delovi: d });
+    });
+    var nat = NATPIS[o.jezik === 'en' ? 'en' : 'sr'];
+    D.labs.forEach(function (t) {
+      var pl = zaobljen(t[0], t[1], 26, 8, 1.6), d = [deo('Sektor ' + t[2] + ' – bela', 0, pl, 0, M.plocaZ)];
+      if (font) d.push(deo('Sektor ' + t[2] + ' – natpis', t[2], natpis(font, nat + ' ' + t[2], t[0], t[1], 22.5, 4.5), M.plocaZ, M.plocaZ + M.slovaZ));
+      items.push({ naziv: 'Pločica sektor ' + t[2], x: 0, y: 0, delovi: d });
+    });
+    if (D.pit) D.pit.tags.forEach(function (t) {
+      var pl = zaobljen(t[0], t[1], 19, 7, 1.4), d = [deo('PIT ' + t[2] + ' – bela', 0, pl, 0, M.plocaZ)];
+      if (font) d.push(deo('PIT ' + t[2] + ' – natpis', t[3] || 1, natpis(font, 'PIT ' + t[2], t[0], t[1], 16, 4), M.plocaZ, M.plocaZ + M.slovaZ));
+      items.push({ naziv: 'PIT ' + t[2], x: 0, y: 0, delovi: d });
+    });
+    var bajtovi = G.to3MF(items, { naslov: 'Trkačka staza ' + (D.facts && D.facts.title_sr || D.id) });
+    return { items: items, bajtovi: bajtovi, delova: items.length };
+  }
+
+  return { napravi: napravi, mere: MERE, boje: BOJE };
+});

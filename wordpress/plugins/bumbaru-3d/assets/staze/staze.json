@@ -1,0 +1,194 @@
+[
+{
+"id": "bahrain",
+"naziv": "Bahrein",
+"staza": "SAKHIR",
+"runda": 1,
+"krivine": 15,
+"pit": true
+},
+{
+"id": "jeddah",
+"naziv": "Džeda",
+"staza": "DŽEDA",
+"runda": 2,
+"krivine": 27,
+"pit": true
+},
+{
+"id": "melbourne",
+"naziv": "Melburn",
+"staza": "ALBERT PARK",
+"runda": 3,
+"krivine": 14,
+"pit": false
+},
+{
+"id": "suzuka",
+"naziv": "Suzuka",
+"staza": "SUZUKA",
+"runda": 4,
+"krivine": 18,
+"pit": true
+},
+{
+"id": "shanghai",
+"naziv": "Šangaj",
+"staza": "ŠANGAJ",
+"runda": 5,
+"krivine": 16,
+"pit": true
+},
+{
+"id": "miami",
+"naziv": "Majami",
+"staza": "MAJAMI",
+"runda": 6,
+"krivine": 19,
+"pit": true
+},
+{
+"id": "montreal",
+"naziv": "Montreal",
+"staza": "GILLES VILLENEUVE",
+"runda": 7,
+"krivine": 14,
+"pit": true
+},
+{
+"id": "monaco",
+"naziv": "Monako",
+"staza": "MONAKO",
+"runda": 8,
+"krivine": 19,
+"pit": true
+},
+{
+"id": "portimao",
+"naziv": "Portimão",
+"staza": "PORTIMÃO",
+"runda": 9,
+"krivine": 15,
+"pit": false
+},
+{
+"id": "silverstone",
+"naziv": "Silverstone",
+"staza": "SILVERSTONE",
+"runda": 10,
+"krivine": 18,
+"pit": true
+},
+{
+"id": "spielberg",
+"naziv": "Špilberg",
+"staza": "ŠPILBERG",
+"runda": 11,
+"krivine": 10,
+"pit": true
+},
+{
+"id": "spa-francorchamps",
+"naziv": "Spa",
+"staza": "SPA-FRANCORCHAMPS",
+"runda": 12,
+"krivine": 19,
+"pit": true
+},
+{
+"id": "hungaroring",
+"naziv": "Hungaroring",
+"staza": "HUNGARORING",
+"runda": 13,
+"krivine": 14,
+"pit": true
+},
+{
+"id": "monza",
+"naziv": "Monca",
+"staza": "MONCA",
+"runda": 14,
+"krivine": 11,
+"pit": true
+},
+{
+"id": "madring",
+"naziv": "Madrid",
+"staza": "MADRING",
+"runda": 15,
+"krivine": 22,
+"pit": true
+},
+{
+"id": "baku",
+"naziv": "Baku",
+"staza": "BAKU",
+"runda": 16,
+"krivine": 20,
+"pit": true
+},
+{
+"id": "istanbul",
+"naziv": "Istanbul",
+"staza": "ISTANBUL PARK",
+"runda": 17,
+"krivine": 14,
+"pit": true
+},
+{
+"id": "marina-bay",
+"naziv": "Singapur",
+"staza": "MARINA BAY",
+"runda": 18,
+"krivine": 19,
+"pit": true
+},
+{
+"id": "austin",
+"naziv": "Ostin",
+"staza": "OSTIN",
+"runda": 19,
+"krivine": 20,
+"pit": true
+},
+{
+"id": "mexico-city",
+"naziv": "Meksiko",
+"staza": "HERMANOS RODRÍGUEZ",
+"runda": 20,
+"krivine": 17,
+"pit": true
+},
+{
+"id": "interlagos",
+"naziv": "Interlagos",
+"staza": "INTERLAGOS",
+"runda": 21,
+"krivine": 15,
+"pit": true
+},
+{
+"id": "las-vegas",
+"naziv": "Las Vegas",
+"staza": "LAS VEGAS",
+"runda": 22,
+"krivine": 17,
+"pit": true
+},
+{
+"id": "lusail",
+"naziv": "Lusail",
+"staza": "LUSAIL",
+"runda": 23,
+"krivine": 16,
+"pit": true
+},
+{
+"id": "yas-marina",
+"naziv": "Abu Dabi",
+"staza": "YAS MARINA",
+"runda": 24,
+"krivine": 16,
+"pit": true
+}
+]

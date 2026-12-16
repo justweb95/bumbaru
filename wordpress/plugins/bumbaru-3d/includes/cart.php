@@ -112,6 +112,14 @@ function bumbaru_read_choice( $product, $src ) {
 	}
 
 	// CS2 mapa u ramu: mapa, model podloge, jezik, ime igrača, Steam link (csmapa.php).
+	if ( 'staza' === $type ) {
+		$r = bumbaru_st_choice( $product, $get );
+		if ( is_wp_error( $r ) ) {
+			return $r;
+		}
+		$lines = $r['lines'];
+		$raw   = $r['raw'];
+	}
 	if ( 'csmapa' === $type ) {
 		$r = bumbaru_cs_choice( $product, $get );
 		if ( is_wp_error( $r ) ) {

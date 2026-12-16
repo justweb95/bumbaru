@@ -147,6 +147,30 @@ function bumbaru_gen_order_data( $o ) {
 	foreach ( $o->get_items() as $iid => $it ) {
 		$rows = bumbaru_gen_item_rows( $it );
 		$cs   = function_exists( 'bumbaru_cs_item_raw' ) ? bumbaru_cs_item_raw( $it ) : null;
+		$sz   = function_exists( 'bumbaru_st_item_raw' ) ? bumbaru_st_item_raw( $it ) : null;
+		if ( $sz ) {
+			// Trkačka staza u ramu: 3MF staze (pravi se u pregledaču) i podloga A4 sa oznakama za lepljenje.
+			$st      = bumbaru_st_status( $it );
+			$fmt     = function ( $t ) {
+				return $t ? mysql2date( 'j. n. \\u H:i', $t ) : '';
+			};
+			$items[] = array(
+				'id'        => (int) $iid,
+				'naziv'     => $it->get_name(),
+				'kom'       => (int) $it->get_quantity(),
+				'rows'      => array(),
+				'podloga'   => bumbaru_st_stampa_url( $o->get_id(), $iid ),
+				'png'       => add_query_arg( 'preuzmi', 'png', bumbaru_st_stampa_url( $o->get_id(), $iid ) ),
+				'mapa3mf'   => bumbaru_st_3mf_url( $o->get_id(), $iid ),
+				'l3mf'      => 'Skini 3MF staze',
+				'tab3mf'    => 1,
+				'opis'      => bumbaru_st_opis( $sz ),
+				'sk3mf'     => $fmt( $st['3mf'] ),
+				'skPodloga' => $fmt( $st['podloga'] ),
+				'skinuto'   => $st['3mf'] && $st['podloga'] ? $fmt( max( $st['3mf'], $st['podloga'] ) ) : '',
+			);
+			continue;
+		}
 		if ( $cs ) {
 			// CS2 mapa u ramu: dva preuzimanja, 3MF mape (isti za sve porudžbine te mape) i podloga A4.
 			// Stavka je „skinuta” kad su gotova oba (oznake: _bu_cs_3mf i _bu_gen_skinuto).
@@ -257,6 +281,9 @@ function bumbaru_gen_pending_count() {
 				}
 				if ( ! $it->get_meta( '_bu_gen_skinuto' ) && function_exists( 'bumbaru_stampa_item_files' ) && bumbaru_stampa_item_files( $it ) ) {
 					$n++; // modlice / gotov proizvod: jedan zip po stavci
+				}
+				if ( function_exists( 'bumbaru_st_item_raw' ) && bumbaru_st_item_raw( $it ) && bumbaru_st_ceka( $it ) ) {
+					$n++; // trkačka staza: dok nisu skinuti i 3MF staze i podloga
 				}
 				if ( function_exists( 'bumbaru_cs_item_raw' ) && bumbaru_cs_item_raw( $it ) && bumbaru_cs_ceka( $it ) ) {
 					$n++; // CS2 mapa: dok nisu skinuti i 3MF mape i podloga

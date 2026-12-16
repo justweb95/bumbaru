@@ -937,3 +937,27 @@ function bumbaru_migrate_273() {
 	do_action( 'litespeed_purge_all' );
 	update_option( 'bumbaru_migrate_273', 1 );
 }
+
+/**
+ * 2.7.8: novi proizvod „Trkačka staza u ramu” (PK-03, tip „staza”). Pravi se odmah iz data/products.json
+ * (sa cenom 2.290 din i pregledima), bez celog uvoza; ostali proizvodi se ne diraju.
+ */
+function bumbaru_migrate_278() {
+	if ( get_option( 'bumbaru_migrate_278' ) || ! function_exists( 'wc_get_product' ) || ! function_exists( 'bumbaru_import_product' ) ) {
+		return;
+	}
+	if ( ! get_page_by_path( 'trkacka-staza-u-ramu', OBJECT, 'product' ) ) {
+		if ( function_exists( 'bumbaru_import_terms' ) ) {
+			bumbaru_import_terms();
+		}
+		foreach ( bumbaru_import_data( 'products.json' ) as $i => $p ) {
+			if ( 'trkacka-staza-u-ramu' === $p['slug'] ) {
+				bumbaru_import_product( $i );
+				break;
+			}
+		}
+	}
+	wp_cache_flush();
+	do_action( 'litespeed_purge_all' );
+	update_option( 'bumbaru_migrate_278', 1 );
+}
