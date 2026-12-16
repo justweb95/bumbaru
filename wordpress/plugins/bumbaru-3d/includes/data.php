@@ -134,8 +134,12 @@ function bumbaru_default_extras() {
 		array( 'id' => 'kesica', 'name' => 'Kesica i nalepnica', 'price' => 15 ),
 		array( 'id' => 'srafovi', 'name' => 'Šrafovi i tiplovi', 'price' => 30 ),
 		array( 'id' => 'koverta', 'name' => 'Koverta', 'price' => 20 ),
-		array( 'id' => 'ram-a4', 'name' => 'A4 ram sa staklom (Jysk)', 'price' => 350 ),
-		array( 'id' => 'foto-papir-a4', 'name' => 'A4 glossy foto papir + štampa (list, mastilo, rezerva)', 'price' => 60 ),
+		array( 'id' => 'ram-a4', 'name' => 'A4 ram sa staklom (Jysk)', 'price' => 325 ),
+		array( 'id' => 'foto-papir-a4', 'name' => 'A4 sjajni foto papir 130 g (list)', 'price' => 2.5 ),
+		array( 'id' => 'foto-papir-a4-250', 'name' => 'A4 sjajni foto papir 250 g (list)', 'price' => 5 ),
+		array( 'id' => 'mastilo-a4', 'name' => 'Mastilo za štampu A4 podloge (upisati procenu)', 'price' => 0 ),
+		array( 'id' => 'kutija-ram', 'name' => 'Kutija za ram, crna, najmanje 24 × 33 cm (upisati cenu)', 'price' => 0 ),
+		array( 'id' => 'slama', 'name' => 'Papirna slama za pakovanje, oko 20 g (Temu, ~3,5 din/g)', 'price' => 70 ),
 	);
 }
 

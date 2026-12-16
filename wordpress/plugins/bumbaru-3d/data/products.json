@@ -9469,6 +9469,38 @@
     "staze": [],
     "pocetna": "silverstone"
    }
+  },
+  "calc": {
+   "filaments": [],
+   "hours": 0,
+   "minutes": 0,
+   "labor_min": 20,
+   "extras": [
+    {
+     "id": "ram-a4",
+     "qty": 1
+    },
+    {
+     "id": "foto-papir-a4-250",
+     "qty": 1
+    },
+    {
+     "id": "mastilo-a4",
+     "qty": 1
+    },
+    {
+     "id": "kutija-ram",
+     "qty": 1
+    },
+    {
+     "id": "slama",
+     "qty": 1
+    }
+   ],
+   "other": 0,
+   "margin": "",
+   "pieces": 1,
+   "prati": 0
   }
  }
 ]
