@@ -290,7 +290,7 @@ add_action( 'admin_post_bumbaru_st_3mf', function () {
 	<h1><?php echo esc_html( $naslov ); ?></h1>
 	<?php echo bumbaru_st_panel_izbor( $raw ); // phpcs:ignore -- očišćeno u funkciji ?>
 	<button type="button" data-skini>Skini 3MF</button>
-	<p class="note">Delovi su u istom položaju kao isprekidane oznake na podlozi A4: staza (bela osnova 4 mm, staza u bojama sektora +1,5 mm, pit-lejn 3 mm), kružići krivina i pločice (3 mm, natpis izdignut 0,6 mm, štampa licem nagore sa ironing-om). Boje: bela, crvena, plava, žuta. Jezik menja natpis na pločicama sektora (SEKTOR / SECTOR).</p>
+	<p class="note">Delovi su u istom položaju kao isprekidane oznake na podlozi A4: sve belo je 0–4 mm (osnova staze, pit-lejn, kružići krivina, pločice), a sve u boji iznad: staza u bojama sektora 4–5,5 mm, brojevi i natpisi 4–4,6 mm (štampa licem nagore sa ironing-om). Do 4 mm nema zamene boje; start/cilj je prekid obojene staze. Boje: bela, crvena, plava, žuta. Jezik menja natpis na pločicama sektora (SEKTOR / SECTOR).</p>
 </div>
 <div class="prev"><div data-prev>Pravim model…</div><p class="stat" data-stat></p></div>
 <script src="<?php echo esc_url( $u . 'gen/vendor/clipper.js' . $v ); ?>"></script>
