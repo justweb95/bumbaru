@@ -95,7 +95,7 @@ function bumbaru_sl_fields( $product ) {
 	foreach ( bumbaru_sl_fontovi_imena() as $k => $n ) {
 		$o .= '<label class="chip sl-chip sl-chip-ime"><input type="radio" name="sl_nf" value="' . esc_attr( $k ) . '"' . checked( 0, $i++, false ) . ' data-label="' . esc_attr( $n ) . '" /><span class="sl-ik sl-ik-ime" data-sl-nf-ikona="' . esc_attr( $k ) . '"><span>' . esc_html( $n ) . '</span></span></label>';
 	}
-	$o .= '</div></fieldset>';
+	$o .= '</div><div class="sl-vel"><span>Veličina imena <b data-sl-ime-cm></b></span><button type="button" data-sl-ime-vel="-1" aria-label="Manje ime">−</button><button type="button" data-sl-ime-vel="1" aria-label="Veće ime">+</button></div></fieldset>';
 	$o .= '<fieldset class="field"><legend class="flabel">Beba</legend><div class="chips">'
 		. '<label class="chip"><input type="radio" name="sl_pol" value="z" checked data-label="Devojčica" />Devojčica</label>'
 		. '<label class="chip"><input type="radio" name="sl_pol" value="m" data-label="Dečak" />Dečak</label>'
