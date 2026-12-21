@@ -67,3 +67,9 @@ odozgo, providna pozadina, 10 px/mm), `izvestaji/` (dimenzije, masa, šta je dod
   plavi kamionet na A. Osnova ista (112 × 103,3 mm, `mape.json` nije menjan), **ukupna visina 12,8 mm** (ranije 10,52) – proveriti dubinu rama.
 - Pravi je `scripts/cs-mape-3d/inferno/v3/inferno_v3.py` iz stare mape; pregled: `render7.py` sa `SLOPE_K=0.55` (senčenje kosina).
 - Vraćanje na staru mapu: `git checkout 837b64e -- wordpress/plugins/bumbaru-3d/assets/cs/3mf/inferno.3mf wordpress/plugins/bumbaru-3d/assets/cs/mapa-inferno.webp`
+
+## 2.9.3 (21. 12. 2026) – Inferno v4, cela mapa nacrtana iznova
+- Vlasnik: u v3 su uglovi bili „zamuljani” (nazubljena mreža iz igre). v4 ne koristi tu mrežu: sve su prizme i ravni, pravi uglovi, visine na 0,2 mm.
+- Raspored, krovovi, kamionet, boje i mere isti kao v3 (112 × 103,3 × 12,8 mm). 3MF ~0,3 MB umesto 4,5 MB.
+- Skripta: `scripts/cs-mape-3d/inferno/v4/inferno_v4.py` (ulaz je v1 3MF, samo zbog podešavanja i slova A/B).
+- Vraćanje na v3: isti fajlovi iz commita 14b2308; na v1: iz 837b64e.
