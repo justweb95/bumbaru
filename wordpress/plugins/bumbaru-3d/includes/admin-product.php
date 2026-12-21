@@ -182,13 +182,18 @@ add_action( 'woocommerce_product_data_panels', function () {
 		<div class="options_group" data-for-type="staza">
 			<?php
 			$stc = ! empty( $cfg['staza'] ) ? $cfg['staza'] : bumbaru_st_parse( array() );
+			$sel = array();
+			foreach ( bumbaru_st_serije() as $sk => $sv ) {
+				$sel[ $sk ] = $sv['naziv'];
+			}
+			woocommerce_wp_select( array( 'id' => 'bu_st_ser', 'name' => 'bu_config[staza][serija]', 'label' => 'Kalendar', 'value' => $stc['serija'], 'options' => $sel, 'description' => 'Posle promene sačuvajte proizvod, pa izaberite staze.' ) );
 			echo '<p class="form-field"><label>Staze</label><span>';
-			foreach ( bumbaru_st_lista() as $sid => $ss ) {
+			foreach ( bumbaru_st_lista( $stc['serija'] ) as $sid => $ss ) {
 				echo '<label style="display:inline-block;margin:0 14px 4px 0;float:none;width:auto"><input type="checkbox" name="bu_config[staza][staze][]" value="' . esc_attr( $sid ) . '"' . checked( in_array( $sid, $stc['staze'], true ), true, false ) . ' /> ' . esc_html( $ss['naziv'] ) . '</label>';
 			}
 			echo '<input type="hidden" name="bu_config[staza][staze][]" value="" /></span><span class="description" style="display:block;clear:both">Koje staze kupac bira. Ništa označeno = sve. Podaci su u pluginu (assets/staze/).</span></p>';
 			$sto = array();
-			foreach ( bumbaru_st_lista() as $sid => $ss ) {
+			foreach ( bumbaru_st_lista( $stc['serija'] ) as $sid => $ss ) {
 				$sto[ $sid ] = $ss['naziv'];
 			}
 			woocommerce_wp_select( array( 'id' => 'bu_st_poc', 'name' => 'bu_config[staza][pocetna]', 'label' => 'Staza na početku', 'value' => $stc['pocetna'], 'options' => $sto ) );
@@ -356,8 +361,9 @@ add_action( 'woocommerce_process_product_meta', function ( $id ) {
 	if ( 'staza' === $cfg['type'] ) {
 		if ( isset( $in['staza'] ) && is_array( $in['staza'] ) ) {
 			$cfg['staza'] = array(
+				'serija'  => isset( $in['staza']['serija'] ) && 'moto' === $in['staza']['serija'] ? 'moto' : 'f1',
 				'staze'   => array_values( array_filter( array_map( 'sanitize_key', isset( $in['staza']['staze'] ) ? (array) $in['staza']['staze'] : array() ) ) ),
-				'pocetna' => isset( $in['staza']['pocetna'] ) ? sanitize_key( $in['staza']['pocetna'] ) : 'silverstone',
+				'pocetna' => isset( $in['staza']['pocetna'] ) ? sanitize_key( $in['staza']['pocetna'] ) : '',
 			);
 		} elseif ( ! empty( $prev['staza'] ) ) {
 			$cfg['staza'] = $prev['staza'];

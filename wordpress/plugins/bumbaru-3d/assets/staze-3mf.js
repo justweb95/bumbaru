@@ -35,7 +35,7 @@
    *  - kružići i pločice u jednom komadu kao kod staza sa 3 sektora, u dve štampe (sektori 1–3, pa sektor 4).
    * Sklopljeno je iste visine kao staze sa 3 sektora (4,5 mm). */
   function sb(n) { return n || 1; }
-  var ZLEB = { dubina: 1, zazor: 0.25 };
+  var ZLEB = { dubina: 1, zazor: 0.25 }; // zazor po strani; na strani „Skini 3MF” može 0,15 / 0,25 / 0,35 (o.zazor)
 
   /** Clipper putanje u koordinatama papira → poligoni za 3MF (y nagore). */
   function poligoni(paths) {
@@ -71,7 +71,7 @@
   }
 
   /**
-   * D = podaci staze, o = { jezik: 'sr'|'en', font: opentype.Font }.
+   * D = podaci staze, o = { jezik: 'sr'|'en', font: opentype.Font, zazor: mm (samo 4 sektora) }.
    * Vraća { items, bajtovi (3MF), delova }.
    */
   function napravi(D, o) {
@@ -89,7 +89,7 @@
     var sf = D.sf, a = sf[2] * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a);
     var bela = G.fill([{ pts: [[-0.8, -4], [0.8, -4], [0.8, 4], [-0.8, 4]].map(function (q) { return [sf[0] + q[0] * ux - q[1] * uy, sf[1] + q[0] * uy + q[1] * ux]; }), closed: true }]);
     if (cetiri) {
-      var z = ZLEB.zazor, dz = M.osnovaZ - ZLEB.dubina;
+      var z = o.zazor || ZLEB.zazor, dz = M.osnovaZ - ZLEB.dubina;
       var kutija = function (p, u, x0, x1) { // pravougaonik u pravcu u (jedinični vektor), od x0 do x1, širok 8 mm
         return G.fill([{ pts: [[x0, -4], [x1, -4], [x1, 4], [x0, 4]].map(function (q) { return [p[0] + q[0] * u[0] - q[1] * u[1], p[1] + q[0] * u[1] + q[1] * u[0]]; }), closed: true }]);
       };
@@ -157,5 +157,21 @@
     return { items: items, bajtovi: G.to3MF(items, { naslov: naslov }), delova: items.length };
   }
 
-  return { napravi: napravi, mere: MERE, boje: BOJE, zleb: ZLEB };
+  /** Proba žleba: bela pločica sa tri žleba (0,15 / 0,25 / 0,35 mm po strani, obeležena sa 1, 2 i 3 rupice) i kratka traka. */
+  function proba() {
+    var rect = function (x0, y0, x1, y1) { return G.fill([{ pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], closed: true }]); };
+    var d = function (n, p, z0, z1) { var o = G.exPolys(p); return { naziv: n, boja: BOJE[0].boja, bojaNaziv: BOJE[0].bojaNaziv, hex: BOJE[0].hex, oblik: o, mesh: G.extrude(o, z0, z1) }; };
+    var os = rect(0, 0, 24, 40), zl = [], w = MERE.staza / 2, dz = MERE.osnovaZ - ZLEB.dubina;
+    [0.15, 0.25, 0.35].forEach(function (z, i) {
+      var c = 4 + 8 * i, r = rect(c - w - z, 6, c + w + z, 40);
+      for (var k = 0; k <= i; k++) r = G.union(r.concat(G.circle(c - 0.9 * i + 1.8 * k, 3, 0.6)));
+      zl = zl.length ? G.union(zl.concat(r)) : r;
+    });
+    return G.to3MF([
+      { naziv: 'Proba – osnova', x: 20, y: 20, delovi: [d('Osnova dole', os, 0, dz), d('Osnova gore', G.diff(os, zl), dz, MERE.osnovaZ)] },
+      { naziv: 'Proba – traka', x: 50, y: 20, delovi: [d('Traka', rect(0, 0, MERE.staza, 33), 0, ZLEB.dubina + MERE.stazaZ)] },
+    ], { naslov: 'Proba žleba' });
+  }
+
+  return { napravi: napravi, proba: proba, mere: MERE, boje: BOJE, zleb: ZLEB };
 });

@@ -9350,8 +9350,8 @@
  },
  {
   "id": "PK-03",
-  "slug": "trkacka-staza-u-ramu",
-  "title": "Trkačka staza u ramu",
+  "slug": "f1-staza-u-ramu",
+  "title": "F1 staza u ramu",
   "category": "auto-i-moto",
   "short": "3D štampana trkačka staza na beloj podlozi sa pravom okolinom staze, u A4 ramu. Sve staze iz kalendara za 2027, sektori u bojama i brojevi krivina.",
   "lead": "Poklon za ljubitelje trka: staza odštampana u 3D, sa sektorima u tri boje, brojevima krivina i pit-lejnom, zalepljena na belu podlogu sa putevima, zgradama i tribinama oko staze. Izaberite stazu, podlogu i jezik, a pregled se menja odmah.",
@@ -9422,9 +9422,9 @@
     "a": "Skoro isto. Pregled je računarski prikaz, a gotov ram sa 3D stazom može izgledati malo drugačije: nijanse filamenta, senke i odsjaj stakla. Staza, raspored i natpisi su isti kao u pregledu."
    }
   ],
-  "seoTitle": "Trkačka staza u ramu: 3D staza sa sektorima | Bumbaru",
-  "meta": "3D štampana trkačka staza u A4 ramu: 24 staze iz kalendara za 2027, sektori u bojama, brojevi krivina, pit-lejn i okolina staze. Pregled uživo, plaćanje pouzećem.",
-  "focus": "trkačka staza u ramu",
+  "seoTitle": "F1 staza u ramu – 3D poklon za fanove Formule 1 | Bumbaru",
+  "meta": "3D štampana F1 staza u A4 ramu: 24 staze iz kalendara 2027, sektori u bojama, brojevi krivina i lična posveta. Poklon za fanove Formule 1, plaćanje pouzećem.",
+  "focus": "f1 staza u ramu",
   "categories": [
    "auto-i-moto",
    "pokloni-sa-imenom"
@@ -9659,6 +9659,163 @@
     },
     {
      "id": "kutija",
+     "qty": 1
+    }
+   ],
+   "other": 0,
+   "margin": "",
+   "pieces": 1,
+   "prati": 0
+  }
+ },
+ {
+  "id": "PK-05",
+  "slug": "motogp-staza-u-ramu",
+  "title": "MotoGP staza u ramu",
+  "category": "auto-i-moto",
+  "short": "3D štampana MotoGP staza na beloj podlozi sa pravom okolinom staze, u A4 ramu. Četiri sektora u bojama, brojevi krivina i 20 staza iz kalendara za 2027.",
+  "lead": "Poklon za svakoga ko nedeljom gleda MotoGP: omiljena staza odštampana u 3D, sa četiri sektora u boji, brojevima krivina i pit-lejnom, na beloj podlozi sa putevima, zgradama i tribinama oko staze. Izaberite stazu, podlogu i jezik, a pregled se menja odmah.",
+  "about": [
+   "Stazu štampamo u 3D od PLA plastike: bela osnova visoka 3 mm, a u nju su ulepljene četiri trake, po jedna za svaki sektor (crvena, plava, žuta i zelena), sa start/cilj linijom i pit-lejnom. Brojevi krivina su na belim kružićima, a sektori na malim pločicama. Sve je zalepljeno na sjajnu A4 podlogu i ide u ram dubine za 3D predmete.",
+   "Podloga je bela, a oko staze je svetlosivom odštampana prava okolina: putevi, zgrade, parkinzi, zelenilo i voda. Birate jednu od 20 staza iz MotoGP kalendara za 2027. i jednu od tri podloge: opšte informacije (dužina, krivine, krugovi, prva trka), pobednici i rekordi (pobednici poslednje 4 trke, rekord kruga u trci i najbrži krug u kvalifikacijama) ili lična posveta sa imenom, tekstom i datumom. Natpisi su na srpskom ili engleskom.",
+   "Izrada traje 1–2 radna dana, a plaćate pouzećem."
+  ],
+  "specs": [
+   [
+    "Staze",
+    "20 staza iz MotoGP kalendara za 2027."
+   ],
+   [
+    "Podloga",
+    "opšte informacije, pobednici i rekordi ili lična posveta; natpisi na srpskom ili engleskom"
+   ],
+   [
+    "3D staza",
+    "PLA plastika: bela osnova 3 mm, četiri sektora (crvena, plava, žuta, zelena), kružići krivina i pločice sektora"
+   ],
+   [
+    "Ram",
+    "A4, 21 × 29,7 cm, dubina za 3D stazu"
+   ],
+   [
+    "Rok",
+    "izrada 1–2 radna dana"
+   ],
+   [
+    "Plaćanje",
+    "pouzećem, kuriru"
+   ]
+  ],
+  "details": [
+   {
+    "q": "Pakovanje",
+    "a": "Ram pakujemo u karton sa zaštitom za staklo, spremno za poklon."
+   },
+   {
+    "q": "Rok izrade i dostava",
+    "a": "Izrada 1–2 radna dana, zatim kurir za 1–2 radna dana."
+   },
+   {
+    "q": "Povraćaj i reklamacije",
+    "a": "Ram pravimo po vašem izboru, pa ga ne primamo nazad zbog predomišljanja. Ako stigne oštećen ili sa našom greškom, šaljemo novi bez troška za vas."
+   },
+   {
+    "q": "Održavanje",
+    "a": "Staklo brišite mekom krpom. Ram ne kačite iznad grejanja ni na direktno sunce: PLA omekšava na oko 55–60 °C, a sunce bledi štampu."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Koje staze mogu da izaberem?",
+    "a": "Dvadeset staza iz MotoGP kalendara za 2027: Buriram, Lusail, Gojanija, Ostin, Jerez, Le Man, Muđelo, Barselona, Asen, Zaksenring, Brno, Silverstone, Špilberg, Mizano, Aragon, Portimão, Motegi, Sepang, Mandalika i Valensija. Buenos Aires i Adelejd se još grade, pa ih dodajemo kad staze budu gotove."
+   },
+   {
+    "q": "Da li su podaci tačni?",
+    "a": "Dužina, krivine, krugovi, pobednici i rekordi su iz zvaničnih podataka i zapisnika trka, a oblik je staza kojom voze motori (na nekim stazama se razlikuje od automobilske). Okolina staze je iz OpenStreetMap-a. Mesta gde se sektori menjaju preneta su sa zvaničnih šema staza, pa su okvirna."
+   },
+   {
+    "q": "Mogu li da promenim boje sektora?",
+    "a": "Ne. Sektori su uvek crveni, plavi, žuti i zeleni, istim redom na svakoj stazi."
+   },
+   {
+    "q": "Da li gotov ram izgleda isto kao pregled?",
+    "a": "Skoro isto. Pregled je računarski prikaz, a gotov ram sa 3D stazom može izgledati malo drugačije: nijanse filamenta, senke i odsjaj stakla. Staza, raspored i natpisi su isti kao u pregledu."
+   }
+  ],
+  "seoTitle": "MotoGP staza u ramu – 3D poklon za fanove MotoGP | Bumbaru",
+  "meta": "3D štampana MotoGP staza u A4 ramu: Jerez, Muđelo, Asen i još 17 staza, 4 sektora u bojama, brojevi krivina i lična posveta. Poklon za motoriste, plaćanje pouzećem.",
+  "focus": "motogp staza u ramu",
+  "categories": [
+   "auto-i-moto",
+   "pokloni-sa-imenom"
+  ],
+  "tags": [],
+  "custom": true,
+  "price": 2290,
+  "priceFrom": false,
+  "images": [
+   {
+    "full": "p/motogp-staza-u-ramu/jerez-lg.webp",
+    "card": "p/motogp-staza-u-ramu/jerez-sq.webp",
+    "w": 1200,
+    "h": 1200,
+    "alt": "Pregled: MotoGP staza Jerez u ramu sa podlogom Pobednici i rekordi, četiri sektora u crvenoj, plavoj, žutoj i zelenoj"
+   },
+   {
+    "full": "p/motogp-staza-u-ramu/mudjelo-lg.webp",
+    "card": "p/motogp-staza-u-ramu/mudjelo-sq.webp",
+    "w": 1200,
+    "h": 1200,
+    "alt": "Pregled: MotoGP staza Muđelo u ramu sa opštim informacijama o stazi"
+   },
+   {
+    "full": "p/motogp-staza-u-ramu/asen-lg.webp",
+    "card": "p/motogp-staza-u-ramu/asen-sq.webp",
+    "w": 1200,
+    "h": 1200,
+    "alt": "Pregled: MotoGP staza Asen u ramu sa ličnom posvetom"
+   }
+  ],
+  "related": [
+   "f1-staza-u-ramu",
+   "cs2-mapa-u-ramu"
+  ],
+  "homeOrder": 0,
+  "hidden": false,
+  "og": "p/motogp-staza-u-ramu/jerez-og.jpg",
+  "config": {
+   "type": "staza",
+   "options": "",
+   "staza": {
+    "serija": "moto",
+    "staze": [],
+    "pocetna": "moto-jerez"
+   }
+  },
+  "calc": {
+   "filaments": [],
+   "hours": 0,
+   "minutes": 0,
+   "labor_min": 20,
+   "extras": [
+    {
+     "id": "ram-a4",
+     "qty": 1
+    },
+    {
+     "id": "foto-papir-a4-250",
+     "qty": 1
+    },
+    {
+     "id": "mastilo-a4",
+     "qty": 1
+    },
+    {
+     "id": "kutija-ram",
+     "qty": 1
+    },
+    {
+     "id": "slama",
      "qty": 1
     }
    ],
