@@ -12,7 +12,8 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var F_NASLOV = "Montserrat, Geologica, 'Arial Black', Arial, sans-serif";
   var F_TEKST = "Geologica, Montserrat, Arial, sans-serif";
-  var SEK = ['#B3312A', '#2F6DB5', '#F2C230']; // crvena, plava, žuta (boje filamenta sa sajta)
+  var SEK = ['#B3312A', '#2F6DB5', '#F2C230', '#2F5B3B']; // crvena, plava, žuta; 4. sektor (MotoGP) zelena (boje filamenta sa sajta)
+  var boja = function (n) { return SEK[(n || 1) - 1]; };
   var uid = 0;
   var MS = { g: 'fill:#f3f3f2', f: 'fill:#ebebea', Z: 'fill:#f2f1ee', A: 'fill:#efefef', p: 'fill:#ededed', w: 'fill:#e6ecef', W: 'fill:none;stroke:#cfdadf;stroke-width:.6', b: 'fill:#dcdcdc', S: 'fill:none;stroke:#d2d2d2;stroke-width:.55', M: 'fill:none;stroke:#c2c2c2;stroke-width:1.3', R: 'fill:none;stroke:#cdcdcd;stroke-width:.9' };
   var RED = ['g', 'f', 'Z', 'A', 'p', 'w', 'W', 'b', 'S', 'M', 'R'];
@@ -39,7 +40,7 @@
         s += '<path d="' + D.pit.d + '" fill="none" stroke="#8c8c8c" stroke-width="2.7" stroke-dasharray="1.2 .9"/><path d="' + D.pit.d + '" fill="none" stroke="#fff" stroke-width="2.1"/>';
       }
       s += '<path d="' + D.full + '" fill="none" stroke="#8c8c8c" stroke-width="5.3" stroke-dasharray="1.2 .9" stroke-linejoin="round"/><path d="' + D.full + '" fill="none" stroke="#fff" stroke-width="4.7" stroke-linejoin="round"/>';
-      D.sec.forEach(function (d, i) { s += '<path d="' + d + '" fill="none" stroke="' + SEK[i] + '" stroke-opacity=".3" stroke-width=".6" stroke-linecap="round"/>'; });
+      D.sec.forEach(function (d, i) { s += '<path d="' + d + '" fill="none" stroke="' + boja(i + 1) + '" stroke-opacity=".3" stroke-width=".6" stroke-linecap="round"/>'; });
       if (D.pit) {
         D.pit.tags.forEach(function (t) { s += '<rect x="' + (t[0] - 9.5) + '" y="' + (t[1] - 3.5) + '" width="19" height="7" rx="1.4" fill="#fff" ' + dl + '/>' + txt(t[0], t[1] + 0.9, 'PIT ' + t[2], 'text-anchor="middle" font-family="' + F_TEKST + '" font-size="2.4" fill="#9a9a9a"'); });
       }
@@ -51,7 +52,7 @@
     var sh = ' filter="url(#st-sh' + uid + ')"';
     if (D.pit) s += '<g' + sh + '><path d="' + D.pit.d + '" fill="none" stroke="#7d7d7d" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="' + D.pit.d + '" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g>';
     s += '<g' + sh + '><path d="' + D.full + '" fill="none" stroke="#9a9a9a" stroke-width="5.6" stroke-linejoin="round"/><path d="' + D.full + '" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></g>';
-    s += '<g' + sh + '>' + D.sec.map(function (d, i) { return '<path d="' + d + '" fill="none" stroke="' + SEK[i] + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'; }).join('') + '</g>';
+    s += '<g' + sh + '>' + D.sec.map(function (d, i) { return '<path d="' + d + '" fill="none" stroke="' + boja(i + 1) + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'; }).join('') + '</g>';
     // start/cilj: šahovska polja preko staze
     var ch = '';
     for (var k = 0; k < 6; k++) ch += '<rect x="' + (k % 2 ? 0 : -0.9) + '" y="' + (-2.7 + k * 0.9) + '" width=".9" height=".9" fill="#222"/><rect x="' + (k % 2 ? -0.9 : 0) + '" y="' + (-2.7 + k * 0.9) + '" width=".9" height=".9" fill="#fff"/>';
@@ -59,15 +60,15 @@
     s += '<g' + sh + '>';
     D.turns.forEach(function (t) {
       s += '<circle cx="' + t[0] + '" cy="' + t[1] + '" r="4.5" fill="#fff" stroke="#9a9a9a" stroke-width=".35"/>'
-        + txt(t[0], t[1] + 1.95, esc(t[2]), 'text-anchor="middle" font-family="' + F_NASLOV + '" font-weight="800" font-size="5.5" fill="' + SEK[(t[3] || 1) - 1] + '"');
+        + txt(t[0], t[1] + 1.95, esc(t[2]), 'text-anchor="middle" font-family="' + F_NASLOV + '" font-weight="800" font-size="5.5" fill="' + boja(t[3]) + '"');
     });
     D.labs.forEach(function (t) {
       s += '<rect x="' + (t[0] - 13) + '" y="' + (t[1] - 4) + '" width="26" height="8" rx="1.6" fill="#fff" stroke="#9a9a9a" stroke-width=".35"/>'
-        + txt(t[0], t[1] + 1.6, L.sek + ' ' + t[2], 'text-anchor="middle" font-family="' + F_NASLOV + '" font-weight="800" font-size="4.3" letter-spacing=".2" fill="' + SEK[t[2] - 1] + '" data-fit="23"');
+        + txt(t[0], t[1] + 1.6, L.sek + ' ' + t[2], 'text-anchor="middle" font-family="' + F_NASLOV + '" font-weight="800" font-size="4.3" letter-spacing=".2" fill="' + boja(t[2]) + '" data-fit="23"');
     });
     if (D.pit) D.pit.tags.forEach(function (t) {
       s += '<rect x="' + (t[0] - 9.5) + '" y="' + (t[1] - 3.5) + '" width="19" height="7" rx="1.4" fill="#fff" stroke="#9a9a9a" stroke-width=".35"/>'
-        + txt(t[0], t[1] + 1.4, 'PIT ' + t[2], 'text-anchor="middle" font-family="' + F_NASLOV + '" font-weight="800" font-size="3.8" fill="' + SEK[(t[3] || 1) - 1] + '" data-fit="16.5"');
+        + txt(t[0], t[1] + 1.4, 'PIT ' + t[2], 'text-anchor="middle" font-family="' + F_NASLOV + '" font-weight="800" font-size="3.8" fill="' + boja(t[3]) + '" data-fit="16.5"');
     });
     return s + '</g>';
   }

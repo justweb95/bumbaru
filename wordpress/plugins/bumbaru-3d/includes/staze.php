@@ -6,6 +6,10 @@
  * Kupac bira stazu (sve iz kalendara za 2027.), podlogu (opšte informacije | pobednici i rekordi | lična posveta)
  * i jezik natpisa (srpski | engleski). Boje sektora su uvek iste: crvena, plava, žuta.
  *
+ * Serije (od 2.9.0): „f1” (PK-03, 24 staze, 3 sektora, sve u jednoj štampi) i „moto” (PK-05, MotoGP kalendar, 4 sektora,
+ * S4 zelena; delovi se štampaju odvojeno i lepe u žleb). Oznaka staze „moto” serije počinje sa „moto-”. Koju seriju
+ * proizvod prodaje piše u _bu_config (staza → serija); bez toga je „f1”, pa postojeći proizvod ostaje isti.
+ *
  * Podaci: assets/staze/staze.json (spisak) i assets/staze/<id>.json (mapa, staza, krivine, sektori, pit, podaci o trkama).
  * Izvori: oblik staze bacinger/f1-circuits (MIT), infrastruktura © OpenStreetMap contributors (ODbL), pozicije krivina
  * i start/cilj iz zvaničnih podataka o stazi, rezultati f1db (CC BY 4.0) provereni sa Jolpica/Ergast. Sektori su približni
@@ -15,11 +19,27 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/** Spisak staza: [ id => [ id, naziv, staza, runda, krivine, pit ] ] po redu iz kalendara. */
-function bumbaru_st_lista() {
+/** Serije staza: šifra proizvoda (ime fajla) i naziv. */
+function bumbaru_st_serije() {
+	return array(
+		'f1'   => array( 'sifra' => 'PK-03', 'naziv' => 'F1' ),
+		'moto' => array( 'sifra' => 'PK-05', 'naziv' => 'MotoGP' ),
+	);
+}
+
+/** Serija staze („moto” za staze sa 4 sektora, inače „f1”). */
+function bumbaru_st_serija( $id ) {
+	$l = bumbaru_st_lista();
+	return isset( $l[ $id ]['serija'] ) && 'moto' === $l[ $id ]['serija'] ? 'moto' : 'f1';
+}
+
+/** Spisak staza: [ id => [ id, naziv, staza, runda, krivine, pit, serija ] ] po redu iz kalendara; sa $serija samo ta serija. */
+function bumbaru_st_lista( $serija = '' ) {
 	static $l = null;
 	if ( null !== $l ) {
-		return $l;
+		return '' === $serija ? $l : array_filter( $l, function ( $s ) use ( $serija ) {
+			return $serija === ( isset( $s['serija'] ) ? $s['serija'] : 'f1' );
+		} );
 	}
 	$f = BUMBARU3D_DIR . 'assets/staze/staze.json';
 	$d = file_exists( $f ) ? json_decode( (string) file_get_contents( $f ), true ) : array();
@@ -29,7 +49,7 @@ function bumbaru_st_lista() {
 			$l[ sanitize_key( $s['id'] ) ] = $s;
 		}
 	}
-	return $l;
+	return '' === $serija ? $l : bumbaru_st_lista( $serija );
 }
 
 /** Zastavica države u kojoj je staza (assets/staze/zastave, flag-icons, MIT). */
@@ -48,11 +68,13 @@ function bumbaru_st_podloge() {
 /** Podešavanje iz _bu_config: koje staze kupac bira i koja je izabrana kad se strana otvori. */
 function bumbaru_st_parse( $raw ) {
 	$raw   = is_array( $raw ) ? $raw : array();
-	$sve   = array_keys( bumbaru_st_lista() );
+	$ser   = isset( $raw['serija'] ) && 'moto' === $raw['serija'] ? 'moto' : 'f1';
+	$sve   = array_keys( bumbaru_st_lista( $ser ) );
+	$prva  = 'moto' === $ser ? 'moto-jerez' : 'silverstone';
 	$staze = isset( $raw['staze'] ) ? array_values( array_intersect( array_map( 'sanitize_key', (array) $raw['staze'] ), $sve ) ) : array();
 	$staze = $staze ? $staze : $sve;
-	$poc   = isset( $raw['pocetna'] ) && in_array( $raw['pocetna'], $staze, true ) ? $raw['pocetna'] : ( in_array( 'silverstone', $staze, true ) ? 'silverstone' : ( $staze ? $staze[0] : '' ) );
-	return array( 'staze' => $staze, 'pocetna' => $poc );
+	$poc   = isset( $raw['pocetna'] ) && in_array( $raw['pocetna'], $staze, true ) ? $raw['pocetna'] : ( in_array( $prva, $staze, true ) ? $prva : ( $staze ? $staze[0] : '' ) );
+	return array( 'serija' => $ser, 'staze' => $staze, 'pocetna' => $poc );
 }
 
 /** Tekst posvete: slova, brojevi, razmak i uobičajeni znaci; najviše $max znakova. */
@@ -117,7 +139,9 @@ function bumbaru_st_fields( $product ) {
 	foreach ( $cfg['staze'] as $id ) {
 		$o .= '<label class="chip st-chip"' . ( empty( $lista[ $id ]['drzava'] ) ? '' : ' title="' . esc_attr( $lista[ $id ]['drzava'] ) . '"' ) . '><input type="radio" name="st_staza" value="' . esc_attr( $id ) . '"' . checked( $id, $cfg['pocetna'], false ) . ' data-label="' . esc_attr( $lista[ $id ]['naziv'] ) . '" />' . bumbaru_st_zastava( $lista[ $id ] ) . esc_html( $lista[ $id ]['naziv'] ) . '</label>';
 	}
-	$o .= '</div><p class="hint">Sve staze iz kalendara za 2027. Boje sektora su uvek iste: crvena, plava i žuta.</p></fieldset>';
+	$o .= '</div><p class="hint">' . ( 'moto' === $cfg['serija']
+		? 'Staze iz MotoGP kalendara za 2027. Boje sektora su uvek iste: crvena, plava, žuta i zelena.'
+		: 'Sve staze iz kalendara za 2027. Boje sektora su uvek iste: crvena, plava i žuta.' ) . '</p></fieldset>';
 	$o .= '<fieldset class="field"><legend class="flabel">Podloga</legend><div class="chips">';
 	foreach ( bumbaru_st_podloge() as $k => $n ) {
 		$o .= '<label class="chip"><input type="radio" name="st_podloga" value="' . esc_attr( $k ) . '"' . checked( $k, 'info', false ) . ' data-label="' . esc_attr( $n ) . '" />' . esc_html( $n ) . '</label>';

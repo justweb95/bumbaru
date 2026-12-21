@@ -969,12 +969,12 @@ function bumbaru_migrate_278() {
 		}
 		update_option( 'bumbaru_extras', array_values( $lista ) );
 	}
-	if ( ! get_page_by_path( 'trkacka-staza-u-ramu', OBJECT, 'product' ) ) {
+	if ( ! get_page_by_path( 'trkacka-staza-u-ramu', OBJECT, 'product' ) && ! wc_get_product_id_by_sku( 'PK-03' ) ) {
 		if ( function_exists( 'bumbaru_import_terms' ) ) {
 			bumbaru_import_terms();
 		}
 		foreach ( bumbaru_import_data( 'products.json' ) as $i => $p ) {
-			if ( 'trkacka-staza-u-ramu' === $p['slug'] ) {
+			if ( 'PK-03' === $p['id'] ) {
 				bumbaru_import_product( $i ); // upisuje i obračun (calc, prati = 0: cena ostaje 2.290)
 				break;
 			}
@@ -1008,3 +1008,57 @@ function bumbaru_migrate_280() {
 	do_action( 'litespeed_purge_all' );
 	update_option( 'bumbaru_migrate_280', 1 );
 }
+
+/**
+ * 2.9.0: novi proizvod „MotoGP staza u ramu” (PK-05, tip „staza”, serija „moto”, 2.290 din kao F1 staza).
+ * Pravi se iz data/products.json (sa slikama pregleda) samo ako ga još nema. Ostali proizvodi, kategorije, cene i
+ * fotografije se ne diraju. Poruka „Uvezi proizvode” se sklanja: uvoz bi vratio nazive i fotografije iz paketa preko onih
+ * koje je vlasnik promenio u administraciji, a za ovaj proizvod nije potreban.
+ */
+function bumbaru_migrate_290() {
+	if ( get_option( 'bumbaru_migrate_290' ) || ! function_exists( 'wc_get_product' ) || ! function_exists( 'bumbaru_import_product' ) ) {
+		return;
+	}
+	// Odmah posle nadogradnje više otvaranja sajta može da stigne u isto vreme: proizvod pravi samo jedno (brava 5 minuta).
+	$brava = (int) get_option( 'bumbaru_migrate_290_brava' );
+	if ( $brava && time() - $brava < 5 * MINUTE_IN_SECONDS ) {
+		return;
+	}
+	delete_option( 'bumbaru_migrate_290_brava' );
+	if ( ! add_option( 'bumbaru_migrate_290_brava', time(), '', false ) ) {
+		return;
+	}
+	$id   = wc_get_product_id_by_sku( 'PK-05' );
+	$post = $id ? null : get_page_by_path( 'motogp-staza-u-ramu', OBJECT, 'product' );
+	$id   = $post ? $post->ID : $id;
+	if ( ! $id ) {
+		if ( ! term_exists( 'auto-i-moto', 'product_cat' ) && function_exists( 'bumbaru_import_terms' ) ) {
+			bumbaru_import_terms();
+		}
+		foreach ( bumbaru_import_data( 'products.json' ) as $i => $p ) {
+			if ( 'PK-05' === $p['id'] ) {
+				bumbaru_import_product( $i ); // upisuje i obračun (calc, prati = 0: cena ostaje 2.290)
+				break;
+			}
+		}
+		$id = wc_get_product_id_by_sku( 'PK-05' );
+		if ( $id ) {
+			$product = wc_get_product( $id );
+			$uz      = array_filter( array( wc_get_product_id_by_sku( 'PK-03' ), wc_get_product_id_by_sku( 'PK-02' ) ) );
+			$product->set_upsell_ids( array_values( array_map( 'intval', $uz ) ) );
+			$product->save();
+			if ( function_exists( 'bumbaru_yoast_active' ) && bumbaru_yoast_active() ) {
+				bumbaru_yoast_sync_product( $id );
+			}
+		}
+	}
+	if ( ! $id ) {
+		return; // nije uspelo: pokušava ponovo za 5 minuta, iz administracije (admin_init ispod)
+	}
+	delete_option( 'bumbaru_update_notice' );
+	wp_cache_flush();
+	do_action( 'litespeed_purge_all' );
+	update_option( 'bumbaru_migrate_290', 1 );
+	delete_option( 'bumbaru_migrate_290_brava' );
+}
+add_action( 'admin_init', 'bumbaru_migrate_290' );

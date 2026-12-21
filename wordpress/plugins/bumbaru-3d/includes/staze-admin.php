@@ -4,6 +4,7 @@
  *  - „Štampaj podlogu A4”: ista podloga kao pregled na sajtu, bez 3D delova, sa isprekidanim oznakama gde se lepe
  *    staza, kružići krivina, pločice sektora, pit-lejn i start/cilj (kupac ovu stranu ne vidi); PNG 300 dpi.
  *  - „Skini 3MF staze”: 3MF se pravi u pregledaču (assets/staze-3mf.js + generator), delovi su u pravom položaju na A4.
+ *    Staze sa 4 sektora (serija „moto”) imaju 7 fajlova (bela osnova sa žlebom, 4 trake, 2 ploče sa oznakama) u jednom ZIP-u.
  * Stavka je „gotova” kad su otvoreni i 3MF i podloga (oznake _bu_st_3mf i _bu_gen_skinuto).
  */
 
@@ -100,7 +101,7 @@ add_action( 'woocommerce_after_order_itemmeta', function ( $item_id, $item ) {
 		. $znak( $st['3mf'], '3MF staze skinut', '3MF staze još nije skinut' ) // phpcs:ignore
 		. $znak( $st['podloga'], 'Podloga otvorena', 'Podloga još nije štampana' ) // phpcs:ignore
 		. '</p><p class="bu-gen-links" style="margin:6px 0 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
-		. '<a class="button button-small button-primary" target="_blank" href="' . esc_url( bumbaru_st_3mf_url( $oid, $item_id ) ) . '">Skini 3MF staze</a>'
+		. '<a class="button button-small button-primary" target="_blank" href="' . esc_url( bumbaru_st_3mf_url( $oid, $item_id ) ) . '">' . ( 'moto' === bumbaru_st_serija( $raw['staza'] ) ? 'Skini 3MF staze (ZIP, 7 fajlova)' : 'Skini 3MF staze' ) . '</a>'
 		. '<a class="button button-small button-primary" target="_blank" href="' . esc_url( bumbaru_st_stampa_url( $oid, $item_id ) ) . '">Štampaj podlogu A4</a>'
 		. '<a class="button button-small" target="_blank" href="' . esc_url( add_query_arg( 'preuzmi', 'png', bumbaru_st_stampa_url( $oid, $item_id ) ) ) . '">Skini A4 (PNG 300 dpi)</a>'
 		. '</p>';
@@ -109,8 +110,12 @@ add_action( 'woocommerce_after_order_itemmeta', function ( $item_id, $item ) {
 /** Zajednički deo strana: izbor staze, podloge i jezika (menja se i bez porudžbine, za probu). */
 function bumbaru_st_panel_izbor( $raw ) {
 	$o = '';
-	foreach ( bumbaru_st_lista() as $id => $s ) {
-		$o .= '<option value="' . esc_attr( $id ) . '"' . selected( $id, $raw['staza'], false ) . '>' . esc_html( $s['naziv'] ) . '</option>';
+	foreach ( bumbaru_st_serije() as $sk => $sv ) {
+		$o .= '<optgroup label="' . esc_attr( $sv['naziv'] ) . '">';
+		foreach ( bumbaru_st_lista( $sk ) as $id => $s ) {
+			$o .= '<option value="' . esc_attr( $id ) . '"' . selected( $id, $raw['staza'], false ) . '>' . esc_html( $s['naziv'] ) . '</option>';
+		}
+		$o .= '</optgroup>';
 	}
 	$p = '';
 	foreach ( bumbaru_st_podloge() as $k => $n ) {
@@ -119,6 +124,12 @@ function bumbaru_st_panel_izbor( $raw ) {
 	return '<label>Staza<select data-k="staza">' . $o . '</select></label>'
 		. '<label>Podloga<select data-k="podloga">' . $p . '</select></label>'
 		. '<label>Jezik<select data-k="jezik"><option value="sr"' . selected( 'sr', $raw['jezik'], false ) . '>SR</option><option value="en"' . selected( 'en', $raw['jezik'], false ) . '>EN</option></select></label>';
+}
+
+/** Šifra proizvoda po stazi izabranoj na strani (za ime fajla): PK-03 ili PK-05, i broj porudžbine ako ga ima. */
+function bumbaru_st_fajl_js( $broj ) {
+	$s = bumbaru_st_serije();
+	return 'function fajl(id) { return (id.indexOf("moto-") === 0 ? ' . wp_json_encode( $s['moto']['sifra'] ) . ' : ' . wp_json_encode( $s['f1']['sifra'] ) . ') + ' . wp_json_encode( '' !== $broj ? '-' . $broj : '' ) . '; }';
 }
 
 function bumbaru_st_strana_css() {
@@ -138,11 +149,11 @@ add_action( 'admin_post_bumbaru_st_podloga', function () {
 	}
 	$raw    = array( 'staza' => 'silverstone', 'podloga' => 'info', 'jezik' => 'sr', 'ime' => '', 'tekst' => '', 'datum' => '' );
 	$naslov = 'Podloga A4 (bez porudžbine)';
-	$fajl   = 'PK-03';
+	$broj   = '';
 	$s      = bumbaru_st_stavka( '_bu_gen_skinuto', 'Podloga A4 otvorena za štampu' );
 	if ( $s ) {
 		$raw    = array_merge( $raw, $s['raw'] );
-		$fajl   = 'PK-03-' . $s['order']->get_order_number();
+		$broj   = (string) $s['order']->get_order_number();
 		$naslov = 'Porudžbina #' . $s['order']->get_order_number() . ' · ' . trim( $s['order']->get_billing_first_name() . ' ' . $s['order']->get_billing_last_name() ) . ' · ' . bumbaru_st_opis( $raw ) . ( $s['item']->get_quantity() > 1 ? ' · ' . (int) $s['item']->get_quantity() . ' kom' : '' );
 	}
 	nocache_headers();
@@ -194,7 +205,8 @@ add_action( 'admin_post_bumbaru_st_podloga', function () {
 	}
 	document.querySelector('.panel').addEventListener('input', crtaj);
 	document.querySelector('.panel').addEventListener('change', crtaj);
-	var CSS = <?php echo wp_json_encode( BUMBARU3D_URL . 'assets/fonts/csmapa.css?v=' . BUMBARU3D_VERSION ); ?>, FAJL = <?php echo wp_json_encode( $fajl ); ?>;
+	var CSS = <?php echo wp_json_encode( BUMBARU3D_URL . 'assets/fonts/csmapa.css?v=' . BUMBARU3D_VERSION ); ?>;
+	<?php echo bumbaru_st_fajl_js( $broj ); // phpcs:ignore -- JSON iz funkcije ?>
 	function dataUrl(u) {
 		return fetch(u, { credentials: 'same-origin' }).then(function (r) { return r.blob(); }).then(function (b) {
 			return new Promise(function (ok) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.readAsDataURL(b); });
@@ -227,7 +239,7 @@ add_action( 'admin_post_bumbaru_st_podloga', function () {
 						c.toBlob(function (b) {
 							var a = document.createElement('a');
 							a.href = URL.createObjectURL(b);
-							a.download = [FAJL, k('staza'), k('podloga'), k('jezik')].join('-') + '-A4-300dpi.png';
+							a.download = [fajl(k('staza')), k('staza'), k('podloga'), k('jezik')].join('-') + '-A4-300dpi.png';
 							document.body.appendChild(a); a.click(); a.remove();
 							ok();
 						}, 'image/png');
@@ -259,11 +271,11 @@ add_action( 'admin_post_bumbaru_st_3mf', function () {
 	}
 	$raw    = array( 'staza' => 'silverstone', 'podloga' => 'info', 'jezik' => 'sr' );
 	$naslov = '3MF staze (bez porudžbine)';
-	$fajl   = 'PK-03';
+	$broj   = '';
 	$s      = bumbaru_st_stavka( '_bu_st_3mf', '3MF staze preuzet' );
 	if ( $s ) {
 		$raw    = array_merge( $raw, $s['raw'] );
-		$fajl   = 'PK-03-' . $s['order']->get_order_number();
+		$broj   = (string) $s['order']->get_order_number();
 		$naslov = 'Porudžbina #' . $s['order']->get_order_number() . ' · ' . bumbaru_st_opis( $raw ) . ( $s['item']->get_quantity() > 1 ? ' · ' . (int) $s['item']->get_quantity() . ' kom' : '' );
 	}
 	$u = BUMBARU3D_URL . 'assets/';
@@ -283,14 +295,25 @@ add_action( 'admin_post_bumbaru_st_3mf', function () {
 	.prev { max-width: 760px; margin: 18px auto; background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 4px 24px rgba(0,0,0,.12); }
 	.prev svg { display: block; width: 100%; height: auto; }
 	.stat { text-align: center; margin: 8px 0 0; color: #5c5048; }
+	.delovi { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+	.delovi figure { margin: 0; border: 1px solid #e3ddd4; border-radius: 10px; padding: 12px; background: #cfd6da; display: flex; flex-direction: column; gap: 10px; }
+	.delovi figure svg { max-height: 420px; }
+	.delovi figcaption { background: #fff; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: auto; }
+	.delovi figcaption b { display: block; font-size: 14px; }
+	.delovi figcaption button { font: inherit; font-size: 12.5px; font-weight: 600; margin: 6px 6px 0 0; padding: 5px 10px; border: 1px solid #2271b1; border-radius: 6px; background: #fff; color: #2271b1; cursor: pointer; }
+	.prev.siroko { max-width: 1240px; }
+	[hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <div class="panel">
 	<h1><?php echo esc_html( $naslov ); ?></h1>
 	<?php echo bumbaru_st_panel_izbor( $raw ); // phpcs:ignore -- očišćeno u funkciji ?>
+	<label data-samo="moto">Zazor žleba<select data-k="zazor"><option value="0.15">0,15 mm (tesno)</option><option value="0.25" selected>0,25 mm</option><option value="0.35">0,35 mm (labavo)</option></select></label>
 	<button type="button" data-skini>Skini 3MF</button>
-	<p class="note">Delovi su u istom položaju kao isprekidane oznake na podlozi A4: sve belo je 0–3 mm (osnova staze, pit-lejn, kružići krivina, pločice), a sve u boji iznad: staza u bojama sektora 3–4,5 mm, brojevi i natpisi 3–3,6 mm (štampa licem nagore sa ironing-om). Do 3 mm nema zamene boje; start/cilj je prekid obojene staze. Boje: bela, crvena, plava, žuta. Jezik menja natpis na pločicama sektora (SEKTOR / SECTOR).</p>
+	<button type="button" data-proba data-samo="moto" style="background:#fff;color:#2271b1;box-shadow:inset 0 0 0 1px #2271b1">Skini probu žleba</button>
+	<p class="note" data-samo="f1">Delovi su u istom položaju kao isprekidane oznake na podlozi A4: sve belo je 0–3 mm (osnova staze, pit-lejn, kružići krivina, pločice), a sve u boji iznad: staza u bojama sektora 3–4,5 mm, brojevi i natpisi 3–3,6 mm (štampa licem nagore sa ironing-om). Do 3 mm nema zamene boje; start/cilj je prekid obojene staze. Boje: bela, crvena, plava, žuta. Jezik menja natpis na pločicama sektora (SEKTOR / SECTOR).</p>
+	<p class="note" data-samo="moto">Ova staza ima 4 sektora, pa se štampa u delovima: bela osnova sa žlebom (samo bela), četiri trake (svaka u svojoj boji, lepe se u žleb) i dve ploče sa brojevima i pločicama (sektori 1–3: bela, crvena, plava, žuta; sektor 4: bela, zelena). Sklopljeno je visoko 4,5 mm, kao i staze sa 3 sektora. Zazor žleba se pamti u ovom pregledaču; pre prve staze odštampajte probu žleba i izaberite zazor u koji traka lepo legne.</p>
 </div>
 <div class="prev"><div data-prev>Pravim model…</div><p class="stat" data-stat></p></div>
 <script src="<?php echo esc_url( $u . 'gen/vendor/clipper.js' . $v ); ?>"></script>
@@ -301,33 +324,83 @@ add_action( 'admin_post_bumbaru_st_3mf', function () {
 <script src="<?php echo esc_url( $u . 'staze-3mf.js' . $v ); ?>"></script>
 <script>
 (function () {
-	var BASE = <?php echo wp_json_encode( $u . 'staze/' ); ?>, FAJL = <?php echo wp_json_encode( $fajl ); ?>;
+	var BASE = <?php echo wp_json_encode( $u . 'staze/' ); ?>;
+	<?php echo bumbaru_st_fajl_js( $broj ); // phpcs:ignore -- JSON iz funkcije ?>
 	window.BUMBARU_ST_V = <?php echo wp_json_encode( BUMBARU3D_VERSION ); ?>;
 	var k = function (n) { return document.querySelector('[data-k="' + n + '"]').value; };
 	var font = new Promise(function (ok, no) { opentype.load(<?php echo wp_json_encode( $u . 'gen/Montserrat-ExtraBold.ttf' . $v ); ?>, function (e, f) { if (e) no(e); else ok(f); }); });
-	var zadnji = null, red = 0;
+	var zadnji = null, red = 0, G = BumbaruGen;
+	var $ = function (q) { return document.querySelector(q); };
+	var moto = function () { return k('staza').indexOf('moto-') === 0; };
+	var zapamceno = function (v) { try { if (v) localStorage.setItem('bumbaru_st_zazor', v); return localStorage.getItem('bumbaru_st_zazor'); } catch (e) { return null; } };
+	if (/^0\.(15|25|35)$/.test(zapamceno() || '')) $('[data-k="zazor"]').value = zapamceno();
+	var ime = function () { return [fajl(k('staza')), k('staza'), k('jezik')].join('-'); };
+	function sacuvaj(bajtovi, naziv, tip) {
+		var a = document.createElement('a');
+		a.href = URL.createObjectURL(new Blob([bajtovi], { type: tip || 'model/3mf' }));
+		a.download = naziv;
+		document.body.appendChild(a); a.click(); a.remove();
+	}
+	// Staza sa 4 sektora: 7 fajlova prikazanih po redu štampe, svaki može i posebno.
+	var GRUPE = [
+		{ re: /^1-/, n: '1. Osnova', o: 'Samo bela, 0–3 mm, sa žlebom dubokim 1 mm. Jedna štampa bez zamene boje.' },
+		{ re: /^2-/, n: '2. Trake sektora', o: 'Četiri fajla, svaki u jednoj boji, visina 2,5 mm. Lepe se u žleb: crvena od starta, pa plava, žuta i zelena.' },
+		{ re: /^3-/, n: '3. Brojevi i pločice, sektori 1–3', o: 'Bela, crvena, plava, žuta. Kao kod F1 staza: licem nagore, ironing.' },
+		{ re: /^4-/, n: '4. Brojevi i pločice, sektor 4', o: 'Bela i zelena.' }
+	];
+	var BOJA = { crvena: 'crvenu', plava: 'plavu', zuta: 'žutu', zelena: 'zelenu' };
+	function prikazi(m) {
+		var box = $('[data-prev]');
+		$('.prev').classList.toggle('siroko', !!m.fajlovi);
+		if (!m.fajlovi) { box.innerHTML = G.previewSVG(m.items); return; }
+		box.innerHTML = '<div class="delovi">' + GRUPE.map(function (g) {
+			var f = m.fajlovi.filter(function (x) { return g.re.test(x.ime); });
+			var it = [].concat.apply([], f.map(function (x) { return x.items; }));
+			if (/^1/.test(g.n)) { // žleb se u pregledu vidi kao sivi trag (u fajlu je sve belo)
+				it = it.map(function (i) { var c = {}; for (var q in i) c[q] = i[q]; c.delovi = i.delovi.map(function (d, n) { if (n) return d; var e = {}; for (var q in d) e[q] = d[q]; e.hex = '#a9a497'; return e; }); return c; });
+			}
+			return '<figure>' + G.previewSVG(it) + '<figcaption><b>' + g.n + '</b>' + g.o + '<br />' + f.map(function (x) {
+				var b = (x.ime.match(/-(crvena|plava|zuta|zelena)$/) || [])[1];
+				return '<button type="button" data-fajl="' + m.fajlovi.indexOf(x) + '">Skini ' + (b ? BOJA[b] : '3MF') + '</button>';
+			}).join('') + '</figcaption></figure>';
+		}).join('') + '</div>';
+	}
+	function uputstvo() {
+		return ['MotoGP staza u ramu: ' + $('[data-k="staza"]').selectedOptions[0].textContent, document.querySelector('h1').textContent, '',
+			'REDOSLED ŠTAMPE', '1  osnova: samo bela, 0-3 mm, sa žlebom', '2  četiri trake: crvena, plava, žuta, zelena; svaka u svojoj boji, 2,5 mm',
+			'3  brojevi i pločice za sektore 1-3: bela, crvena, plava, žuta', '4  brojevi i pločice za sektor 4: bela, zelena', '',
+			'LEPLJENJE', 'Trake se lepe u žleb: crvena kreće od bele pregrade (start), pa redom plava, žuta i zelena.', 'Zatim osnova, brojevi i pločice idu na isprekidane oznake na podlozi A4.', '',
+			'Zazor žleba: ' + k('zazor').replace('.', ',') + ' mm po strani. Sklopljena visina: 4,5 mm.', ''].join('\r\n');
+	}
 	function napravi() {
 		var n = ++red;
-		document.querySelector('[data-prev]').textContent = 'Pravim model…';
+		[].forEach.call(document.querySelectorAll('[data-samo]'), function (e) { e.hidden = e.getAttribute('data-samo') !== (moto() ? 'moto' : 'f1'); });
+		$('[data-skini]').textContent = moto() ? 'Skini sve (ZIP)' : 'Skini 3MF';
+		$('[data-prev]').textContent = 'Pravim model…';
+		zadnji = null;
 		return Promise.all([BumbaruStaze.ucitaj(BASE, k('staza')), font]).then(function (r) {
 			if (n !== red) return null;
-			var m = BumbaruStaze3MF.napravi(r[0], { jezik: k('jezik'), font: r[1] });
+			var m = BumbaruStaze3MF.napravi(r[0], { jezik: k('jezik'), font: r[1], zazor: +k('zazor') });
 			zadnji = m;
-			document.querySelector('[data-prev]').innerHTML = BumbaruGen.previewSVG(m.items);
-			var st = BumbaruGen.stats(m.items);
-			document.querySelector('[data-stat]').textContent = m.delova + ' delova · ' + st.trouglova + ' trouglova · ' + Math.round(m.bajtovi.length / 1024) + ' KB';
+			prikazi(m);
+			var st = G.stats(m.items), kb = (m.fajlovi || [m]).reduce(function (z, f) { return z + f.bajtovi.length; }, 0);
+			$('[data-stat]').textContent = (m.fajlovi ? m.fajlovi.length + ' fajlova · ' : '') + m.delova + ' delova · ' + st.trouglova + ' trouglova · ' + Math.round(kb / 1024) + ' KB';
 			return m;
-		}).catch(function (e) { document.querySelector('[data-prev]').textContent = 'Model nije napravljen: ' + e; });
+		}).catch(function (e) { $('[data-prev]').textContent = 'Model nije napravljen: ' + e; });
 	}
 	function skini() {
 		if (!zadnji) return;
-		var a = document.createElement('a');
-		a.href = URL.createObjectURL(new Blob([zadnji.bajtovi], { type: 'model/3mf' }));
-		a.download = [FAJL, k('staza'), k('jezik')].join('-') + '.3mf';
-		document.body.appendChild(a); a.click(); a.remove();
+		if (!zadnji.fajlovi) { sacuvaj(zadnji.bajtovi, ime() + '.3mf'); return; }
+		var d = ime();
+		sacuvaj(G.zip(zadnji.fajlovi.map(function (f) { return { name: d + '/' + f.ime + '.3mf', data: f.bajtovi }; }).concat([{ name: d + '/UPUTSTVO.txt', data: '\ufeff' + uputstvo() }])), d + '.zip', 'application/zip');
 	}
-	document.querySelector('.panel').addEventListener('change', napravi);
-	document.querySelector('[data-skini]').addEventListener('click', skini);
+	$('[data-prev]').addEventListener('click', function (e) {
+		var b = e.target.closest('[data-fajl]'), f = b && zadnji && zadnji.fajlovi[+b.getAttribute('data-fajl')];
+		if (f) sacuvaj(f.bajtovi, ime() + '-' + f.ime + '.3mf');
+	});
+	$('[data-proba]').addEventListener('click', function () { sacuvaj(BumbaruStaze3MF.proba(), 'proba-zleba.3mf'); });
+	$('.panel').addEventListener('change', function (e) { if (e.target.getAttribute('data-k') === 'zazor') zapamceno(e.target.value); napravi(); });
+	$('[data-skini]').addEventListener('click', skini);
 	napravi().then(function (m) { if (m && <?php echo $s ? 'true' : 'false'; ?>) skini(); });
 })();
 </script>

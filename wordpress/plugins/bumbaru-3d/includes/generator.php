@@ -179,7 +179,7 @@ function bumbaru_gen_order_data( $o ) {
 				'podloga'   => bumbaru_st_stampa_url( $o->get_id(), $iid ),
 				'png'       => add_query_arg( 'preuzmi', 'png', bumbaru_st_stampa_url( $o->get_id(), $iid ) ),
 				'mapa3mf'   => bumbaru_st_3mf_url( $o->get_id(), $iid ),
-				'l3mf'      => 'Skini 3MF staze',
+				'l3mf'      => 'moto' === bumbaru_st_serija( $sz['staza'] ) ? 'Skini 3MF (ZIP)' : 'Skini 3MF staze',
 				'tab3mf'    => 1,
 				'opis'      => bumbaru_st_opis( $sz ),
 				'sk3mf'     => $fmt( $st['3mf'] ),
