@@ -2,12 +2,12 @@
  *
  * Od podataka staze (assets/staze/<id>.json, isti kao za podlogu) pravi delove u pravom položaju na A4 papiru,
  * pa se posle štampe svaki deo lepi tačno na svoju isprekidanu oznaku na podlozi:
- *  - SVE BELO JE 0–4 mm (osnova staze, pit-lejn, kružići, pločice), a sve u boji je iznad 4 mm: štampač prvo
- *    štampa samo belo, pa tek posle 4 mm menja boje (od 2.8.1; ranije je belo bilo 0–3 mm i bilo je ~77 zamena);
+ *  - SVE BELO JE 0–3 mm (osnova staze, pit-lejn, kružići, pločice), a sve u boji je iznad 3 mm: štampač prvo
+ *    štampa samo belo, pa tek posle 3 mm menja boje (od 2.8.2 sve je 1 mm niže nego u 2.8.1, da staza sa distancerom od 5 mm stane u ram);
  *  - staza: bela osnova 5 mm široka; pit-lejn bela 2,4 mm; preko osnove staza u bojama sektora 2,6 mm široka,
- *    4–5,5 mm (crvena, plava, žuta); start/cilj je prekid obojene staze (vidi se bela osnova), bez belog iznad 4 mm;
- *  - kružići krivina Ø 9 mm, broj u boji sektora 4–4,6 mm (štampa licem nagore, ironing);
- *  - pločice sektora 26 × 8 mm i PIT IN / PIT OUT 19 × 7 mm, natpis 4–4,6 mm.
+ *    3–4,5 mm (crvena, plava, žuta); start/cilj je prekid obojene staze (vidi se bela osnova), bez belog iznad 3 mm;
+ *  - kružići krivina Ø 9 mm, broj u boji sektora 3–3,6 mm (štampa licem nagore, ironing);
+ *  - pločice sektora 26 × 8 mm i PIT IN / PIT OUT 19 × 7 mm, natpis 3–3,6 mm.
  * Ukupno 4 boje (bela, crvena, plava, žuta), najviše 4 u štampaču.
  * Radi u pregledaču i u Node-u (provera); potrebni su BumbaruGen (assets/gen/bumbaru-gen.js) i opentype Font
  * (Montserrat ExtraBold, isti kao natpisi na podlozi).
@@ -24,7 +24,7 @@
     { boja: 'plava', bojaNaziv: 'Plava (sektor 2)', hex: '#2F6DB5' },
     { boja: 'zuta', bojaNaziv: 'Žuta (sektor 3)', hex: '#F2C230' },
   ];
-  var MERE = { osnova: 5, osnovaZ: 4, staza: 2.6, stazaZ: 1.5, pit: 2.4, pitZ: 4, plocaZ: 4, slovaZ: 0.6, krug: 4.5 };
+  var MERE = { osnova: 5, osnovaZ: 3, staza: 2.6, stazaZ: 1.5, pit: 2.4, pitZ: 3, plocaZ: 3, slovaZ: 0.6, krug: 4.5 };
   var NATPIS = { sr: 'SEKTOR', en: 'SECTOR' };
 
   /** Clipper putanje u koordinatama papira → poligoni za 3MF (y nagore). */
@@ -74,7 +74,7 @@
       var pit = G.diff(G.stroke(G.parsePath(D.pit.d), M.pit), osnova);
       if (pit.length) delovi.push(deo('Pit-lejn – bela', 0, pit, 0, M.pitZ));
     }
-    // start/cilj: obojena staza je tu prekinuta 1,6 mm, pa se vidi bela osnova (iznad 4 mm nema bele, manje zamena boje)
+    // start/cilj: obojena staza je tu prekinuta 1,6 mm, pa se vidi bela osnova (iznad 3 mm nema bele, manje zamena boje)
     var sf = D.sf, a = sf[2] * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a);
     var bela = G.fill([{ pts: [[-0.8, -4], [0.8, -4], [0.8, 4], [-0.8, 4]].map(function (q) { return [sf[0] + q[0] * ux - q[1] * uy, sf[1] + q[0] * uy + q[1] * ux]; }), closed: true }]);
     D.sec.forEach(function (d, i) {
