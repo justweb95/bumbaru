@@ -1,0 +1,3 @@
+const fs=require('fs');let src=fs.readFileSync('/home/claude/alat/ucitaj.js','utf8').replace("'staze-3mf.js'])vm","])vm");fs.writeFileSync('/home/claude/motogp/_u.js',src.replace("const b=fs","vm.runInContext(fs.readFileSync('/home/claude/motogp/js/staze-3mf.js','utf8'),cx);const b=fs"));
+const{S,font}=require('./_u.js')('/home/claude/repo/wordpress/plugins/bumbaru-3d');console.log(JSON.stringify(S.mere));
+for(const[f,j,o]of[['jerez','sr','motogp-jerez-sr'],['jerez','en','motogp-jerez-en'],['jerez-3s','sr','motogp-jerez-3-sektora-sr']]){const D=JSON.parse(fs.readFileSync(f+'.json'));const m=S.napravi(D,{jezik:j,font});fs.writeFileSync('out/'+o+'.3mf',Buffer.from(m.bajtovi));console.log(o,m.delova)}

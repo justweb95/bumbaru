@@ -27,6 +27,9 @@
   var MERE = { osnova: 5, osnovaZ: 3, staza: 2.6, stazaZ: 1.5, pit: 2.4, pitZ: 3, plocaZ: 3, slovaZ: 0.6, krug: 4.5 };
   var NATPIS = { sr: 'SEKTOR', en: 'SECTOR' };
 
+  /** Boja sektora: 1 crvena, 2 plava, 3 žuta; 4. sektor (MotoGP) je opet crven, pa ostaju 4 boje filamenta. */
+  function sb(n) { return ((n || 1) - 1) % 3 + 1; }
+
   /** Clipper putanje u koordinatama papira → poligoni za 3MF (y nagore). */
   function poligoni(paths) {
     var A = function (r) { var x = 0; for (var i = 0, n = r.length; i < n; i++) x += r[i][0] * r[(i + 1) % n][1] - r[(i + 1) % n][0] * r[i][1]; return Math.abs(x / 2); };
@@ -80,25 +83,25 @@
     D.sec.forEach(function (d, i) {
       var traka = G.inter(G.stroke(G.parsePath(d), M.staza), osnova);
       traka = G.diff(traka, bela);
-      delovi.push(deo('Staza – sektor ' + (i + 1), i + 1, traka, M.osnovaZ, M.osnovaZ + M.stazaZ));
+      delovi.push(deo('Staza – sektor ' + (i + 1), sb(i + 1), traka, M.osnovaZ, M.osnovaZ + M.stazaZ));
     });
     items.push({ naziv: 'Staza ' + (D.facts && D.facts.title_sr || D.id), x: 0, y: 0, delovi: delovi });
 
     var font = o.font;
     D.turns.forEach(function (t) {
-      var b = t[3] || 1, kr = G.circle(t[0], t[1], M.krug), d = [deo('Krivina ' + t[2] + ' – bela', 0, kr, 0, M.plocaZ)];
+      var b = sb(t[3]), kr = G.circle(t[0], t[1], M.krug), d = [deo('Krivina ' + t[2] + ' – bela', 0, kr, 0, M.plocaZ)];
       if (font) d.push(deo('Krivina ' + t[2] + ' – broj', b, G.inter(natpis(font, String(t[2]), t[0], t[1], 6.6, 5.5), kr), M.plocaZ, M.plocaZ + M.slovaZ));
       items.push({ naziv: 'Krivina ' + t[2], x: 0, y: 0, delovi: d });
     });
     var nat = NATPIS[o.jezik === 'en' ? 'en' : 'sr'];
     D.labs.forEach(function (t) {
       var pl = zaobljen(t[0], t[1], 26, 8, 1.6), d = [deo('Sektor ' + t[2] + ' – bela', 0, pl, 0, M.plocaZ)];
-      if (font) d.push(deo('Sektor ' + t[2] + ' – natpis', t[2], natpis(font, nat + ' ' + t[2], t[0], t[1], 22.5, 4.5), M.plocaZ, M.plocaZ + M.slovaZ));
+      if (font) d.push(deo('Sektor ' + t[2] + ' – natpis', sb(t[2]), natpis(font, nat + ' ' + t[2], t[0], t[1], 22.5, 4.5), M.plocaZ, M.plocaZ + M.slovaZ));
       items.push({ naziv: 'Pločica sektor ' + t[2], x: 0, y: 0, delovi: d });
     });
     if (D.pit) D.pit.tags.forEach(function (t) {
       var pl = zaobljen(t[0], t[1], 19, 7, 1.4), d = [deo('PIT ' + t[2] + ' – bela', 0, pl, 0, M.plocaZ)];
-      if (font) d.push(deo('PIT ' + t[2] + ' – natpis', t[3] || 1, natpis(font, 'PIT ' + t[2], t[0], t[1], 16, 4), M.plocaZ, M.plocaZ + M.slovaZ));
+      if (font) d.push(deo('PIT ' + t[2] + ' – natpis', sb(t[3]), natpis(font, 'PIT ' + t[2], t[0], t[1], 16, 4), M.plocaZ, M.plocaZ + M.slovaZ));
       items.push({ naziv: 'PIT ' + t[2], x: 0, y: 0, delovi: d });
     });
     var bajtovi = G.to3MF(items, { naslov: 'Trkačka staza ' + (D.facts && D.facts.title_sr || D.id) });
