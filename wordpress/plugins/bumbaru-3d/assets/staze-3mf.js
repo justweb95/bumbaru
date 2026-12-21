@@ -23,12 +23,18 @@
     { boja: 'crvena', bojaNaziv: 'Crvena (sektor 1)', hex: '#B3312A' },
     { boja: 'plava', bojaNaziv: 'Plava (sektor 2)', hex: '#2F6DB5' },
     { boja: 'zuta', bojaNaziv: 'Žuta (sektor 3)', hex: '#F2C230' },
+    { boja: 'zelena', bojaNaziv: 'Zelena (sektor 4)', hex: '#2F5B3B' }, // samo staze sa 4 sektora (MotoGP), štampa se odvojeno
   ];
   var MERE = { osnova: 5, osnovaZ: 3, staza: 2.6, stazaZ: 1.5, pit: 2.4, pitZ: 3, plocaZ: 3, slovaZ: 0.6, krug: 4.5 };
   var NATPIS = { sr: 'SEKTOR', en: 'SECTOR' };
 
-  /** Boja sektora: 1 crvena, 2 plava, 3 žuta; 4. sektor (MotoGP) je opet crven, pa ostaju 4 boje filamenta. */
-  function sb(n) { return ((n || 1) - 1) % 3 + 1; }
+  /** Boja sektora: 1 crvena, 2 plava, 3 žuta, 4 zelena (samo MotoGP).
+   * Sa 4 sektora treba 5 boja, a štampač ima 4, pa se pravi u dve štampe:
+   *  - ploča 1 (bela, crvena, plava, žuta): cela bela osnova sa sektorima 1–3; na mestu sektora 4 je žleb 0,6 mm;
+   *  - ploča 2 (bela, zelena): traka sektora 4 koja se lepi u žleb, i kružići/pločice sektora 4.
+   * Kad se sklopi, sve je iste visine kao kod staza sa 3 sektora (4,5 mm). */
+  function sb(n) { return n || 1; }
+  var ZLEB = { dubina: 0.6, zazor: 0.25 };
 
   /** Clipper putanje u koordinatama papira → poligoni za 3MF (y nagore). */
   function poligoni(paths) {
@@ -72,7 +78,8 @@
     var items = [], M = MERE;
     var full = G.parsePath(D.full);
     var osnova = G.stroke(full, M.osnova);
-    var delovi = [deo('Staza – bela osnova', 0, osnova, 0, M.osnovaZ)];
+    var cetiri = D.sec.length === 4, dz = M.osnovaZ - ZLEB.dubina;
+    var delovi = cetiri ? [] : [deo('Staza – bela osnova', 0, osnova, 0, M.osnovaZ)];
     if (D.pit) {
       var pit = G.diff(G.stroke(G.parsePath(D.pit.d), M.pit), osnova);
       if (pit.length) delovi.push(deo('Pit-lejn – bela', 0, pit, 0, M.pitZ));
@@ -80,32 +87,47 @@
     // start/cilj: obojena staza je tu prekinuta 1,6 mm, pa se vidi bela osnova (iznad 3 mm nema bele, manje zamena boje)
     var sf = D.sf, a = sf[2] * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a);
     var bela = G.fill([{ pts: [[-0.8, -4], [0.8, -4], [0.8, 4], [-0.8, 4]].map(function (q) { return [sf[0] + q[0] * ux - q[1] * uy, sf[1] + q[0] * uy + q[1] * ux]; }), closed: true }]);
+    if (cetiri) {
+      var s3 = G.parsePath(D.sec[2]), s4 = G.parsePath(D.sec[3]), s1 = G.parsePath(D.sec[0]), z = ZLEB.zazor;
+      // žleb i traka: na kraju kod sektora 3 traka naleže na žutu, a kod starta ostaje prekid
+      var zleb = G.diff(G.diff(G.diff(G.stroke(s4, M.staza + 2 * z), G.stroke(s3, M.staza)), bela), G.stroke(s1, M.staza));
+      delovi.push(deo('Staza – bela osnova', 0, osnova, 0, dz));
+      delovi.push(deo('Staza – bela osnova (gore, sa žlebom)', 0, G.diff(osnova, zleb), dz, M.osnovaZ));
+      var bela2 = G.fill([{ pts: [[-0.8 - z, -4], [0.8 + z, -4], [0.8 + z, 4], [-0.8 - z, 4]].map(function (q) { return [sf[0] + q[0] * ux - q[1] * uy, sf[1] + q[0] * uy + q[1] * ux]; }), closed: true }]);
+      var t4 = G.diff(G.diff(G.diff(G.stroke(s4, M.staza), G.stroke(s3, M.staza + 2 * z)), bela2), G.stroke(s1, M.staza + 2 * z));
+      items.push({ naziv: 'Traka sektor 4 (lepi se u žleb)', x: 0, y: 0, ploca: 2, delovi: [deo('Traka – sektor 4', 4, t4, 0, ZLEB.dubina + M.stazaZ)] });
+    }
     D.sec.forEach(function (d, i) {
+      if (i === 3) return;
       var traka = G.inter(G.stroke(G.parsePath(d), M.staza), osnova);
       traka = G.diff(traka, bela);
       delovi.push(deo('Staza – sektor ' + (i + 1), sb(i + 1), traka, M.osnovaZ, M.osnovaZ + M.stazaZ));
     });
-    items.push({ naziv: 'Staza ' + (D.facts && D.facts.title_sr || D.id), x: 0, y: 0, delovi: delovi });
+    items.unshift({ naziv: 'Staza ' + (D.facts && D.facts.title_sr || D.id), x: 0, y: 0, delovi: delovi });
 
     var font = o.font;
     D.turns.forEach(function (t) {
       var b = sb(t[3]), kr = G.circle(t[0], t[1], M.krug), d = [deo('Krivina ' + t[2] + ' – bela', 0, kr, 0, M.plocaZ)];
       if (font) d.push(deo('Krivina ' + t[2] + ' – broj', b, G.inter(natpis(font, String(t[2]), t[0], t[1], 6.6, 5.5), kr), M.plocaZ, M.plocaZ + M.slovaZ));
-      items.push({ naziv: 'Krivina ' + t[2], x: 0, y: 0, delovi: d });
+      items.push({ naziv: 'Krivina ' + t[2], ploca: b === 4 ? 2 : 1, x: 0, y: 0, delovi: d });
     });
     var nat = NATPIS[o.jezik === 'en' ? 'en' : 'sr'];
     D.labs.forEach(function (t) {
       var pl = zaobljen(t[0], t[1], 26, 8, 1.6), d = [deo('Sektor ' + t[2] + ' – bela', 0, pl, 0, M.plocaZ)];
       if (font) d.push(deo('Sektor ' + t[2] + ' – natpis', sb(t[2]), natpis(font, nat + ' ' + t[2], t[0], t[1], 22.5, 4.5), M.plocaZ, M.plocaZ + M.slovaZ));
-      items.push({ naziv: 'Pločica sektor ' + t[2], x: 0, y: 0, delovi: d });
+      items.push({ naziv: 'Pločica sektor ' + t[2], ploca: t[2] === 4 ? 2 : 1, x: 0, y: 0, delovi: d });
     });
     if (D.pit) D.pit.tags.forEach(function (t) {
       var pl = zaobljen(t[0], t[1], 19, 7, 1.4), d = [deo('PIT ' + t[2] + ' – bela', 0, pl, 0, M.plocaZ)];
       if (font) d.push(deo('PIT ' + t[2] + ' – natpis', sb(t[3]), natpis(font, 'PIT ' + t[2], t[0], t[1], 16, 4), M.plocaZ, M.plocaZ + M.slovaZ));
-      items.push({ naziv: 'PIT ' + t[2], x: 0, y: 0, delovi: d });
+      items.push({ naziv: 'PIT ' + t[2], ploca: t[3] === 4 ? 2 : 1, x: 0, y: 0, delovi: d });
     });
-    var bajtovi = G.to3MF(items, { naslov: 'Trkačka staza ' + (D.facts && D.facts.title_sr || D.id) });
-    return { items: items, bajtovi: bajtovi, delova: items.length };
+    var naslov = 'Trkačka staza ' + (D.facts && D.facts.title_sr || D.id);
+    if (cetiri) {
+      var p1 = items.filter(function (i) { return i.ploca !== 2; }), p2 = items.filter(function (i) { return i.ploca === 2; });
+      return { items: items, bajtovi: G.to3MF(p1, { naslov: naslov + ' – ploča 1' }), bajtovi2: G.to3MF(p2, { naslov: naslov + ' – ploča 2 (sektor 4)' }), delova: items.length };
+    }
+    return { items: items, bajtovi: G.to3MF(items, { naslov: naslov }), delova: items.length };
   }
 
   return { napravi: napravi, mere: MERE, boje: BOJE };

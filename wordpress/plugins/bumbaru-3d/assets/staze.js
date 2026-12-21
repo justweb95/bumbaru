@@ -12,8 +12,8 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var F_NASLOV = "Montserrat, Geologica, 'Arial Black', Arial, sans-serif";
   var F_TEKST = "Geologica, Montserrat, Arial, sans-serif";
-  var SEK = ['#B3312A', '#2F6DB5', '#F2C230']; // crvena, plava, žuta (boje filamenta sa sajta)
-  var boja = function (n) { return SEK[((n || 1) - 1) % 3]; }; // 4. sektor (MotoGP) je opet crven
+  var SEK = ['#B3312A', '#2F6DB5', '#F2C230', '#2F5B3B']; // crvena, plava, žuta; 4. sektor (MotoGP) zelena (boje filamenta sa sajta)
+  var boja = function (n) { return SEK[(n || 1) - 1]; };
   var uid = 0;
   var MS = { g: 'fill:#f3f3f2', f: 'fill:#ebebea', Z: 'fill:#f2f1ee', A: 'fill:#efefef', p: 'fill:#ededed', w: 'fill:#e6ecef', W: 'fill:none;stroke:#cfdadf;stroke-width:.6', b: 'fill:#dcdcdc', S: 'fill:none;stroke:#d2d2d2;stroke-width:.55', M: 'fill:none;stroke:#c2c2c2;stroke-width:1.3', R: 'fill:none;stroke:#cdcdcd;stroke-width:.9' };
   var RED = ['g', 'f', 'Z', 'A', 'p', 'w', 'W', 'b', 'S', 'M', 'R'];
