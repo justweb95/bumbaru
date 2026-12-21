@@ -937,3 +937,50 @@ function bumbaru_migrate_273() {
 	do_action( 'litespeed_purge_all' );
 	update_option( 'bumbaru_migrate_273', 1 );
 }
+
+/**
+ * 2.7.8: novi proizvod „Trkačka staza u ramu” (PK-03, tip „staza”). Pravi se odmah iz data/products.json
+ * (sa cenom 2.290 din i pregledima), bez celog uvoza; ostali proizvodi se ne diraju.
+ */
+function bumbaru_migrate_278() {
+	if ( get_option( 'bumbaru_migrate_278' ) || ! function_exists( 'wc_get_product' ) || ! function_exists( 'bumbaru_import_product' ) ) {
+		return;
+	}
+	// Troškovi (vlasnik, 16. 12. 2026): ram Jysk 325 din, sjajni papir 130 g 2,5 din i 250 g 5 din po listu,
+	// mastilo i kutija za ram se upisuju naknadno, papirna slama ~70 din po paketu.
+	$lista = get_option( 'bumbaru_extras' );
+	if ( is_array( $lista ) ) {
+		$po_id = array();
+		foreach ( bumbaru_default_extras() as $x ) {
+			$po_id[ $x['id'] ] = $x;
+		}
+		$ima = array();
+		foreach ( $lista as $k => $x ) {
+			$ima[] = $x['id'];
+			if ( in_array( $x['id'], array( 'ram-a4', 'foto-papir-a4' ), true ) ) {
+				$lista[ $k ]['price'] = $po_id[ $x['id'] ]['price'];
+				$lista[ $k ]['name']  = $po_id[ $x['id'] ]['name'];
+			}
+		}
+		foreach ( array( 'foto-papir-a4-250', 'mastilo-a4', 'kutija-ram', 'slama' ) as $id ) {
+			if ( ! in_array( $id, $ima, true ) ) {
+				$lista[] = $po_id[ $id ];
+			}
+		}
+		update_option( 'bumbaru_extras', array_values( $lista ) );
+	}
+	if ( ! get_page_by_path( 'trkacka-staza-u-ramu', OBJECT, 'product' ) ) {
+		if ( function_exists( 'bumbaru_import_terms' ) ) {
+			bumbaru_import_terms();
+		}
+		foreach ( bumbaru_import_data( 'products.json' ) as $i => $p ) {
+			if ( 'trkacka-staza-u-ramu' === $p['slug'] ) {
+				bumbaru_import_product( $i ); // upisuje i obračun (calc, prati = 0: cena ostaje 2.290)
+				break;
+			}
+		}
+	}
+	wp_cache_flush();
+	do_action( 'litespeed_purge_all' );
+	update_option( 'bumbaru_migrate_278', 1 );
+}

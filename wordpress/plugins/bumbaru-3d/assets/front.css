@@ -157,6 +157,9 @@ body:has(form.is-set) .sbar { display: none !important; }
 .cs-cfg .input.is-err { border-color: #B3261E; box-shadow: 0 0 0 2px rgba(179, 38, 30, .15); }
 .cs-cfg [data-cs-err-ime], .cs-cfg [data-cs-err-steam] { min-height: 1em; }
 .gallery.is-mini .cs-stage { inset: 2% 0; }
+.tpl-product .st-stage.is-loading { opacity: .55; transition: opacity .2s; }
+.st-cfg [data-st-posveta] { display: flex; flex-direction: column; gap: 4px; }
+.st-cfg [data-st-posveta][hidden] { display: none; }
 .tpl-product .slide.cs-slide .cs-hint { z-index: 1; bottom: 10px; font-size: 12px; line-height: 16px; color: rgba(255, 255, 255, .72); }
 
 /* Porodični set: „Svi isti” ili „Svaki drugačiji” (set.js) */
