@@ -35,10 +35,13 @@
     if (o.stampa) {
       if (!o.oznake) return '';
       var dl = 'stroke="#8c8c8c" stroke-width=".3" stroke-dasharray="1.2 .9"';
+      // staza je preča: pit-lejn se crta prvi, pa ga oznaka staze prekriva tamo gde se spajaju (kao i kod 3D delova)
+      if (D.pit) {
+        s += '<path d="' + D.pit.d + '" fill="none" stroke="#8c8c8c" stroke-width="2.7" stroke-dasharray="1.2 .9"/><path d="' + D.pit.d + '" fill="none" stroke="#fff" stroke-width="2.1"/>';
+      }
       s += '<path d="' + D.full + '" fill="none" stroke="#8c8c8c" stroke-width="5.3" stroke-dasharray="1.2 .9" stroke-linejoin="round"/><path d="' + D.full + '" fill="none" stroke="#fff" stroke-width="4.7" stroke-linejoin="round"/>';
       D.sec.forEach(function (d, i) { s += '<path d="' + d + '" fill="none" stroke="' + boja(i + 1) + '" stroke-opacity=".3" stroke-width=".6" stroke-linecap="round"/>'; });
       if (D.pit) {
-        s += '<path d="' + D.pit.d + '" fill="none" stroke="#8c8c8c" stroke-width="2.7" stroke-dasharray="1.2 .9" stroke-linecap="round"/><path d="' + D.pit.d + '" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/>';
         D.pit.tags.forEach(function (t) { s += '<rect x="' + (t[0] - 9.5) + '" y="' + (t[1] - 3.5) + '" width="19" height="7" rx="1.4" fill="#fff" ' + dl + '/>' + txt(t[0], t[1] + 0.9, 'PIT ' + t[2], 'text-anchor="middle" font-family="' + F_TEKST + '" font-size="2.4" fill="#9a9a9a"'); });
       }
       D.turns.forEach(function (t) { s += '<circle cx="' + t[0] + '" cy="' + t[1] + '" r="4.5" fill="#fff" ' + dl + '/>' + txt(t[0], t[1] + 0.95, esc(t[2]), 'text-anchor="middle" font-family="' + F_TEKST + '" font-size="2.6" fill="#9a9a9a"'); });
