@@ -11,3 +11,9 @@
 - Porudžbina: „Skini 3MF slova” (u stavci i u Za štampu) – dva 3MF: slovo (ploča 1) i delovi (ploča 2), licem nagore.
 - Migracija 2.8.0 pravi proizvod iz data/products.json ako ga nema (slike pregleda u import/p/slovo-za-bebu/).
 - Uključeno i 2.7.9: zastavice država u konfiguratoru trkačke staze.
+
+## 2.9.1 (21. 12. 2026) – ime i brzina konfiguratora
+- Ime: pravilo 60 % važi samo za pločice i ukrase. Ime je dobro i kad leži na slovu na dva odvojena mesta (svako bar 50 mm²), npr. „Uroš” preko oba kraka slova U; ime se lepi u ta dva udubljenja.
+- Ime je krupnije: oko 105 % širine slova (najmanje 15 cm, najviše 22 cm); kupac ga menja dugmadima − / + („Veličina imena 17 cm”). Novo ime ili font vraća automatsku veličinu.
+- Brzina (telefon): provera i zauzetost se računaju nad nizovima tačaka (bez čitanja platna), prevlačenje jednom po slici ekrana, bez SVG filtera (senka i reljef su pomerene kopije), automatski raspored traži samo u okviru slova. Raspored ~0,3 s pri 4× sporijem procesoru (ranije ~2,5 s).
+- Pločice mogu i uspravno (90°) kad ne staju drugačije.

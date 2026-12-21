@@ -108,44 +108,78 @@
     for (let i = 0; i < W * H; i++) SUP[i] = a[i * 4 + 3] > 127 ? 1 : 0;
     LKEY = k; return SUP;
   }
+  /* Maske elemenata su nizovi tačaka (px), napravljene jednom po obliku, okretu i razmeri.
+     Provera i zauzetost se računaju nad nizovima, bez čitanja platna pri svakom pomeranju (brzo i na telefonu). */
   const OFF = new Map();
-  function offsets(it, step) {
-    step = step || 1;
-    const s = shape(it), sc = it.s || 1, key = s.sil.length + '|' + s.sil.slice(0, 60) + '|' + it.r + '|' + sc + '|' + step;
+  function offsets(it, step, grow) {
+    step = step || 1; grow = grow || 0;
+    const s = shape(it), sc = it.s || 1, key = s.sil.length + '|' + s.sil.slice(0, 60) + '|' + s.sil.slice(-30) + '|' + it.r + '|' + sc + '|' + step + '|' + grow;
     if (OFF.has(key)) return OFF.get(key);
-    const R = Math.ceil(Math.max.apply(null, s.bb.map(Math.abs)) * sc * K * 1.5) + 2, c = document.createElement('canvas');
+    const R = Math.ceil((Math.max.apply(null, s.bb.map(Math.abs)) * sc + grow) * K * 1.5) + 2, c = document.createElement('canvas');
     c.width = c.height = 2 * R; const g = c.getContext('2d', { willReadFrequently: true });
-    g.setTransform(K, 0, 0, K, R, R); g.rotate(it.r * Math.PI / 180); g.scale(sc, sc); if (s.sil) g.fill(new Path2D(s.sil), 'evenodd');
+    g.setTransform(K, 0, 0, K, R, R); g.rotate(it.r * Math.PI / 180); g.scale(sc, sc);
+    if (s.sil) {
+      const p = new Path2D(s.sil); g.fill(p, 'evenodd');
+      if (grow) { g.lineWidth = 2 * grow / sc; g.lineJoin = 'round'; g.stroke(p); }
+    }
     const a = g.getImageData(0, 0, 2 * R, 2 * R).data, o = [];
     for (let y = 0; y < 2 * R; y += step) for (let x = 0; x < 2 * R; x += step) if (a[(y * 2 * R + x) * 4 + 3] > 127) o.push(x - R, y - R);
     const r = new Int16Array(o);
-    if (OFF.size > 400) OFF.clear();
+    if (OFF.size > 300) OFF.clear();
     OFF.set(key, r); return r;
   }
+  /** Zauzeto drugim elementima (sa razmakom 4,6 mm, od imena 3,6 mm). */
   function occupied(skip) {
-    cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, W, H);
-    cx.setTransform(K, 0, 0, K, -OX * K, -OY * K); cx.fillStyle = cx.strokeStyle = '#000'; cx.lineJoin = 'round';
+    const m = new Uint8Array(W * H);
     for (const o of st.items) {
-      if (o === skip) continue;
-      const s = shape(o), so = o.s || 1; if (!s.sil) continue;
-      cx.save(); cx.translate(o.x, o.y); cx.rotate(o.r * Math.PI / 180); cx.scale(so, so);
-      const p = new Path2D(s.sil); cx.fill(p, 'evenodd');
-      cx.lineWidth = 2 * ((o.kind === 'ime' || (skip && skip.kind === 'ime')) ? GAPIME : GAP) / so; cx.stroke(p); cx.restore();
+      if (o === skip || !shape(o).sil) continue;
+      const of = offsets(o, 1, (o.kind === 'ime' || (skip && skip.kind === 'ime')) ? GAPIME : GAP);
+      const px = Math.round((o.x - OX) * K), py = Math.round((o.y - OY) * K);
+      for (let i = 0; i < of.length; i += 2) {
+        const X = px + of[i], Y = py + of[i + 1];
+        if (X >= 0 && Y >= 0 && X < W && Y < H) m[Y * W + X] = 1;
+      }
     }
-    const a = cx.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H);
-    for (let i = 0; i < W * H; i++) m[i] = a[i * 4 + 3] > 60 ? 1 : 0;
     return m;
+  }
+  /* Ime: dovoljno je da leži na slovu na dva odvojena mesta (npr. preko oba kraka slova U), svako bar MIN_KONTAKT mm²;
+     inače važi 60 % kao za pločice i ukrase. */
+  const MIN_KONTAKT = 50;
+  const OZN = new Uint8Array(W * H);
+  function oslonci(idx, step) {
+    for (const j of idx) OZN[j] = 1;
+    const min = MIN_KONTAKT * K * K / (step * step), st2 = [];
+    let n = 0;
+    for (const j0 of idx) {
+      if (OZN[j0] !== 1) continue;
+      let vel = 0; st2.length = 0; st2.push(j0); OZN[j0] = 2;
+      while (st2.length) {
+        const j = st2.pop(); vel++;
+        const x = j % W;
+        const nb = [x >= step ? j - step : -1, x + step < W ? j + step : -1, j - step * W, j + step * W];
+        for (const q of nb) if (q >= 0 && q < W * H && OZN[q] === 1) { OZN[q] = 2; st2.push(q); }
+      }
+      if (vel >= min) n++;
+    }
+    for (const j of idx) OZN[j] = 0;
+    return n;
   }
   function test(it, occ, x, y, step) {
     if (x === undefined) { x = it.x; y = it.y; }
-    const sup = support(), of = offsets(it, step || 1), px = Math.round((x - OX) * K), py = Math.round((y - OY) * K), fl = Math.round((FLOOR - OY) * K) + 1;
+    step = step || 1;
+    const sup = support(), of = offsets(it, step), px = Math.round((x - OX) * K), py = Math.round((y - OY) * K), fl = Math.round((FLOOR - OY) * K) + 1;
+    const ime = it.kind === 'ime', idx = ime ? [] : null;
     let n = 0, on = 0, hit = 0, low = 0;
     for (let i = 0; i < of.length; i += 2) {
       const X = px + of[i], Y = py + of[i + 1]; n++;
       if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const j = Y * W + X;
-      on += sup[j]; hit += occ[j]; if (Y > fl) low++;
+      if (sup[j]) { on++; if (ime) idx.push(j); }
+      hit += occ[j]; if (Y > fl) low++;
     }
-    return { pct: n ? on / n : 0, hit, low, ok: !!n && on / n >= MIN && hit <= 12 && low === 0 };
+    const pct = n ? on / n : 0;
+    const dva = ime && pct < MIN && on ? oslonci(idx, step) : 0;
+    const naSlovu = pct >= MIN || dva >= 2;
+    return { pct, dva, hit, low, ok: !!n && naSlovu && hit <= 12 / (step * step) && low === 0 };
   }
   function validateAll() { for (const it of st.items) it.v = test(it, occupied(it)); }
 
@@ -161,6 +195,8 @@
     const A = RASPORED[AUTO], sup = support(), occ = occupied(it), free = new Uint8Array(W * H);
     for (let i = 0; i < W * H; i++) free[i] = sup[i] && !occ[i] ? 1 : 0;
     const dt = dist(free), fl = Math.round((FLOOR - OY) * K);
+    // traži se samo u pravougaoniku slova (ranije cela scena: ~2× sporije)
+    const L = st.L, x0 = Math.max(0, Math.floor((-OX) * K)), x1 = Math.min(W, Math.ceil((L.w - OX) * K)), y0 = Math.max(0, Math.floor((FLOOR - L.h - OY) * K));
     const pick = list => {
       list.sort((a, b) => b.sc - a.sc);
       for (const c of list.slice(0, 60)) {
@@ -172,7 +208,7 @@
     let cand = [];
     for (const r of A.rots) {
       it.r = r; const of = offsets(it, 2);
-      for (let py = 0; py < H; py += 6) for (let px = 0; px < W; px += 6) {
+      for (let py = y0; py < fl; py += 6) for (let px = x0; px < x1; px += 6) {
         const c = dt[py * W + px]; if (c < 9) continue;
         let ok = true;
         for (let i = 0; i < of.length; i += 2) { const X = px + of[i], Y = py + of[i + 1]; if (X < 0 || Y < 0 || X >= W || Y >= H || !free[Y * W + X]) { ok = false; break; } }
@@ -182,14 +218,17 @@
     }
     if (pick(cand)) return true;
     cand = [];
-    for (const r of A.rots.concat(A.tilt ? [] : [-24, 24])) {
+    for (const r of A.rots.concat(A.tilt ? [90, -90] : [-24, 24, 90, -90])) { // i uspravno, za uske krake (U, Л)
       it.r = r; const of = offsets(it, 2);
-      for (let py = 0; py < fl; py += 6) for (let px = 0; px < W; px += 6) {
+      const tot = of.length / 2, dop = tot * 0.39;
+      for (let py = y0; py < fl; py += 6) for (let px = x0; px < x1; px += 6) {
+        if (!free[py * W + px]) continue; // sredina elementa mora biti na slobodnom delu slova
         let n = 0, on = 0, bad = false;
         for (let i = 0; i < of.length; i += 2) {
           const X = px + of[i], Y = py + of[i + 1]; n++;
-          if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const j = Y * W + X;
+          if (X < 0 || Y < 0 || X >= W || Y >= H) { if (n - on > dop) { bad = true; break; } continue; } const j = Y * W + X;
           if (occ[j] || Y > fl) { bad = true; break; } on += sup[j];
+          if (n - on > dop) { bad = true; break; }
         }
         if (!bad && on / n >= 0.61) cand.push({ sc: on / n * 100 - Math.abs(r) * 0.3 - py * 0.01, px, py, r });
       }
@@ -199,24 +238,46 @@
     let y = 4; for (const o of st.items) if (o !== it && o.park) { const b = shape(o).bb; y += b[3] - b[1] + 8; }
     const b = shape(it).bb; it.x = -32; it.y = y - b[1]; it.r = 0; it.park = true; return false;
   }
+  // Ime je krupnije nego ranije: oko 105 % širine slova (najmanje 150 mm), najviše 1,1 × (220 mm). Kupac ga menja sa − / +.
+  const IME_S_MIN = 0.4, IME_S_MAX = 1.15;
   function imeRazmera() {
     const n = shape({ kind: 'ime' }), w = n.bb[2] - n.bb[0];
-    return w ? Math.min(1, Math.max(120, st.L.w * 1.02) / w) : 1;
+    return w ? Math.min(1.1, Math.max(150, st.L.w * 1.05) / w) : 1;
   }
   function placeName(n) {
-    const L = st.L, A = RASPORED[AUTO], occ = new Uint8Array(W * H), s0 = imeRazmera();
-    let best = null; n.r = 0;
-    for (const f of [1, 0.9, 0.8, 0.7]) {
-      n.s = s0 * f;
-      for (let y = FLOOR - L.h * 0.08; y > FLOOR - L.h * 0.85; y -= 3) for (let x = L.w * 0.2; x <= L.w * 0.8; x += 3) {
-        const t = test(n, occ, x, y, 2); if (t.low) continue;
+    const L = st.L, A = RASPORED[AUTO], occ = new Uint8Array(W * H);
+    const s0 = st.imeVel ? n.s : imeRazmera();
+    const fs = st.imeVel ? [1] : [1, 0.92, 0.85, 0.78, 0.7, 0.62, 0.55, 0.48];
+    let best = null, slab = null; n.r = 0;
+    for (const f of fs) {
+      n.s = Math.max(IME_S_MIN, Math.min(IME_S_MAX, s0 * f));
+      // grubo: mreža 6 mm, svaka 3. tačka imena (brzo i na telefonu); posle se dorađuje
+      for (let y = FLOOR - L.h * 0.08; y > FLOOR - L.h * 0.88; y -= 6) for (let x = L.w * 0.15; x <= L.w * 0.85; x += 6) {
+        const t = test(n, occ, x, y, 3); if (t.low) continue;
         const dy = Math.abs(y - (FLOOR - L.h * A.y)), dx = Math.abs(x - L.w / 2);
-        const sc = t.pct >= 0.63 ? 100 - dy - dx * 0.3 - (1 - f) * 60 : t.pct * 50 - (1 - f) * 20;
-        if (!best || sc > best.sc) best = { sc, x, y, s: n.s, pct: t.pct };
+        if (t.ok) { const sc = 100 - dy - dx * 0.3 + t.pct * 15; if (!best || sc > best.sc) best = { sc, x, y, s: n.s }; }
+        else { const sc = t.pct * 50 + t.dva * 10 - dy * 0.2; if (!slab || sc > slab.sc) slab = { sc, x, y, s: n.s }; }
       }
-      if (best && best.pct >= 0.63 && best.sc > 70) break;
+      if (best) break; // najveće ime koje može da stane
     }
-    if (best) { n.x = best.x; n.y = best.y; n.s = best.s; }
+    const b = best || slab;
+    if (b) {
+      n.s = b.s; n.y = b.y; n.x = b.x;
+      // dorada na 1 mm oko najboljeg mesta
+      let bx = b.x, by = b.y, bs = -Infinity;
+      for (let dy = -4; dy <= 4; dy += 2) for (let dx = -4; dx <= 4; dx += 2) {
+        const t = test(n, occ, b.x + dx, b.y + dy, 2); if (best && !t.ok) continue;
+        const sc = -Math.abs(dx) * 0.2 - Math.abs(dy) * 0.2 + t.pct * 10 - Math.abs(b.y + dy - (FLOOR - L.h * A.y)) * 0.3;
+        if (sc > bs) { bs = sc; bx = b.x + dx; by = b.y + dy; }
+      }
+      n.x = bx; n.y = by;
+    }
+  }
+  function imeVelicina(k) {
+    const n = st.items.find(i => i.kind === 'ime'); if (!n || !spremno()) return;
+    n.s = Math.max(IME_S_MIN, Math.min(IME_S_MAX, (n.s || 1) * k));
+    st.imeVel = true; st.sel = n.id;
+    validateAll(); draw();
   }
   const area = it => { const b = shape(it).bb; return (b[2] - b[0]) * (b[3] - b[1]); };
   function autoAll(k) {
@@ -242,9 +303,9 @@
       h += '<text x="' + (L.w / 2) + '" y="' + (FLOOR - L.h - 4) + '" text-anchor="middle" font-size="8" font-weight="600" fill="#5c4a3c">Pozadi: dve ključaonice za kačenje na zid (šrafovi su u paketu)</text>';
       stage.innerHTML = h; status(); return;
     }
-    h += '<defs><filter id="sl-rel" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation=".45"/><feOffset dx=".45" dy=".6"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
-      + '<filter id="sl-sen" x="-10%" y="-10%" width="120%" height="125%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2"/><feOffset dx="1.5" dy="3"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
-    h += '<path d="' + L.d + '" fill="' + sf + '" stroke="' + se + '" stroke-width=".8" fill-rule="evenodd" filter="url(#sl-sen)"/>';
+    // bez SVG filtera (zamućenje je sporo na telefonu): senka i reljef su pomerene kopije oblika
+    h += '<path d="' + L.d + '" transform="translate(1.6 2.6)" fill="#2a1a10" opacity=".13" fill-rule="evenodd"/>';
+    h += '<path d="' + L.d + '" fill="' + sf + '" stroke="' + se + '" stroke-width=".8" fill-rule="evenodd"/>';
     for (const it of st.items) {
       const s = shape(it); if (!s.sil) continue;
       h += '<path data-pid="' + it.id + '" d="' + s.sil + '" transform="translate(' + it.x + ' ' + it.y + ') rotate(' + it.r + ') scale(' + (it.s || 1) + ')" fill="' + se + '" stroke="' + se + '" stroke-width=".6" opacity=".5" fill-rule="evenodd"/>';
@@ -252,14 +313,17 @@
     for (const it of st.items) {
       const s = shape(it), bad = it.v && !it.v.ok; if (!s.sil) continue;
       h += '<g class="sl-it' + (bad ? ' bad' : '') + (st.sel === it.id ? ' sel' : '') + '" data-id="' + it.id + '" transform="translate(' + it.x + ' ' + it.y + ') rotate(' + it.r + ') scale(' + (it.s || 1) + ')">'
-        + s.layers.map(l => '<path d="' + l[1] + '" fill="' + l[0] + '" fill-rule="evenodd"' + (l[2] ? ' filter="url(#sl-rel)"' : '') + '/>').join('')
+        + '<path d="' + s.sil + '" transform="translate(.5 .8)" fill="#1d120c" opacity=".28" fill-rule="evenodd"/>'
+        + s.layers.map(l => (l[2] ? '<path d="' + l[1] + '" transform="translate(.35 .45)" fill="#1d120c" opacity=".3" fill-rule="evenodd"/>' : '') + '<path d="' + l[1] + '" fill="' + l[0] + '" fill-rule="evenodd"/>').join('')
         + '<path d="' + s.sil + '" fill="none" stroke="#0003" stroke-width=".4"/><path class="tint" d="' + s.sil + '" fill-rule="evenodd"/>'
         + (st.sel === it.id ? '<path class="selo" d="' + s.sil + '"/>' : '') + '</g>';
     }
     stage.innerHTML = h; status();
   }
   const NAZ = it => it.kind === 'ime' ? 'Ime' : it.kind === 'ploca' ? (it.key === 'pol' ? (st.pol === 'm' ? 'Dečak' : 'Devojčica') : PL[it.key]) : E.ukrasi[it.key].n;
-  const why = v => v.pct < MIN ? 'na slovu samo ' + Math.round(v.pct * 100) + ' %' : v.low ? 'ide ispod dna' : 'preklapa se sa drugim';
+  const why = v => v.low ? 'ide ispod dna' : v.hit > 12 ? 'preklapa se sa drugim' : 'na slovu samo ' + Math.round(v.pct * 100) + ' %';
+  const dobro = (it, v) => it.kind === 'ime' && v.pct < MIN && v.dva >= 2 ? 'leži na slovu na ' + v.dva + ' mesta' : 'na slovu ' + Math.round((v.pct || 0) * 100) + ' %';
+  const velIme = () => { const n = st.items.find(i => i.kind === 'ime'); if (!n || !spremno()) return ''; const b = shape(n).bb; return Math.round((b[2] - b[0]) * (n.s || 1) / 10) + ' cm'; };
   const losi = () => st.items.filter(i => i.v && !i.v.ok);
   function status() {
     const bad = losi(), s = document.querySelector('[data-sl-status]');
@@ -272,7 +336,8 @@
     }
     if (st._ps !== st.sel) { st._ps = st.sel; if (typeof ukrasBoje === 'function') ukrasBoje(); }
     const it = cur(), si = document.querySelector('[data-sl-sel]');
-    if (si) si.textContent = it ? NAZ(it) + ' · ' + (it.v && !it.v.ok ? why(it.v) : 'na slovu ' + Math.round(((it.v && it.v.pct) || 0) * 100) + ' %') : '';
+    if (si) si.textContent = it && it.v ? NAZ(it) + ' · ' + (!it.v.ok ? why(it.v) : dobro(it, it.v)) : '';
+    const vi = box.querySelector('[data-sl-ime-cm]'); if (vi) vi.textContent = velIme();
     document.querySelectorAll('[data-sl-rot], [data-sl-del]').forEach(b => { b.disabled = !it || st.view !== 'front'; });
     const d = document.querySelector('[data-sl-del]'); if (d && it && it.kind === 'ime') d.disabled = true;
   }
@@ -284,24 +349,40 @@
   if (stage) {
     stage.addEventListener('pointerdown', e => {
       if (st.view !== 'front' || !spremno()) return;
-      const g = e.target.closest('.sl-it'); if (!g) { st.sel = null; draw(); return; }
+      const g = e.target.closest('.sl-it'); if (!g) { if (st.sel !== null) { st.sel = null; draw(); } return; }
+      e.stopPropagation();
       const it = st.items.find(i => String(i.id) === g.dataset.id); st.sel = it.id;
-      const p = pt(e); drag = { it, dx: p.x - it.x, dy: p.y - it.y, occ: occupied(it), g: null };
+      const p = pt(e); drag = { it, dx: p.x - it.x, dy: p.y - it.y, occ: occupied(it), g: null, cx: 0, cy: 0, raf: 0, ctm: stage.getScreenCTM().inverse() };
       st.items = st.items.filter(i => i !== it).concat(it);
       draw(); drag.g = stage.querySelector('[data-id="' + it.id + '"]'); drag.p = stage.querySelector('[data-pid="' + it.id + '"]');
-      stage.setPointerCapture(e.pointerId); e.preventDefault();
+      try { stage.setPointerCapture(e.pointerId); } catch (x) { /* nije bitno */ }
+      e.preventDefault();
     });
-    stage.addEventListener('pointermove', e => {
-      if (!drag) return; const p = pt(e), it = drag.it;
-      it.x = Math.round((p.x - drag.dx) * 2) / 2; it.y = Math.round((p.y - drag.dy) * 2) / 2;
+    // Pomeranje se crta jednom po slici ekrana (requestAnimationFrame), a ne na svaki događaj prsta.
+    const korak = () => {
+      const d = drag; if (!d) return; d.raf = 0;
+      const sp = stage.createSVGPoint(); sp.x = d.cx; sp.y = d.cy; const p = sp.matrixTransform(d.ctm), it = d.it;
+      const nx = Math.round((p.x - d.dx) * 2) / 2, ny = Math.round((p.y - d.dy) * 2) / 2;
+      if (nx === it.x && ny === it.y) return;
+      it.x = nx; it.y = ny;
       const tr = 'translate(' + it.x + ' ' + it.y + ') rotate(' + it.r + ') scale(' + (it.s || 1) + ')';
-      drag.g.setAttribute('transform', tr); if (drag.p) drag.p.setAttribute('transform', tr);
-      it.v = test(it, drag.occ); drag.g.classList.toggle('bad', !it.v.ok);
-      const si = document.querySelector('[data-sl-sel]'); if (si) si.textContent = NAZ(it) + ' · ' + (it.v.ok ? 'na slovu ' + Math.round(it.v.pct * 100) + ' %' : why(it.v));
+      d.g.setAttribute('transform', tr); if (d.p) d.p.setAttribute('transform', tr);
+      it.v = test(it, d.occ); d.g.classList.toggle('bad', !it.v.ok);
+      const si = document.querySelector('[data-sl-sel]'); if (si) si.textContent = NAZ(it) + ' · ' + (it.v.ok ? dobro(it, it.v) : why(it.v));
+    };
+    stage.addEventListener('pointermove', e => {
+      if (!drag) return;
+      e.preventDefault(); e.stopPropagation();
+      drag.cx = e.clientX; drag.cy = e.clientY;
+      if (!drag.raf) drag.raf = requestAnimationFrame(korak);
     });
-    const end = () => { if (!drag) return; drag = null; validateAll(); draw(); };
+    const end = () => { if (!drag) return; if (drag.raf) { cancelAnimationFrame(drag.raf); korak(); } drag = null; validateAll(); draw(); };
     stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
   }
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-sl-ime-vel]'); if (!b) return;
+    e.preventDefault(); imeVelicina(Number(b.getAttribute('data-sl-ime-vel')) > 0 ? 1.08 : 1 / 1.08); vidi();
+  });
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-sl-rot], [data-sl-del], [data-sl-raspored], [data-sl-view]');
     if (!b) return;
@@ -351,6 +432,7 @@
     }).catch(() => { $('[data-sl-err]').textContent = 'Slovo nije učitano. Osvežite stranu.'; });
   }
   function imePromena() {
+    st.imeVel = false; // novo ime ili font: veličina se opet bira sama
     const v = imeEl.value.replace(/\s+/g, ' ').replace(/^\s/, '');
     st.ime = v.trim();
     const pis = /[Ѐ-ӿ]/.test(st.ime) ? 'cir' : 'lat';

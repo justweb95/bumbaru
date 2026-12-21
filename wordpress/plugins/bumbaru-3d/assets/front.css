@@ -254,3 +254,8 @@ body:has(form.is-set) .sbar { display: none !important; }
 .sl-sw[aria-pressed="true"] .cp-dot { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink, #312018); }
 .sl-cfg .input.is-err { border-color: #B3261E; box-shadow: 0 0 0 2px rgba(179, 38, 30, .15); }
 .sl-cfg [data-sl-err-ime].is-err { color: #B3261E; }
+
+.sl-vel { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-weight: 600; font-size: 15px; }
+.sl-vel span { margin-right: auto; }
+.sl-vel b { font-weight: 700; color: var(--leaf, #335A22); margin-left: 4px; }
+.sl-vel button { width: 44px; height: 40px; border: 2px solid var(--ink, #312018); border-radius: 999px; background: #fff; color: var(--ink, #312018); font: inherit; font-size: 20px; font-weight: 700; cursor: pointer; }
