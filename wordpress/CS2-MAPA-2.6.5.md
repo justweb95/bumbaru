@@ -61,3 +61,9 @@ odozgo, providna pozadina, 10 px/mm), `izvestaji/` (dimenzije, masa, šta je dod
   SmoTech3D i set ravnih mapa skeymo — „Standard Digital File License”. Korisnik treba dozvolu autora pre prodaje.
 - Logoi mapa i „Counter-Strike 2” su Valve-ovi znaci (korisnikova odluka).
 - Cache: pozicije sanduka približne (nema CS2 radara).
+
+## 2.9.2 (21. 12. 2026) – nova Inferno mapa (v3)
+- `assets/cs/3mf/inferno.3mf` i `assets/cs/mapa-inferno.webp` zamenjeni: crveni krovovi (glavna zgrada + L zgrada na A), bež krov kod banane,
+  plavi kamionet na A. Osnova ista (112 × 103,3 mm, `mape.json` nije menjan), **ukupna visina 12,8 mm** (ranije 10,52) – proveriti dubinu rama.
+- Pravi je `scripts/cs-mape-3d/inferno/v3/inferno_v3.py` iz stare mape; pregled: `render7.py` sa `SLOPE_K=0.55` (senčenje kosina).
+- Vraćanje na staru mapu: `git checkout 837b64e -- wordpress/plugins/bumbaru-3d/assets/cs/3mf/inferno.3mf wordpress/plugins/bumbaru-3d/assets/cs/mapa-inferno.webp`

@@ -9,6 +9,7 @@ PXMM=10; SS=2
 FLOOR_DARK=0.07; SHADOW_LEN_MM=2.5
 LIGHT_AZ=315; LIGHT_EL=50; SHADOW_MAX=0.14; SHADOW_BLUR_PX=3
 AO_MAX=0.0; AO_SIGMA_MM=1.5; AO_RANGE_MM=4.0
+SLOPE_K=0.0   # senčenje kosih krovova (Inferno v3: 0.55); 0 = kao ostale mape
 EDGE_DZ=0.3; EDGE_DARK=0.18; EDGE_PX=1.25
 def nearest(h):
     h=h.upper()
@@ -128,7 +129,14 @@ def render(path,out):
     it=int(round(EDGE_PX*SS/2))-1   # 2 ss px (=1 final px) already from both sides of the step
     if it>0: e=ndimage.binary_dilation(e,iterations=it)   # NB: iterations=0 would flood-fill everything
     e&=mask
-    lum=tone*(1-SHADOW_MAX*shadow)*(1-AO_MAX*ao)*np.where(e,1-EDGE_DARK,1.0)
+    # 5) kosine krovova: Lambert u odnosu na ravnu površinu, samo za nagibe do ~50 stepeni (zidovi se ne diraju)
+    slope=1.0
+    if SLOPE_K:
+        gy,gx=np.gradient(Zf,res); steep=ndimage.binary_dilation(np.hypot(gx,gy)>1.2,iterations=1)
+        lz=np.sin(np.radians(LIGHT_EL)); lh=np.cos(np.radians(LIGHT_EL))
+        nl=(lz-lh*(gx*dxw-gy*dyw))/np.sqrt(1+gx**2+gy**2)/lz
+        slope=np.where(steep,1.0,np.clip(1+SLOPE_K*(nl-1),0.7,1.12))
+    lum=slope*tone*(1-SHADOW_MAX*shadow)*(1-AO_MAX*ao)*np.where(e,1-EDGE_DARK,1.0)
     rgb=np.clip(C*lum[...,None],0,1)
     a=mask.astype(float)
     # alpha-weighted box downsample
