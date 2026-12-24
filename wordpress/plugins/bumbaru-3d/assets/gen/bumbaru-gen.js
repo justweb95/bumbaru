@@ -674,6 +674,22 @@
       if (OKR) return okrBuild(p, ctx, f, body, name);
 
       var s = p.precnik / 208;
+      // Kapica Deda Mraza: ime preko pahulje ume da ostavi rupice manje od 2 mm². Oko svake štampač u prvom sloju
+      // vuče mali krug koji se ne zalepi, pa se popune (samo deo sa pahuljama; grlo i žilice lista ostaju).
+      if (p.motiv === 'kapa') {
+        for (var krug = 0; krug < 3; krug++) {
+          var rupice = [], oblik = union(body, name);
+          // i kao što je nacrtano, i sa zatvorenim uskim prorezima (tek tad se neke rupice odvoje)
+          [oblik, grow(grow(oblik, 0.03), -0.03), grow(grow(oblik, 0.08), -0.08)].forEach(function (o) {
+            exPolys(o).forEach(function (e) { e.holes.forEach(function (h) {
+              var yh = h.reduce(function (z, q) { return z + q[1]; }, 0) / h.length;
+              if (yh > 82 && yh < 200 && Math.abs(area(h)) * s * s < 2) rupice.push(toPath(h.slice().reverse()));
+            }); });
+          });
+          if (!rupice.length) break;
+          body = union(body, grow(union(rupice), 0.15));
+        }
+      }
       var mm = function (polys) {
         return exPolys(grow(grow(polys.map(function (e) { return [toPath(e.outer)].concat(e.holes.map(toPath)); }).reduce(function (a, b) { return a.concat(b); }, []), 0.03), -0.03)).map(function (e) {
           var t = function (r) { return r.map(function (q) { return [(q[0] - CX) * s, (CY - q[1]) * s]; }); };
