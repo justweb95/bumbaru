@@ -118,6 +118,9 @@ add_action( 'admin_post_bumbaru_cs_3mf', function () {
 		}
 		$mapa = $raw['mapa'];
 		$ime  = 'PK-02-' . $o->get_order_number() . '-' . $mapa;
+		if ( bumbaru_cs_3mf_file( $mapa ) && function_exists( 'bumbaru_fil_zapisi' ) && ! $it->get_meta( '_bu_fil' ) ) {
+			bumbaru_fil_zapisi( $oid, $iid, bumbaru_fil_3mf( bumbaru_cs_3mf_file( $mapa ) ), $it->get_quantity(), 'CS2 mapa' );
+		}
 		if ( bumbaru_cs_3mf_file( $mapa ) && ! $it->get_meta( '_bu_cs_3mf' ) ) {
 			$it->update_meta_data( '_bu_cs_3mf', current_time( 'mysql' ) );
 			$it->save();

@@ -276,6 +276,30 @@ function bumbaru_stampa_oznaci( $o, $iid, $files ) {
 	$o->add_order_note( 'Fajlovi za štampu preuzeti: ' . bumbaru_stampa_opis( $files ) . '.' );
 }
 
+/** Potrošnja filamenta za stavku sa gotovim fajlovima: svaki motiv × komada, sa skalom (jednom po stavci). */
+function bumbaru_stampa_filament( $o, $iid, $files ) {
+	$it = $o->get_item( $iid );
+	if ( ! function_exists( 'bumbaru_fil_zapisi' ) || ! $it || $it->get_meta( '_bu_fil' ) ) {
+		return;
+	}
+	$sve = array();
+	foreach ( $files as $f ) {
+		if ( empty( $f['fajl'] ) ) {
+			continue;
+		}
+		foreach ( bumbaru_fil_3mf( $f['fajl'], ! empty( $f['skala'] ) ? $f['skala'] : 1 ) as $k => $d ) {
+			if ( ! isset( $sve[ $k ] ) ) {
+				$sve[ $k ] = array( 'naziv' => $d['naziv'], 'mm3' => 0, 'mm2' => 0 );
+			}
+			$sve[ $k ]['mm3'] += $d['mm3'] * max( 1, (int) $f['kom'] );
+			$sve[ $k ]['mm2'] += $d['mm2'] * max( 1, (int) $f['kom'] );
+		}
+	}
+	if ( $sve ) {
+		bumbaru_fil_zapisi( $o->get_id(), $iid, $sve, 1, 'fajlovi za štampu' );
+	}
+}
+
 // Preuzimanje: jedna stavka (stavka=), jedna porudžbina (sve stavke sa fajlovima) ili sve nove (sve=1).
 add_action( 'admin_post_bumbaru_stampa_dl', function () {
 	if ( ! current_user_can( 'manage_woocommerce' ) ) {
@@ -314,6 +338,7 @@ add_action( 'admin_post_bumbaru_stampa_dl', function () {
 	}
 	foreach ( $grupe as $g ) {
 		bumbaru_stampa_oznaci( $g[0], $g[1], $g[2] );
+		bumbaru_stampa_filament( $g[0], $g[1], $g[2] );
 	}
 	if ( function_exists( 'bumbaru_gen_flush_count' ) ) {
 		bumbaru_gen_flush_count();

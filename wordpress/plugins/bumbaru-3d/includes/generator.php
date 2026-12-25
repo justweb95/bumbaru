@@ -404,7 +404,8 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 	wp_enqueue_script( 'bumbaru-earcut', BUMBARU3D_URL . 'assets/gen/vendor/earcut.min.js', array(), '2.2.4', true );
 	wp_enqueue_script( 'bumbaru-ornament', BUMBARU3D_URL . 'assets/ornament.js', array(), $v, true );
 	wp_enqueue_script( 'bumbaru-gen', BUMBARU3D_URL . 'assets/gen/bumbaru-gen.js', array( 'bumbaru-clipper', 'bumbaru-earcut' ), $v, true );
-	wp_enqueue_script( 'bumbaru-gen-ui', BUMBARU3D_URL . 'assets/gen/generator-ui.js', array( 'bumbaru-gen', 'bumbaru-opentype', 'bumbaru-ornament' ), $v, true );
+	wp_enqueue_script( 'bumbaru-fil', BUMBARU3D_URL . 'assets/filament.js', array(), $v, true );
+	wp_enqueue_script( 'bumbaru-gen-ui', BUMBARU3D_URL . 'assets/gen/generator-ui.js', array( 'bumbaru-gen', 'bumbaru-opentype', 'bumbaru-ornament', 'bumbaru-fil' ), $v, true );
 	wp_enqueue_style( 'bumbaru-gen-ui', BUMBARU3D_URL . 'assets/gen/generator.css', array(), $v );
 
 	$colors = array();
@@ -443,6 +444,7 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 		'sel'      => array( 'order' => $sel_order, 'item' => $sel_item, 'download' => $download ),
 		'ajax'     => admin_url( 'admin-ajax.php' ),
 		'nonce'    => wp_create_nonce( 'bumbaru_gen' ),
+		'filNonce' => wp_create_nonce( 'bumbaru_fil' ),
 		'ceka'     => bumbaru_gen_pending_count(),
 	) );
 	// ornament.js (fitName) čita boje i motive iz BUMBARU3D

@@ -322,9 +322,11 @@ add_action( 'admin_post_bumbaru_st_3mf', function () {
 <script src="<?php echo esc_url( $u . 'gen/bumbaru-gen.js' . $v ); ?>"></script>
 <script src="<?php echo esc_url( $u . 'staze.js' . $v ); ?>"></script>
 <script src="<?php echo esc_url( $u . 'staze-3mf.js' . $v ); ?>"></script>
+<script src="<?php echo esc_url( $u . 'filament.js' . $v ); ?>"></script>
 <script>
 (function () {
 	var BASE = <?php echo wp_json_encode( $u . 'staze/' ); ?>;
+	var FIL = <?php echo $s ? bumbaru_fil_js_cfg( $s['order']->get_id(), $s['item']->get_id(), $s['item']->get_quantity(), 'staza' ) : 'null'; // phpcs:ignore -- JSON ?>;
 	<?php echo bumbaru_st_fajl_js( $broj ); // phpcs:ignore -- JSON iz funkcije ?>
 	window.BUMBARU_ST_V = <?php echo wp_json_encode( BUMBARU3D_VERSION ); ?>;
 	var k = function (n) { return document.querySelector('[data-k="' + n + '"]').value; };
@@ -390,6 +392,8 @@ add_action( 'admin_post_bumbaru_st_3mf', function () {
 	}
 	function skini() {
 		if (!zadnji) return;
+		// potrošnja filamenta za porudžbinu (svi delovi, jednom po stavci)
+		if (FIL && window.BumbaruFil) BumbaruFil.posalji(FIL, zadnji.fajlovi ? [].concat.apply([], zadnji.fajlovi.map(function (f) { return f.items; })) : zadnji.items);
 		if (!zadnji.fajlovi) { sacuvaj(zadnji.bajtovi, ime() + '.3mf'); return; }
 		var d = ime();
 		sacuvaj(G.zip(zadnji.fajlovi.map(function (f) { return { name: d + '/' + f.ime + '.3mf', data: f.bajtovi }; }).concat([{ name: d + '/UPUTSTVO.txt', data: '\ufeff' + uputstvo() }])), d + '.zip', 'application/zip');

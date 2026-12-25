@@ -1,6 +1,6 @@
 <?php
 /**
- * Administracija: Bumbaru 3D → Kalkulator, Boje, Filamenti i troškovi, Podešavanja sajta, Prodavnica i uvoz.
+ * Administracija: Bumbaru 3D → Početna (pocetna.php), Filament na stanju (filament.php), Kalkulator, Boje, Filamenti i troškovi, Podešavanja sajta, Prodavnica i uvoz.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -25,8 +25,9 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 add_action( 'admin_menu', function () {
 	$cap  = 'manage_woocommerce';
 	$icon = 'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#a7aaad" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>' );
-	add_menu_page( 'Bumbaru 3D', 'Bumbaru 3D', $cap, 'bumbaru-3d', 'bumbaru_page_calculator', $icon, 56 );
-	add_submenu_page( 'bumbaru-3d', 'Kalkulator cene', 'Kalkulator cene', $cap, 'bumbaru-3d', 'bumbaru_page_calculator' );
+	add_menu_page( 'Bumbaru 3D', 'Bumbaru 3D', $cap, 'bumbaru-3d', 'bumbaru_page_pocetna', $icon, 56 );
+	add_submenu_page( 'bumbaru-3d', 'Početna', 'Početna', $cap, 'bumbaru-3d', 'bumbaru_page_pocetna' );
+	add_submenu_page( 'bumbaru-3d', 'Kalkulator cene', 'Kalkulator cene', $cap, 'bumbaru-kalkulator', 'bumbaru_page_calculator' );
 	add_submenu_page( 'bumbaru-3d', 'Cene proizvoda', 'Cene proizvoda', $cap, 'bumbaru-cene', 'bumbaru_page_prices' );
 	add_submenu_page( 'bumbaru-3d', 'Akcija', 'Akcija', $cap, 'bumbaru-akcija', 'bumbaru_page_akcija' );
 	add_submenu_page( 'bumbaru-3d', 'Boje', 'Boje', $cap, 'bumbaru-boje', 'bumbaru_page_colors' );
@@ -169,7 +170,7 @@ add_action( 'admin_post_bumbaru_calc_apply', function () {
 			$product->save();
 		}
 	}
-	bumbaru_admin_redirect( 'bumbaru-3d' );
+	bumbaru_admin_redirect( 'bumbaru-kalkulator' );
 } );
 
 add_action( 'admin_post_bumbaru_bulk_prices', function () {
@@ -190,7 +191,7 @@ add_action( 'admin_post_bumbaru_bulk_prices', function () {
 			}
 		}
 	}
-	bumbaru_admin_redirect( 'bumbaru-3d', array( 'updated' => $n ) );
+	bumbaru_admin_redirect( 'bumbaru-kalkulator', array( 'updated' => $n ) );
 } );
 
 function bumbaru_page_calculator() {
@@ -342,7 +343,7 @@ function bumbaru_page_prices() {
 			</tbody>
 		</table>
 		<p><button class="button bu-btn" type="submit">Sačuvaj sve cene</button></p>
-		<p class="bu-note">Predlog cene iz gramaže i vremena štampe daje <a href="<?php echo esc_url( admin_url( 'admin.php?page=bumbaru-3d' ) ); ?>">Kalkulator cene</a>.</p>
+		<p class="bu-note">Predlog cene iz gramaže i vremena štampe daje <a href="<?php echo esc_url( admin_url( 'admin.php?page=bumbaru-kalkulator' ) ); ?>">Kalkulator cene</a>.</p>
 	</form>
 	</div>
 	<?php

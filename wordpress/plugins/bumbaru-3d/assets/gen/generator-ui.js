@@ -218,15 +218,16 @@
   function findOrder(id) { return C.orders.filter(function (o) { return o.id === id; })[0]; }
   /** Ukrasi i oznake stavki za porudžbinu (iid = jedna stavka, 0 = sve; samoNove = samo neskinute). */
   function collect(o, iid, samoNove) {
-    var list = [], keys = [];
+    var list = [], keys = [], per = [];
     o.items.forEach(function (it) {
       if (iid && it.id !== iid) return;
       if (samoNove && it.skinuto) return;
       if (!it.rows.length) return; // podloga (CS2 mapa) nema 3D model u generatoru
       it.rows.forEach(function (r) { list.push(r); });
       keys.push(o.id + ':' + it.id);
+      per.push({ o: o.id, i: it.id, rows: it.rows });
     });
-    return { rows: list, keys: keys };
+    return { rows: list, keys: keys, per: per };
   }
   function loadItem(oid, iid) {
     var o = findOrder(oid);
@@ -257,6 +258,15 @@
       renderOrders();
     });
   }
+  // Potrošnja filamenta: svaka stavka posebno (server oduzme samo prvi put za tu stavku).
+  function fil(per) {
+    if (!window.BumbaruFil || !per) return;
+    per.forEach(function (p) {
+      try {
+        BumbaruFil.posalji({ ajax: C.ajax, nonce: C.filNonce, porudzbina: p.o, stavka: p.i, izvor: 'generator' }, buildItems(p.rows), 1);
+      } catch (e) { /* model je već skinut; potrošnja se može upisati ručno */ }
+    });
+  }
   function quick(c, base, stl) {
     if (!font || !defs) { $('[data-gen-err]').textContent = 'Font i motivi se još učitavaju, sačekajte sekund.'; return; }
     try {
@@ -264,6 +274,7 @@
       if (stl) saveSTL(built, base);
       else save(G.to3MF(built, { naslov: base }), base + '.3mf', 'model/3mf');
       mark(c.keys);
+      fil(c.per);
     } catch (ex) {
       $('[data-gen-err]').textContent = 'Greška: ' + ex.message;
     }
@@ -305,15 +316,15 @@
     }
   });
   $('[data-gen-skini-sve]').addEventListener('click', function () {
-    var rowsAll = [], keys = [];
+    var rowsAll = [], keys = [], per = [];
     C.orders.forEach(function (o) {
       if (!o.aktivna) return;
       var c = collect(o, 0, true);
-      rowsAll = rowsAll.concat(c.rows); keys = keys.concat(c.keys);
+      rowsAll = rowsAll.concat(c.rows); keys = keys.concat(c.keys); per = per.concat(c.per);
     });
     if (!rowsAll.length) return;
     var d = new Date(), dd = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-    quick({ rows: rowsAll, keys: keys }, 'za-stampu-' + dd + '-' + rowsAll.length + '-kom');
+    quick({ rows: rowsAll, keys: keys, per: per }, 'za-stampu-' + dd + '-' + rowsAll.length + '-kom');
   });
   root.querySelectorAll('[data-gen-tab]').forEach(function (t) {
     t.addEventListener('click', function () {

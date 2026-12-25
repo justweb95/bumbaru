@@ -59,3 +59,41 @@
 #bumbaru_config_data .bu-checks input[type=checkbox] { float: none !important; margin: 0 !important; width: 16px; }
 #bumbaru_config_data .bu-mini-preview svg { width: 160px; height: 160px; }
 @media (max-width: 1280px) { #bumbaru_config_data p.bu-checks { padding-left: 12px !important; } }
+
+/* 3.0: Početna i Filament na stanju */
+.bu-dash-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 16px 0; }
+.bu-dash-kpi .bu-card { margin: 0; }
+.bu-kpi { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--ink); }
+a.bu-kpi:hover { border-color: var(--ink); color: var(--ink); }
+.bu-kpi span { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+.bu-kpi b { font-size: 30px; font-weight: 800; line-height: 1.15; }
+.bu-kpi b em { font-style: normal; font-size: 15px; font-weight: 700; }
+.bu-kpi small { color: var(--muted); font-size: 12.5px; }
+.bu-kpi.is-upoz { border-color: #E3A99B; background: #FBEDE8; }
+.bu-dash { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; margin: 16px 0; }
+.bu-dash > .bu-card { margin: 0; }
+.bu-dash h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.bu-dash-link { font-size: 13px; font-weight: 600; }
+.bu-dash-statusi { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 0 0 14px; }
+.bu-dash-statusi a { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 12px; background: var(--paper); border: 1px solid #E4DDD2; text-decoration: none; color: var(--muted); font-size: 12px; }
+.bu-dash-statusi a b { font-size: 20px; color: var(--ink); }
+.bu-dash-statusi a.is-nula { opacity: .55; }
+.bu-dash-lista { margin: 0; padding: 0; list-style: none; }
+.bu-dash-lista li { padding: 6px 0; border-bottom: 1px solid #F0EBE3; }
+.bu-dash-brzo { display: flex; flex-wrap: wrap; gap: 6px; }
+.bu-fil-tacka { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 7px; vertical-align: -2px; box-shadow: inset 0 0 0 1px rgba(49,32,24,.25); }
+.bu-fil-traka { display: inline-block; width: 160px; max-width: 100%; height: 10px; border-radius: 999px; background: #EFE9E0; overflow: hidden; vertical-align: middle; box-shadow: inset 0 0 0 1px rgba(49,32,24,.08); }
+.bu-fil-traka > span { display: block; height: 100%; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(49,32,24,.18); }
+.bu-fil-traka.is-nisko { background: #F7DCD4; }
+.bu-fil-fali { color: var(--berry); font-weight: 600; font-size: 12px; }
+.bu-fil-tabela tbody { border-top: 2px solid #E4DDD2; }
+.bu-fil-tabela .bu-fil-grupa td { background: var(--paper); padding-top: 10px; padding-bottom: 10px; }
+.bu-fil-tabela .bu-fil-grupa.is-nisko td { background: #FBEDE8; }
+.bu-fil-tabela .bu-fil-kalem { padding-left: 30px; color: var(--muted); }
+.bu-fil-tabela tr.is-prazan td { opacity: .55; }
+.bu-fil-rucno { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; padding: 10px 12px; background: var(--paper); border-radius: 12px; }
+.bu-fil-rucno input[type=text] { min-width: 240px; }
+.bu-dash-fil tr.is-nisko td { background: #FBEDE8; }
+.bu-fil-forma [hidden] { display: none !important; }
+.bu-fil-tabela td:nth-child(2) { white-space: nowrap; }
+.bu-fil-tabela .bu-fil-traka { width: 120px; }
