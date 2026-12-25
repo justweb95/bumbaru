@@ -1,5 +1,5 @@
 /* Bumbaru 3D: ukras sa imenom u pregledaču (isto kao lib/ornament.ts na Astro sajtu).
-   Boje dolaze iz plugina (Bumbaru 3D → Boje). */
+   Boje dolaze iz plugina (Bumbaru 3D → Filament i boje; kupac bira boje na stanju). */
 (function () {
   'use strict';
   var D = window.BUMBARU3D || { colors: {}, motivi: [] };

@@ -196,16 +196,21 @@ function bumbaru_page_pocetna() {
 		<div class="bu-card">
 			<h2>Boje na sajtu</h2>
 			<?php
-			$poruke = array();
+			$da = array();
+			$ne = array();
 			foreach ( bumbaru_colors() as $c ) {
-				$ima = isset( $stanje[ $c['id'] ] ) ? $stanje[ $c['id'] ]['ostalo'] : 0;
-				if ( ! empty( $c['dostupna'] ) && $ima <= 0 ) {
-					$poruke[] = bumbaru_fil_tacka( $c['face'] ) . '<b>' . esc_html( $c['label'] ) . '</b>: kupci je biraju na sajtu, a nema je na stanju.';
-				} elseif ( empty( $c['dostupna'] ) && $ima >= (float) $set['prag'] ) {
-					$poruke[] = bumbaru_fil_tacka( $c['face'] ) . '<b>' . esc_html( $c['label'] ) . '</b>: imate ' . esc_html( bumbaru_fil_g( $ima ) ) . ', a na sajtu nije „na stanju”.';
+				$t = bumbaru_fil_tacka( $c['face'] ) . esc_html( $c['label'] );
+				if ( ! empty( $c['dostupna'] ) ) {
+					$da[] = $t;
+				} else {
+					$ne[] = $t . ( isset( $c['rezim'] ) && 'nikad' === $c['rezim'] ? ' (isključena)' : '' );
 				}
 			}
-			echo $poruke ? '<ul class="bu-dash-lista"><li>' . implode( '</li><li>', $poruke ) . '</li></ul><p class="bu-note">Šta kupac bira menjate u <a href="' . esc_url( admin_url( 'admin.php?page=bumbaru-boje' ) ) . '">Boje</a>; ovde se ništa ne menja samo.</p>' : '<p>Boje koje kupci biraju na sajtu imate na stanju.</p>'; // phpcs:ignore
+			echo '<p><b>Kupci biraju ' . count( $da ) . ':</b> ' . implode( ', ', $da ) . '</p>'; // phpcs:ignore
+			if ( $ne ) {
+				echo '<p class="bu-note"><b>Skrivene (nema na stanju):</b> ' . implode( ', ', $ne ) . '</p>'; // phpcs:ignore
+			}
+			echo '<p class="bu-note">Boja se sama pojavi kad dodate kalem i sakrije kad ga potrošite. Izuzetke podešavate u <a href="' . esc_url( admin_url( 'admin.php?page=bumbaru-filament' ) ) . '">Filament i boje</a>.</p>';
 			?>
 			<h2 style="margin-top:20px">Brzo</h2>
 			<p class="bu-dash-brzo">

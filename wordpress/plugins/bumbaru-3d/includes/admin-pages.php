@@ -1,6 +1,7 @@
 <?php
 /**
- * Administracija: Bumbaru 3D → Početna (pocetna.php), Filament na stanju (filament.php), Kalkulator, Boje, Filamenti i troškovi, Podešavanja sajta, Prodavnica i uvoz.
+ * Administracija: Bumbaru 3D → Početna (pocetna.php), Filament i boje (filament.php: boje sajta, kalemi, cene filamenta),
+ * Kalkulator, Troškovi i zarada (struja, štampač, rad, otpad, zarada, dodaci), Podešavanja sajta, Prodavnica i uvoz.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -30,8 +31,7 @@ add_action( 'admin_menu', function () {
 	add_submenu_page( 'bumbaru-3d', 'Kalkulator cene', 'Kalkulator cene', $cap, 'bumbaru-kalkulator', 'bumbaru_page_calculator' );
 	add_submenu_page( 'bumbaru-3d', 'Cene proizvoda', 'Cene proizvoda', $cap, 'bumbaru-cene', 'bumbaru_page_prices' );
 	add_submenu_page( 'bumbaru-3d', 'Akcija', 'Akcija', $cap, 'bumbaru-akcija', 'bumbaru_page_akcija' );
-	add_submenu_page( 'bumbaru-3d', 'Boje', 'Boje', $cap, 'bumbaru-boje', 'bumbaru_page_colors' );
-	add_submenu_page( 'bumbaru-3d', 'Filamenti i troškovi', 'Filamenti i troškovi', $cap, 'bumbaru-troskovi', 'bumbaru_page_costs' );
+	add_submenu_page( 'bumbaru-3d', 'Troškovi i zarada', 'Troškovi i zarada', $cap, 'bumbaru-troskovi', 'bumbaru_page_costs' );
 	add_submenu_page( 'bumbaru-3d', 'Podešavanja sajta', 'Podešavanja sajta', $cap, 'bumbaru-sajt', 'bumbaru_page_site' );
 	add_submenu_page( 'bumbaru-3d', 'Prodavnica i uvoz', 'Prodavnica i uvoz', $cap, 'bumbaru-uvoz', 'bumbaru_page_setup' );
 } );
@@ -46,14 +46,6 @@ add_action( 'admin_notices', function () {
 		return;
 	}
 	echo '<div class="notice notice-info"><p><strong>Bumbaru 3D je aktivan.</strong> Sledeći korak: <a href="' . esc_url( admin_url( 'admin.php?page=bumbaru-uvoz' ) ) . '">podesite prodavnicu i uvezite proizvode</a> (dva klika).</p></div>';
-} );
-
-// Posle nadogradnje na verziju 2: uvoz novih proizvoda (slavske modlice, dom i kuhinja, lutkice…).
-add_action( 'admin_notices', function () {
-	if ( ! get_option( 'bumbaru_update_notice' ) || ! current_user_can( 'manage_woocommerce' ) ) {
-		return;
-	}
-	echo '<div class="notice notice-warning"><p><strong>Bumbaru 3D 2.0:</strong> u paketu su novi proizvodi i fotografije. <a href="' . esc_url( admin_url( 'admin.php?page=bumbaru-uvoz' ) ) . '">Kliknite „Uvezi proizvode”</a>: postojeći proizvodi se osvežavaju, a cene koje ste upisali ostaju.</p></div>';
 } );
 
 function bumbaru_admin_head( $title, $lead = '' ) {
@@ -144,7 +136,7 @@ function bumbaru_calc_ui( $calc, $name, $context = 'page' ) {
 					<p class="bu-row" style="margin-top:14px"><label>Akcija, % <input type="number" min="1" max="90" step="1" data-c="sale_pct" style="width:70px" placeholder="10" /></label> <a href="#" class="button secondary" data-apply-sale>Upiši akcijsku cenu</a></p>
 					<p class="bu-note">Kad proizvod ima akcijsku cenu, na sajtu se sam pojavi bedž „−10%” i precrtana cena.</p>
 				<?php endif; ?>
-				<p class="bu-note" style="margin-top:12px">Cene filamenta, struje i rada menjate u <a href="<?php echo esc_url( admin_url( 'admin.php?page=bumbaru-troskovi' ) ); ?>">Filamenti i troškovi</a>.</p>
+				<p class="bu-note" style="margin-top:12px">Cene filamenta menjate u <a href="<?php echo esc_url( admin_url( 'admin.php?page=bumbaru-filament' ) ); ?>">Filament i boje</a>, a struje i rada u <a href="<?php echo esc_url( admin_url( 'admin.php?page=bumbaru-troskovi' ) ); ?>">Troškovi i zarada</a>.</p>
 			</div>
 		</div>
 	</div>
@@ -219,40 +211,7 @@ function bumbaru_page_calculator() {
 		</div>
 	</form>
 
-	<form class="bu-card" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-		<input type="hidden" name="action" value="bumbaru_bulk_prices" />
-		<?php wp_nonce_field( 'bumbaru_bulk_prices' ); ?>
-		<h2>Cene svih proizvoda</h2>
-		<p class="bu-note">Kad promenite cenu filamenta, struje ili zaradu, ovde vidite nove predloge za proizvode koji imaju sačuvan obračun. Štiklirajte one koje želite da promenite.</p>
-		<table class="bu-table">
-			<thead><tr><th class="w-xs"></th><th>Proizvod</th><th>Filament</th><th>Štampa</th><th>Trošak</th><th>Sada</th><th>Predlog</th></tr></thead>
-			<tbody>
-			<?php foreach ( $products as $p ) :
-				$calc = get_post_meta( $p->get_id(), '_bu_calc', true );
-				$has  = bumbaru_calc_has_data( $calc );
-				$r    = $has ? bumbaru_calc( $calc ) : null;
-				$now  = '' !== $p->get_price() ? (float) $p->get_regular_price() : 0;
-				?>
-				<tr>
-					<td><?php if ( $has && $r['price'] && (int) $r['price'] !== (int) $now ) : ?><input type="checkbox" name="apply[]" value="<?php echo (int) $p->get_id(); ?>" /><?php endif; ?></td>
-					<td><a href="<?php echo esc_url( get_edit_post_link( $p->get_id() ) ); ?>"><?php echo esc_html( $p->get_name() ); ?></a></td>
-					<?php if ( $has ) : ?>
-						<td><?php echo esc_html( round( $r['grams'], 1 ) . ' g' ); ?></td>
-						<td><?php echo esc_html( floor( $r['hours'] ) . ' h ' . round( ( $r['hours'] - floor( $r['hours'] ) ) * 60 ) . ' min' ); ?></td>
-						<td><?php echo esc_html( bumbaru_din_admin( $r['cost'] ) ); ?></td>
-						<td><?php echo $now ? esc_html( bumbaru_din_admin( $now ) ) : '—'; ?></td>
-						<td><strong><?php echo esc_html( bumbaru_din_admin( $r['price'] ) ); ?></strong></td>
-					<?php else : ?>
-						<td colspan="3" class="bu-note">nema obračuna: otvorite proizvod i popunite „Kalkulator cene”</td>
-						<td><?php echo $now ? esc_html( bumbaru_din_admin( $now ) ) : '—'; ?></td>
-						<td>—</td>
-					<?php endif; ?>
-				</tr>
-			<?php endforeach; ?>
-			</tbody>
-		</table>
-		<p><button class="button bu-btn" type="submit">Upiši izabrane cene</button></p>
-	</form>
+	<p class="bu-note">Predlozi cena za sve proizvode sa sačuvanim obračunom su u <a href="<?php echo esc_url( admin_url( 'admin.php?page=bumbaru-cene' ) ); ?>">Cene proizvoda</a>.</p>
 	</div>
 	<?php
 }
@@ -319,7 +278,7 @@ function bumbaru_page_prices() {
 		<?php wp_nonce_field( 'bumbaru_save_prices' ); ?>
 		<p><?php echo $empty ? '<strong>Bez cene: ' . (int) $empty . ' proizvoda.</strong> Bez cene proizvod ne može da se kupi preko sajta (samo preko Messengera) i ne ide u Google Shopping.' : 'Svi proizvodi imaju cenu.'; ?></p>
 		<table class="bu-table">
-			<thead><tr><th>Šifra</th><th>Proizvod</th><th>Kategorija</th><th>Opcije i doplate</th><th>Redovna cena, din</th><th>Akcijska cena, din</th><th>Slike</th></tr></thead>
+			<thead><tr><th>Šifra</th><th>Proizvod</th><th>Kategorija</th><th>Opcije i doplate</th><th>Redovna cena, din</th><th>Akcijska cena, din</th><th>Predlog kalkulatora</th><th>Slike</th></tr></thead>
 			<tbody>
 			<?php foreach ( $products as $p ) :
 				$cfg  = function_exists( 'bumbaru_config' ) ? bumbaru_config( $p ) : array();
@@ -329,6 +288,8 @@ function bumbaru_page_prices() {
 				}
 				$cats = wp_get_post_terms( $p->get_id(), 'product_cat', array( 'fields' => 'names' ) );
 				$imgs = ( $p->get_image_id() ? 1 : 0 ) + count( $p->get_gallery_image_ids() );
+				$calc = get_post_meta( $p->get_id(), '_bu_calc', true );
+				$rc   = bumbaru_calc_has_data( $calc ) ? bumbaru_calc( $calc ) : null;
 				?>
 				<tr<?php echo '' === $p->get_regular_price() ? ' style="background:#FFF6DA"' : ''; ?>>
 					<td><code><?php echo esc_html( $p->get_sku() ); ?></code></td>
@@ -337,12 +298,25 @@ function bumbaru_page_prices() {
 					<td class="bu-note" style="max-width:280px"><?php echo $opts ? nl2br( esc_html( $opts ) ) : '—'; ?></td>
 					<td><input type="text" inputmode="numeric" name="reg[<?php echo (int) $p->get_id(); ?>]" value="<?php echo esc_attr( $p->get_regular_price() ); ?>" placeholder="npr. 590" style="width:100px" /></td>
 					<td><input type="text" inputmode="numeric" name="sale[<?php echo (int) $p->get_id(); ?>]" value="<?php echo esc_attr( $p->get_sale_price() ); ?>" placeholder="prazno" style="width:100px" /></td>
+					<td><?php if ( $rc && $rc['price'] ) : ?><b><?php echo esc_html( bumbaru_din_admin( $rc['price'] ) ); ?></b><br /><span class="bu-note">trošak <?php echo esc_html( bumbaru_din_admin( $rc['cost'] ) ); ?></span><?php if ( (int) $rc['price'] !== (int) $p->get_regular_price() ) : ?><br /><a href="#" data-predlog="<?php echo (int) $rc['price']; ?>">upiši kao redovnu</a><?php endif; ?><?php else : ?><span class="bu-note">nema obračuna</span><?php endif; ?></td>
 					<td><?php echo $imgs ? (int) $imgs : '<span style="color:#9A3420">nema</span>'; ?></td>
 				</tr>
 			<?php endforeach; ?>
 			</tbody>
 		</table>
 		<p><button class="button bu-btn" type="submit">Sačuvaj sve cene</button></p>
+		<p class="bu-note">„Predlog kalkulatora” je cena iz obračuna u proizvodu (filament, struja, rad, zarada). „Upiši kao redovnu” samo popuni polje; čuva se dugmetom.</p>
+		<script>
+		document.addEventListener('click', function (e) {
+			var a = e.target.closest('[data-predlog]');
+			if (!a) return;
+			e.preventDefault();
+			var i = a.closest('tr').querySelector('input[name^="reg["]');
+			i.value = a.getAttribute('data-predlog');
+			i.dispatchEvent(new Event('change', { bubbles: true }));
+			i.style.background = '#FFF6DA';
+		});
+		</script>
 		<p class="bu-note">Predlog cene iz gramaže i vremena štampe daje <a href="<?php echo esc_url( admin_url( 'admin.php?page=bumbaru-kalkulator' ) ); ?>">Kalkulator cene</a>.</p>
 	</form>
 	</div>
@@ -402,71 +376,7 @@ function bumbaru_page_akcija() {
 	<?php
 }
 
-/* ——— Boje ——— */
-
-add_action( 'admin_post_bumbaru_save_colors', function () {
-	check_admin_referer( 'bumbaru_save_colors' );
-	if ( ! current_user_can( 'manage_woocommerce' ) ) {
-		wp_die( 'Nemate dozvolu.' );
-	}
-	$out  = array();
-	$used = array();
-	foreach ( (array) ( isset( $_POST['c'] ) ? wp_unslash( $_POST['c'] ) : array() ) as $row ) { // phpcs:ignore
-		$label = sanitize_text_field( isset( $row['label'] ) ? $row['label'] : '' );
-		if ( '' === $label ) {
-			continue;
-		}
-		$id = sanitize_title( ! empty( $row['id'] ) ? $row['id'] : remove_accents( $label ) );
-		if ( isset( $used[ $id ] ) ) {
-			$id .= '-' . count( $used );
-		}
-		$used[ $id ] = 1;
-		$face        = bumbaru_sanitize_hex( isset( $row['face'] ) ? $row['face'] : '', '#CCCCCC' );
-		$out[]       = array(
-			'id'    => $id,
-			'label' => $label,
-			'face'  => $face,
-			'edge'  => bumbaru_sanitize_hex( isset( $row['edge'] ) ? $row['edge'] : '', bumbaru_darken( $face ) ),
-			'dostupna' => ! empty( $row['dostupna'] ) ? 1 : 0,
-		);
-	}
-	if ( $out ) {
-		update_option( 'bumbaru_colors', $out );
-	}
-	bumbaru_admin_redirect( 'bumbaru-boje' );
-} );
-
-function bumbaru_page_colors() {
-	bumbaru_admin_head( 'Boje', 'Boje filamenta. Kupac na sajtu bira samo boje označene „Na stanju” (ukras sa imenom, privesci, klipovi, izbor boja na proizvodima). „Boja” je površina, a „ivica” tamnija nijansa za 3D izgled u pregledu uživo. Zvezdica na jelkama koristi boje upisane u proizvodu, na kartici „Konfigurator”.' );
-	?>
-	<form class="bu-card" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-		<input type="hidden" name="action" value="bumbaru_save_colors" />
-		<?php wp_nonce_field( 'bumbaru_save_colors' ); ?>
-		<table class="bu-table" id="bu-colors">
-			<thead><tr><th class="w-xs"></th><th>Naziv (vidi kupac)</th><th class="w-s">Oznaka</th><th class="w-s">Boja</th><th class="w-s">Ivica</th><th class="w-s">Na stanju</th><th class="w-xs"></th></tr></thead>
-			<tbody>
-			<?php foreach ( bumbaru_colors() as $i => $c ) : ?>
-				<tr>
-					<td><span class="bu-chip-preview" style="background:linear-gradient(135deg,<?php echo esc_attr( $c['face'] ); ?> 55%,<?php echo esc_attr( $c['edge'] ); ?> 55%)"></span></td>
-					<td><input type="text" name="c[<?php echo (int) $i; ?>][label]" value="<?php echo esc_attr( $c['label'] ); ?>" /></td>
-					<td><input type="text" name="c[<?php echo (int) $i; ?>][id]" value="<?php echo esc_attr( $c['id'] ); ?>" readonly title="Oznaka se ne menja, jer je koriste proizvodi i porudžbine." /></td>
-					<td><input type="color" class="bu-color-face" name="c[<?php echo (int) $i; ?>][face]" value="<?php echo esc_attr( $c['face'] ); ?>" /></td>
-					<td><input type="color" class="bu-color-edge" name="c[<?php echo (int) $i; ?>][edge]" value="<?php echo esc_attr( $c['edge'] ); ?>" /></td>
-					<td><label><input type="checkbox" name="c[<?php echo (int) $i; ?>][dostupna]" value="1"<?php checked( ! empty( $c['dostupna'] ) ); ?> /> na stanju</label></td>
-					<td><a href="#" class="bu-del" data-table-del title="Obriši">×</a></td>
-				</tr>
-			<?php endforeach; ?>
-			</tbody>
-			<template><tr><td><span class="bu-chip-preview" style="background:#ccc"></span></td><td><input type="text" name="c[__i__][label]" placeholder="npr. Ljubičasta" /></td><td><input type="text" name="c[__i__][id]" placeholder="sama se pravi" /></td><td><input type="color" class="bu-color-face" name="c[__i__][face]" value="#8E5BB5" /></td><td><input type="color" class="bu-color-edge" name="c[__i__][edge]" value="#603D7B" /></td><td><label><input type="checkbox" name="c[__i__][dostupna]" value="1" checked /> na stanju</label></td><td><a href="#" class="bu-del" data-table-del>×</a></td></tr></template>
-		</table>
-		<p><a href="#" class="button" data-table-add="#bu-colors">+ Nova boja</a> <button class="button bu-btn" type="submit">Sačuvaj boje</button></p>
-		<p class="bu-note">Opcije proizvoda sa nazivom boje (npr. „Crvena”, „Tirkizna”) automatski dobijaju kružić u toj boji.</p>
-	</form>
-	</div>
-	<?php
-}
-
-/* ——— Filamenti i troškovi ——— */
+/* ——— Troškovi i zarada (filamenti su u Filament i boje) ——— */
 
 add_action( 'admin_post_bumbaru_save_costs', function () {
 	check_admin_referer( 'bumbaru_save_costs' );
@@ -506,15 +416,13 @@ add_action( 'admin_post_bumbaru_save_costs', function () {
 		}
 		return $out;
 	};
-	update_option( 'bumbaru_filaments', $save_list( 'fil', array( 'material' => 'text', 'color' => 'text', 'price_kg' => 'num' ) ) );
 	update_option( 'bumbaru_extras', $save_list( 'ext', array( 'price' => 'num' ) ) );
 	bumbaru_admin_redirect( 'bumbaru-troskovi' );
 } );
 
 function bumbaru_page_costs() {
-	bumbaru_admin_head( 'Filamenti i troškovi', 'Ovde upisujete cene po kojima kalkulator računa. <strong>Upisane vrednosti su primeri</strong>: promenite ih na svoje cene filamenta, struje i rada.' );
+	bumbaru_admin_head( 'Troškovi i zarada', 'Struja, štampač, vaš rad, otpad, zarada i dodaci, po kojima kalkulator računa cenu. Cene filamenta su u <a href="' . esc_url( admin_url( 'admin.php?page=bumbaru-filament' ) ) . '">Filament i boje</a>, uz kalemove.' );
 	$c    = bumbaru_costs();
-	$mats = array( 'PLA', 'PLA Silk', 'PLA Matte', 'PETG', 'ASA', 'ABS', 'TPU', 'Drugo' );
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="bumbaru_save_costs" />
@@ -526,7 +434,7 @@ function bumbaru_page_costs() {
 				<label>Potrošnja štampača, W<input type="number" step="1" name="costs[power_w]" value="<?php echo esc_attr( $c['power_w'] ); ?>" /><small>Prosek tokom štampe.</small></label>
 				<label>Štampač, din po satu<input type="number" step="1" name="costs[machine_h]" value="<?php echo esc_attr( $c['machine_h'] ); ?>" /><small>Amortizacija, mlaznice, ploče.</small></label>
 				<label>Vaš rad, din po satu<input type="number" step="1" name="costs[labor_h]" value="<?php echo esc_attr( $c['labor_h'] ); ?>" /></label>
-				<label>Otpad, %<input type="number" step="1" name="costs[waste_pct]" value="<?php echo esc_attr( $c['waste_pct'] ); ?>" /><small>Podrška, purge, neuspele štampe.</small></label>
+				<label>Otpad, %<input type="number" step="1" name="costs[waste_pct]" value="<?php echo esc_attr( $c['waste_pct'] ); ?>" /><small>Podrška, purge, neuspele štampe. Isti broj se dodaje i na potrošnju sa stanja.</small></label>
 				<label>Zarada, %<input type="number" step="1" name="costs[margin_pct]" value="<?php echo esc_attr( $c['margin_pct'] ); ?>" /><small>Na trošak. Može i po proizvodu.</small></label>
 				<label>PDV, %<input type="number" step="1" name="costs[vat_pct]" value="<?php echo esc_attr( $c['vat_pct'] ); ?>" /><small>0 dok niste u sistemu PDV-a.</small></label>
 				<label>Zaokruživanje cene<select name="costs[rounding]">
@@ -535,26 +443,6 @@ function bumbaru_page_costs() {
 					<?php endforeach; ?>
 				</select></label>
 			</div>
-		</div>
-
-		<div class="bu-card">
-			<h2>Filamenti</h2>
-			<table class="bu-table" id="bu-fil">
-				<thead><tr><th>Naziv</th><th class="w-s">Materijal</th><th class="w-s">Boja</th><th class="w-s">Cena za 1 kg, din</th><th class="w-xs"></th></tr></thead>
-				<tbody>
-				<?php foreach ( bumbaru_filaments() as $i => $f ) : ?>
-					<tr>
-						<td><input type="hidden" name="fil[<?php echo (int) $i; ?>][id]" value="<?php echo esc_attr( $f['id'] ); ?>" /><input type="text" name="fil[<?php echo (int) $i; ?>][name]" value="<?php echo esc_attr( $f['name'] ); ?>" /></td>
-						<td><select name="fil[<?php echo (int) $i; ?>][material]"><?php foreach ( $mats as $m ) { echo '<option' . selected( $f['material'], $m, false ) . '>' . esc_html( $m ) . '</option>'; } ?></select></td>
-						<td><select name="fil[<?php echo (int) $i; ?>][color]"><option value="">—</option><?php foreach ( bumbaru_colors() as $col ) { echo '<option value="' . esc_attr( $col['id'] ) . '"' . selected( $f['color'], $col['id'], false ) . '>' . esc_html( $col['label'] ) . '</option>'; } ?></select></td>
-						<td><input type="number" step="1" name="fil[<?php echo (int) $i; ?>][price_kg]" value="<?php echo esc_attr( $f['price_kg'] ); ?>" /></td>
-						<td><a href="#" class="bu-del" data-table-del title="Obriši">×</a></td>
-					</tr>
-				<?php endforeach; ?>
-				</tbody>
-				<template><tr><td><input type="text" name="fil[__i__][name]" placeholder="npr. PETG crvena" /></td><td><select name="fil[__i__][material]"><?php foreach ( $mats as $m ) { echo '<option>' . esc_html( $m ) . '</option>'; } ?></select></td><td><select name="fil[__i__][color]"><option value="">—</option><?php foreach ( bumbaru_colors() as $col ) { echo '<option value="' . esc_attr( $col['id'] ) . '">' . esc_html( $col['label'] ) . '</option>'; } ?></select></td><td><input type="number" step="1" name="fil[__i__][price_kg]" value="2500" /></td><td><a href="#" class="bu-del" data-table-del>×</a></td></tr></template>
-			</table>
-			<p><a href="#" class="button" data-table-add="#bu-fil">+ Novi filament</a></p>
 		</div>
 
 		<div class="bu-card">
@@ -727,6 +615,7 @@ function bumbaru_page_setup() {
 				<p>Uvozi <?php echo (int) bumbaru_import_count(); ?> proizvoda sa fotografijama, tekstovima, karakteristikama, pitanjima i konfiguratorima, kategorije sa tekstovima i filterima i preporuke „Uz ovo preporučujemo”.</p>
 				<div class="bu-bar" data-import-bar><span></span></div>
 				<ol class="bu-log" data-import-log></ol>
+				<?php if ( get_option( 'bumbaru_import_done' ) ) : ?><p class="bu-note" style="color:#9A3420"><strong>Pažnja:</strong> ponovni uvoz vraća nazive, opise i fotografije iz paketa preko onih koje ste menjali u administraciji (cene ostaju). Novi proizvodi stižu sami uz nadogradnju plugina, pa ovo obično ne treba.</p><?php endif; ?>
 				<p><button class="button bu-btn" data-import-start data-nonce="<?php echo esc_attr( wp_create_nonce( 'bumbaru_import' ) ); ?>"><?php echo get_option( 'bumbaru_import_done' ) ? 'Uvezi ponovo' : 'Uvezi proizvode'; ?></button></p>
 				<p data-import-done style="display:none"><strong>Gotovo.</strong> <a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank">Otvorite sajt</a> · <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=product' ) ); ?>">Proizvodi</a></p>
 			</div>
@@ -744,7 +633,7 @@ function bumbaru_page_setup() {
 				<li><strong>Cena iz troškova štampe:</strong> Bumbaru 3D → Kalkulator cene, ili u proizvodu „Kalkulator cene”.</li>
 				<li><strong>Ime, motiv, boje, zvezdica, veličine:</strong> proizvod → kartica „Konfigurator”.</li>
 				<li><strong>Tekstovi, karakteristike, pitanja:</strong> proizvod → kartica „Bumbaru”.</li>
-				<li><strong>Boje u konfiguratorima:</strong> Bumbaru 3D → Boje.</li>
+				<li><strong>Boje u konfiguratorima:</strong> Bumbaru 3D → Filament i boje (kupci biraju boje koje imate na stanju).</li>
 				<li><strong>Porudžbine:</strong> WooCommerce → Porudžbine; izbor kupca (ime, boje…) piše uz svaki proizvod, sa slikom pregleda.</li>
 			</ul>
 		</div>
