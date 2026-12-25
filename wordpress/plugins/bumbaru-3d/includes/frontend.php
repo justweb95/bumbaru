@@ -104,6 +104,12 @@ function bumbaru_att_url( $id, $size = 'full' ) {
 	return $s ? $s[0] : '';
 }
 
+/** Boje zvezdice na jelki koje su na stanju (ako nijedna nije, sve izabrane u proizvodu). */
+function bumbaru_zvezde_na_stanju( $c ) {
+	$z = array_values( array_intersect( (array) $c['star_colors'], wp_list_pluck( bumbaru_colors_in_stock(), 'id' ) ) );
+	return $z ? $z : array_values( (array) $c['star_colors'] );
+}
+
 /** Izbor boje iz liste boja filamenta (samo boje na stanju), kao ColorPicker.astro. */
 function bumbaru_color_picker( $name, $label, $def, $args = array() ) {
 	$args  = wp_parse_args( $args, array( 'mix' => '', 'mix_default' => false, 'extra' => array(), 'attrs' => array() ) );
@@ -334,7 +340,8 @@ function bumbaru_live_slide( $product ) {
 			$out .= '</svg>';
 		}
 	} elseif ( 'jelka' === $c['type'] ) {
-		$out .= bumbaru_tree_svg( $c['tree'], $c['star_default'], $c['tree_color'], bumbaru_size_option_index( $c ) >= 0 );
+		$zv = bumbaru_zvezde_na_stanju( $c );
+		$out .= bumbaru_tree_svg( $c['tree'], in_array( $c['star_default'], $zv, true ) ? $c['star_default'] : $zv[0], $c['tree_color'], bumbaru_size_option_index( $c ) >= 0 );
 	} elseif ( $key ) {
 		$out .= '<svg class="kc-svg" viewBox="0 0 600 300" role="img" aria-label="Pregled privezaka sa vašim imenima" data-kc-svg></svg>';
 	}
@@ -614,9 +621,12 @@ function bumbaru_config_fields( $product ) {
 	if ( 'jelka' === $type ) {
 		$tree_label = $c['tree_color'] ? mb_strtolower( bumbaru_color( $c['tree_color'] )['label'], 'UTF-8' ) : 'zelena';
 		$out .= '<fieldset class="field"><legend class="flabel">Boja zvezdice</legend><div class="chips star-chips">';
-		foreach ( $c['star_colors'] as $id ) {
+		// Samo boje na stanju (3.0.1); ako nijedna od izabranih nije na stanju, ostaju sve izabrane.
+		$zvezde = bumbaru_zvezde_na_stanju( $c );
+		$z_def  = in_array( $c['star_default'], $zvezde, true ) ? $c['star_default'] : $zvezde[0];
+		foreach ( $zvezde as $id ) {
 			$col  = bumbaru_color( $id );
-			$out .= '<label class="chip"><input type="radio" name="zvezda" value="' . esc_attr( $id ) . '"' . ( $id === $c['star_default'] ? ' checked' : '' ) . ' data-label="' . esc_attr( $col['label'] ) . '" />'
+			$out .= '<label class="chip"><input type="radio" name="zvezda" value="' . esc_attr( $id ) . '"' . ( $id === $z_def ? ' checked' : '' ) . ' data-label="' . esc_attr( $col['label'] ) . '" />'
 				. '<span class="sw sw-star" style="--sf:' . esc_attr( $col['face'] ) . ';--se:' . esc_attr( $col['edge'] ) . '" aria-hidden="true"></span>' . esc_html( $col['label'] ) . '</label>';
 		}
 		$out .= '</div><p class="hint">Jelka je uvek ' . esc_html( $tree_label ) . ( 'mini' === $c['tree'] ? ' sa braon stablom' : '' ) . ', a birate boju zvezdice na vrhu. Kliknite na boju i vidite je na jelki.</p></fieldset>';
