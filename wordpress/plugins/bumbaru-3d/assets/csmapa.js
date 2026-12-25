@@ -114,6 +114,13 @@
       s += '<text x="' + cx + '" y="258.2" text-anchor="middle" font-family="' + F_NASLOV + '" font-weight="800" font-size="3.7" fill="' + tam + '" data-fit="' + (w - 3) + '">' + esc(c[1]) + '</text>';
       if (c[2]) s += '<text x="' + cx + '" y="262.4" text-anchor="middle" font-family="' + F_TEKST + '" font-size="2.5" fill="' + siva + '" data-fit="' + (w - 3) + '">' + esc(c[2]) + '</text>';
     });
+    // posveta sa sličicom: „Made especially for [slika] Ime”; raspored po širini teksta radi poravnaj()
+    if (st.ime && o.avatar !== 'none') {
+      var za = T.za.split('%s'), f = '" font-family="' + F_KURZIV + '" font-style="italic" font-weight="900" fill="' + tam + '"';
+      return s + '<g data-za-g><text x="0" y="278.6" font-size="5' + f + ' data-za-1>' + esc(za[0].trim()) + '</text>'
+        + '<g data-za-av>' + avatar(o, 0, 270.8, 12) + '</g>'
+        + '<text x="0" y="279" font-size="6.6' + f + ' data-za-2>' + esc(st.ime + (za[1] || '')) + '</text></g>';
+    }
     var dno = st.ime ? T.za.replace('%s', st.ime) : m.fakt[j];
     s += '<text x="105" y="278.5" text-anchor="middle" font-family="' + (st.ime ? F_KURZIV : F_TEKST) + '"' + (st.ime ? ' font-style="italic" font-weight="900" font-size="5"' : ' font-weight="600" font-size="3.4" letter-spacing=".8"') + ' fill="' + tam + '" data-fit="160">' + esc(st.ime ? dno : dno.toUpperCase()) + '</text>';
     return s;
@@ -145,6 +152,16 @@
       var w = t.getComputedTextLength ? t.getComputedTextLength() : 0;
       if (w > max && w) t.setAttribute('font-size', (fs * max / w).toFixed(2));
     });
+    var z = root.querySelector('[data-za-g]');
+    if (z) {
+      var z1 = z.querySelector('[data-za-1]'), z2 = z.querySelector('[data-za-2]'), raz = 2.6, sl = 12;
+      z1.setAttribute('font-size', 5); z2.setAttribute('font-size', 6.6);
+      var w1 = z1.getComputedTextLength(), w2 = z2.getComputedTextLength(), mesta = 168 - w1 - sl - 2 * raz;
+      if (w2 > mesta) { z2.setAttribute('font-size', (6.6 * mesta / w2).toFixed(2)); w2 = z2.getComputedTextLength(); }
+      z.querySelector('[data-za-av]').setAttribute('transform', 'translate(' + (w1 + raz).toFixed(2) + ' 0)');
+      z2.setAttribute('x', (w1 + sl + 2 * raz).toFixed(2));
+      z.setAttribute('transform', 'translate(' + (105 - (w1 + w2 + sl + 2 * raz) / 2).toFixed(2) + ' 0)');
+    }
     var g = root.querySelector('[data-ime-g]');
     if (!g) return;
     var t = g.querySelector('[data-ime-t]'), fs = 10;
@@ -183,9 +200,9 @@
   function vidi() { var t = document.querySelector('[data-thumb="live"]'); if (t && t.getAttribute('aria-pressed') !== 'true') t.click(); }
   function opis() {
     var mvpM = val('cs_model') !== 'info';
-    $('[data-cs-model-hint]').textContent = mvpM ? 'MVP: „Most Valuable Player”, slika i ime igrača.' : 'General Info: podaci o mapi (izdata, autor, tip, igrači, lokacija). Ime nije obavezno, štampa se kao posveta u dnu.';
+    $('[data-cs-model-hint]').textContent = mvpM ? 'MVP: „Most Valuable Player”, slika i ime igrača.' : 'General Info: podaci o mapi (izdata, autor, tip, igrači, lokacija). Ime nije obavezno, štampa se kao posveta u dnu, sa sličicom ako je pošaljete.';
     $('[data-cs-ime-l]').textContent = mvpM ? 'Ime igrača (nick)' : 'Ime za posvetu (nije obavezno)';
-    $('[data-cs-steam-f]').hidden = !mvpM;
+    $('[data-cs-steam-f]').hidden = !mvpM && !ime.value.trim(); // General Info: slika ide samo uz posvetu
   }
   box.addEventListener('change', function () { opis(); zakazi(); vidi(); });
   ime.addEventListener('input', function () {
@@ -194,6 +211,7 @@
     cnt.textContent = ime.value.length + '/16';
     $('[data-cs-err-ime]').textContent = imeHint;
     ime.classList.remove('is-err');
+    opis();
     zakazi();
   });
   ime.addEventListener('focus', vidi);
@@ -212,15 +230,16 @@
   function proveri() {
     var st = stanje();
     if (st.model === 'mvp' && !st.ime) { greska(ime, 'Upišite ime igrača (nick) koje štampamo na podlozi.', '[data-cs-err-ime]'); return null; }
-    if (st.model === 'mvp' && !steamOk(steam.value)) { greska(steam, 'Link nije ispravan. Primer: https://steamcommunity.com/id/vasnick (ili ostavite prazno).', '[data-cs-err-steam]'); return null; }
-    st.steam = st.model === 'mvp' ? steam.value.trim() : '';
+    var saSl = st.model === 'mvp' || !!st.ime;
+    if (saSl && !steamOk(steam.value)) { greska(steam, 'Link nije ispravan. Primer: https://steamcommunity.com/id/vasnick (ili ostavite prazno).', '[data-cs-err-steam]'); return null; }
+    st.steam = saSl ? steam.value.trim() : '';
     return st;
   }
   function linije(st) {
     var m = D.mape[st.mapa];
     var out = ['Mapa: ' + m.naziv, 'Model podloge: ' + (st.model === 'info' ? 'General Info' : 'MVP'), 'Jezik na podlozi: ' + st.jezik.toUpperCase()];
     if (st.ime) out.push((st.model === 'info' ? 'Posveta za: ' : 'Ime igrača: ') + st.ime);
-    if (st.model === 'mvp') out.push(st.steam ? 'Steam profil: ' + st.steam : 'Slika igrača: šaljem posle porudžbine (ili bez slike)');
+    if (st.model === 'mvp' || st.ime) out.push(st.steam ? 'Steam profil: ' + st.steam : 'Slika igrača: šaljem posle porudžbine (ili bez slike)');
     var nap = form && form.querySelector('[name="napomena"]');
     if (nap && nap.value.trim()) out.push('Napomena: ' + nap.value.trim());
     return out;

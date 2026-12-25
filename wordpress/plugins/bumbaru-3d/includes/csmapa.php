@@ -232,7 +232,8 @@ function bumbaru_cs_choice( $product, $get ) {
 	if ( 'mvp' === $model && '' === $ime ) {
 		return new WP_Error( 'ime', 'Upišite ime igrača (nick) koje štampamo na podlozi.' );
 	}
-	$steam = 'mvp' === $model ? bumbaru_cs_steam( $get( 'steam', '' ) ) : ''; // General Info nema sliku igrača
+	$sa_sl = 'mvp' === $model || '' !== $ime; // General Info: slika samo uz posvetu (ime)
+	$steam = $sa_sl ? bumbaru_cs_steam( $get( 'steam', '' ) ) : '';
 	if ( false === $steam ) {
 		return new WP_Error( 'steam', 'Link do Steam profila nije ispravan. Primer: https://steamcommunity.com/id/vasnick (ili ostavite prazno).' );
 	}
@@ -244,7 +245,7 @@ function bumbaru_cs_choice( $product, $get ) {
 	if ( '' !== $ime ) {
 		$lines[] = array( 'mvp' === $model ? 'Ime igrača' : 'Posveta za', $ime );
 	}
-	if ( 'mvp' === $model ) {
+	if ( $sa_sl ) {
 		$lines[] = array( 'Slika igrača', $steam ? 'preuzimamo sa Steam profila' : 'kupac šalje posle porudžbine ili bez slike' );
 	}
 	if ( $steam ) {
