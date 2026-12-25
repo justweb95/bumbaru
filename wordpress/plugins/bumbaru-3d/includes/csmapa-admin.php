@@ -212,7 +212,7 @@ add_action( 'admin_post_bumbaru_cs_podloga', function () {
 	<label>Model<select data-k="model"><option value="mvp"<?php selected( 'mvp', $raw['model'] ); ?>>MVP</option><option value="info"<?php selected( 'info', $raw['model'] ); ?>>General Info</option></select></label>
 	<label>Jezik<select data-k="jezik"><option value="en"<?php selected( 'en', $raw['jezik'] ); ?>>EN</option><option value="sr"<?php selected( 'sr', $raw['jezik'] ); ?>>SR</option></select></label>
 	<label>Ime igrača<input type="text" data-k="ime" maxlength="16" value="<?php echo esc_attr( $raw['ime'] ); ?>" /></label>
-	<label>Slika igrača (samo MVP)<input type="file" accept="image/*" data-avatar /></label>
+	<label>Slika igrača (General Info: uz ime)<input type="file" accept="image/*" data-avatar /></label>
 	<label class="chk"><input type="checkbox" data-bez-slike /> bez slike</label>
 	<label class="chk"><input type="checkbox" data-obris /> obris mape (za probu)</label>
 	<button type="button" onclick="window.print()">Štampaj</button>
