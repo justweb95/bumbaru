@@ -73,3 +73,8 @@ odozgo, providna pozadina, 10 px/mm), `izvestaji/` (dimenzije, masa, šta je dod
 - Raspored, krovovi, kamionet, boje i mere isti kao v3 (112 × 103,3 × 12,8 mm). 3MF ~0,3 MB umesto 4,5 MB.
 - Skripta: `scripts/cs-mape-3d/inferno/v4/inferno_v4.py` (ulaz je v1 3MF, samo zbog podešavanja i slova A/B).
 - Vraćanje na v3: isti fajlovi iz commita 14b2308; na v1: iz 837b64e.
+
+## 2.9.7 (25. 12. 2026) – nova Mirage mapa (v3, zelena)
+- Zamenjeni samo `assets/cs/3mf/mirage.3mf` i `assets/cs/mapa-mirage.webp`. Mere iste (112 × 94,8 mm), visina 11,4 mm. Filament 4 je sada zelena #2F5233 (ranije braon).
+- Čista mapa od prizmi, kuće u prazninama, cerada na B i 3 palme kod A zelene. Skripta: `scripts/cs-mape-3d/mirage/v3/` (ulaz je stari 3MF iz commita 65606e2).
+- Vraćanje na staru: `git checkout 65606e2 -- wordpress/plugins/bumbaru-3d/assets/cs/3mf/mirage.3mf wordpress/plugins/bumbaru-3d/assets/cs/mapa-mirage.webp`
