@@ -124,7 +124,7 @@ add_action( 'woocommerce_product_data_panels', function () {
 				'value'       => bumbaru_color_choices_to_text( $cfg['izbor_boja'] ),
 				'rows'        => 2,
 				'placeholder' => "Boja jelke = zelena\nBoja zvezde = zlatna",
-				'description' => 'Jedno polje po redu: Naziv = podrazumevana boja (oznaka iz Bumbaru 3D → Boje). Kupac bira od boja koje su na stanju.',
+				'description' => 'Jedno polje po redu: Naziv = podrazumevana boja (oznaka iz Bumbaru 3D → Filament i boje). Kupac bira od boja koje su na stanju.',
 				'desc_tip'    => false,
 			) );
 			$crt = array( '' => '— bez crteža —' );

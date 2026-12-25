@@ -484,7 +484,7 @@ function bumbaru_migrate_ng26() {
 			$cfg['set_extra'] = 280; // 5 imena = 1.400 din
 		}
 		update_post_meta( $id, '_bu_config', $cfg );
-		// Cena ostaje ova i kad se sačuvaju „Filamenti i troškovi”.
+		// Cena ostaje ova i kad se sačuvaju „Troškovi i zarada” ili cene filamenta.
 		$calc = get_post_meta( $id, '_bu_calc', true );
 		if ( is_array( $calc ) && ( ! isset( $calc['prati'] ) || ! empty( $calc['prati'] ) ) ) {
 			$calc['prati'] = 0;
@@ -496,8 +496,6 @@ function bumbaru_migrate_ng26() {
 		}
 		$log[] = $slug . ' = ' . ( '' === $v[0] ? 'na upit' : $v[0] );
 	}
-	// Uvoz osvežava proizvode (nove proizvode, fotografije, tekstove): poruka u administraciji.
-	update_option( 'bumbaru_update_notice', 1 );
 	wp_cache_flush();
 	do_action( 'litespeed_purge_all' ); // keš stranica (LiteSpeed), ako postoji
 	update_option( 'bumbaru_migrate_ng26', 1 );
@@ -672,7 +670,6 @@ function bumbaru_migrate_265() {
 			}
 		}
 	}
-	update_option( 'bumbaru_update_notice', 1 ); // uvoz pravi novi proizvod
 	wp_cache_flush();
 	do_action( 'litespeed_purge_all' );
 	update_option( 'bumbaru_migrate_265', 1 );

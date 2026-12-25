@@ -1,7 +1,7 @@
 <?php
 /**
  * Podaci koje vodite u pluginu: boje, filamenti, troškovi štampe i dodaci.
- * Sve se menja u Bumbaru 3D u administraciji.
+ * Boje, cene filamenta i kalemi se menjaju u Bumbaru 3D → Filament i boje, troškovi u Troškovi i zarada.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -107,7 +107,7 @@ function bumbaru_default_filaments() {
 		array( 'id' => 'pla-tirkizna', 'name' => 'PLA tirkizna', 'material' => 'PLA', 'color' => 'tirkizna', 'price_kg' => 2500 ),
 		array( 'id' => 'petg-crna', 'name' => 'PETG crna', 'material' => 'PETG', 'color' => 'crna', 'price_kg' => 2800 ),
 		array( 'id' => 'asa-crna', 'name' => 'ASA crna', 'material' => 'ASA', 'color' => 'crna', 'price_kg' => 3600 ),
-		array( 'id' => 'pla-bez', 'name' => 'PLA bež', 'material' => 'PLA', 'color' => 'bež', 'price_kg' => 2500 ),
+		array( 'id' => 'pla-bez', 'name' => 'PLA bež', 'material' => 'PLA', 'color' => 'bez', 'price_kg' => 2500 ),
 	);
 }
 
@@ -160,7 +160,43 @@ function bumbaru_install_defaults() {
 
 function bumbaru_colors() {
 	$c = get_option( 'bumbaru_colors' );
+	return bumbaru_colors_po_stanju( ( is_array( $c ) && $c ) ? array_values( $c ) : bumbaru_default_colors() );
+}
+
+/** Boje kako su sačuvane, bez računanja „na stanju” (za stranu Filament i boje). */
+function bumbaru_colors_sacuvane() {
+	$c = get_option( 'bumbaru_colors' );
 	return ( is_array( $c ) && $c ) ? array_values( $c ) : bumbaru_default_colors();
+}
+
+/** Grami na stanju po boji, iz kalemova (Filament i boje). Prazno dok nema upisanih kalemova. */
+function bumbaru_kalemi_po_boji() {
+	$k = get_option( 'bumbaru_kalemi' );
+	$o = array();
+	foreach ( is_array( $k ) ? $k : array() as $r ) {
+		$b       = isset( $r['boja'] ) ? (string) $r['boja'] : '';
+		$o[ $b ] = ( isset( $o[ $b ] ) ? $o[ $b ] : 0 ) + max( 0, (float) ( isset( $r['ostalo'] ) ? $r['ostalo'] : 0 ) );
+	}
+	return $o;
+}
+
+/**
+ * 3.0.1: boja je „na stanju” (kupac je bira na sajtu) kad je ima bar toliko grama na kalemima
+ * (Filament i boje → „Kupci biraju boju dok ima bar”, početno 50 g). Po boji se može staviti i „uvek” ili „nikad”.
+ * Dok nijedan kalem nije upisan, važi ručna oznaka kao ranije.
+ */
+function bumbaru_colors_po_stanju( $boje ) {
+	$g = bumbaru_kalemi_po_boji();
+	if ( ! $g ) {
+		return $boje;
+	}
+	$s   = get_option( 'bumbaru_fil_set' );
+	$min = is_array( $s ) && isset( $s['min_kupci'] ) ? (float) $s['min_kupci'] : 50;
+	foreach ( $boje as $i => $c ) {
+		$r = isset( $c['rezim'] ) ? $c['rezim'] : 'auto';
+		$boje[ $i ]['dostupna'] = 'uvek' === $r ? 1 : ( 'nikad' === $r ? 0 : (int) ( isset( $g[ $c['id'] ] ) && $g[ $c['id'] ] >= $min ) );
+	}
+	return $boje;
 }
 
 function bumbaru_filaments() {

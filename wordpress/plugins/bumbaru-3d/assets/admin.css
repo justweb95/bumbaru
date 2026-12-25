@@ -97,3 +97,16 @@ a.bu-kpi:hover { border-color: var(--ink); color: var(--ink); }
 .bu-fil-forma [hidden] { display: none !important; }
 .bu-fil-tabela td:nth-child(2) { white-space: nowrap; }
 .bu-fil-tabela .bu-fil-traka { width: 120px; }
+/* 3.0.1 Filament i boje */
+.bu-fil-tabela .bu-fil-boja { white-space: nowrap; }
+.bu-fil-tabela .bu-fil-boja input[type=color] { width: 34px; height: 30px; vertical-align: middle; }
+.bu-fil-tabela .bu-fil-boja input[type=text] { width: 140px; vertical-align: middle; }
+.bu-fil-tabela select[name$="[rezim]"] { width: 120px; }
+.bu-fil-tabela input.bu-fil-g { width: 78px; }
+.bu-fil-tabela input[name$="[napomena]"] { width: 100%; min-width: 160px; }
+.bu-fil-cena { display: flex; gap: 6px; align-items: center; white-space: nowrap; margin: 2px 0; }
+.bu-fil-tabela .bu-fil-cena select { width: 100px; }
+.bu-fil-tabela .bu-fil-cena input[type=number] { width: 86px; }
+.bu-fil-da { color: #2F6B3B; font-weight: 600; font-size: 12px; }
+.bu-fil-tabela tr.bu-fil-grupa.is-bez td { background: #FAF8F4; }
+.bu-fil-tabela:not(.is-svi) tr.is-prazan { display: none; }

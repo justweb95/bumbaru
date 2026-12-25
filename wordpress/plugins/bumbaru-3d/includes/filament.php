@@ -1,10 +1,11 @@
 <?php
 /**
- * Filament na stanju (3.0): kalemi, potrošnja i automatsko oduzimanje kad se skine 3MF iz porudžbine.
+ * Filament i boje (3.0, spojeno 3.0.1): boje sajta, kalemi, cene filamenta, potrošnja i automatsko oduzimanje
+ * kad se skine 3MF iz porudžbine. Kupac na sajtu bira boje koje su na stanju (data.php: bumbaru_colors_po_stanju).
  *
  * Kalem: boja (oznaka kao kod Boja: bela, crna, bez…), materijal, težina i koliko je ostalo, u gramima.
  * Potrošnja se računa iz modela koji se skida: zapremina i površina svakog dela po boji, pa
- * grami = (ljuska + ispuna) × gustina, + otpad (podešava se, početno 10 %). Ljuska = površina × debljina zida,
+ * grami = (ljuska + ispuna) × gustina, + otpad (isti kao u Troškovima i zaradi, početno 10 %). Ljuska = površina × debljina zida,
  * najviše cela zapremina. To je procena, kao „Model filament” u sliceru; podešavanja se menjaju na strani.
  * Jedna stavka porudžbine se oduzima jednom (oznaka _bu_fil), ponovno skidanje ne oduzima opet.
  * Oduzima se prvo od načetog kalema te boje (najmanje ostalo), pa od sledećeg.
@@ -19,15 +20,18 @@ function bumbaru_fil_default_set() {
 		'gustina' => 1.24, // g/cm³ (PLA)
 		'zid'     => 0.8,  // mm: zidovi i gornji/donji slojevi
 		'ispuna'  => 15,   // %
-		'otpad'   => 10,   // % na procenu
-		'prag'    => 200,  // g: ispod ovoga boja je „pri kraju”
-		'bez'     => '',   // boja za modele bez boje (modlice…); prazno = samo zapis, bez oduzimanja
+		'prag'      => 200, // g: ispod ovoga boja je „pri kraju”
+		'min_kupci' => 50,  // g: kupci biraju boju dok je ima bar toliko (data.php)
+		'bez'       => '',  // boja za modele bez boje (modlice…); prazno = samo zapis, bez oduzimanja
 	);
 }
 
+/** Podešavanja potrošnje; otpad je isti kao u Troškovima i zaradi (jedan broj za cenu i za stanje). */
 function bumbaru_fil_set() {
-	$s = get_option( 'bumbaru_fil_set' );
-	return wp_parse_args( is_array( $s ) ? $s : array(), bumbaru_fil_default_set() );
+	$s          = get_option( 'bumbaru_fil_set' );
+	$s          = wp_parse_args( is_array( $s ) ? $s : array(), bumbaru_fil_default_set() );
+	$s['otpad'] = (float) bumbaru_costs()['waste_pct'];
+	return $s;
 }
 
 /** Oznaka boje iz naziva: „Tamno zelena” → tamno-zelena, „Bež” → bez (isto kao oznake u Bojama). */
@@ -42,7 +46,18 @@ function bumbaru_kalemi() {
 }
 
 function bumbaru_kalemi_sacuvaj( $k ) {
+	$pre = bumbaru_fil_dostupne();
 	update_option( 'bumbaru_kalemi', array_values( $k ), false );
+	if ( bumbaru_fil_dostupne() !== $pre ) {
+		do_action( 'litespeed_purge_all' ); // boje koje kupac bira su se promenile: strane sa izborom boja iz keša
+	}
+}
+
+/** Oznake boja koje kupac sada bira. */
+function bumbaru_fil_dostupne() {
+	return array_values( wp_list_pluck( array_filter( bumbaru_colors(), function ( $c ) {
+		return ! empty( $c['dostupna'] );
+	} ), 'id' ) );
 }
 
 function bumbaru_fil_dnevnik() {
@@ -54,7 +69,7 @@ function bumbaru_fil_dnevnik_sacuvaj( $d ) {
 	update_option( 'bumbaru_fil_dnevnik', array_slice( array_values( $d ), 0, 400 ), false );
 }
 
-/** Boje za izbor: boje sa sajta (Bumbaru 3D → Boje) i boje sa kalema koje nisu na sajtu. */
+/** Boje: sve boje sa sajta (od 3.0.1 i sve boje kalemova), sa „na stanju” po kalemima. */
 function bumbaru_fil_boje() {
 	$o = array();
 	foreach ( bumbaru_colors() as $c ) {
@@ -502,47 +517,136 @@ function bumbaru_fil_pocetno() {
 }
 add_action( 'admin_init', 'bumbaru_fil_pocetno' );
 
-/* ——— Strana „Filament na stanju” ——— */
+/**
+ * 3.0.1: jedna strana za boje, cene filamenta i kalemove. Boje sa kalema kojih nema u bojama sajta (bež, tamno zelena,
+ * tamno plava) postaju boje sajta; svaki kalem dobija red u ceni filamenta (materijal + boja) ako ga nema; oznaka boje
+ * u filamentu se ispravlja (stari podrazumevani „bež” umesto „bez”). Ostali podaci se ne menjaju.
+ */
+function bumbaru_fil_migrate_301() {
+	if ( get_option( 'bumbaru_fil_301' ) || ! get_option( 'bumbaru_kalemi_pocetno' ) ) {
+		return;
+	}
+	$boje = bumbaru_colors_sacuvane();
+	$ids  = wp_list_pluck( $boje, 'id' );
+	foreach ( bumbaru_kalemi() as $k ) {
+		if ( ! in_array( $k['boja'], $ids, true ) ) {
+			$face   = bumbaru_sanitize_hex( $k['hex'], '#9A9A9A' );
+			$boje[] = array( 'id' => $k['boja'], 'label' => $k['naziv'], 'face' => $face, 'edge' => bumbaru_darken( $face ), 'dostupna' => 0 );
+			$ids[]  = $k['boja'];
+		}
+	}
+	update_option( 'bumbaru_colors', array_values( $boje ) );
+	$fil = bumbaru_filaments();
+	foreach ( $fil as $i => $f ) {
+		$fil[ $i ]['color'] = $f['color'] ? bumbaru_fil_kljuc( $f['color'] ) : '';
+	}
+	update_option( 'bumbaru_filaments', array_values( $fil ) );
+	foreach ( bumbaru_kalemi() as $k ) {
+		bumbaru_fil_cena_kg( $k['materijal'], $k['boja'], null );
+	}
+	update_option( 'bumbaru_fil_301', 1 );
+	do_action( 'litespeed_purge_all' );
+}
+add_action( 'admin_init', 'bumbaru_fil_migrate_301', 11 );
+
+/**
+ * Red u ceni filamenta za materijal + boju: napravi ga ako ga nema (cena kao drugi istog materijala, ili 2.500),
+ * a sa $cena_kg upiše novu cenu (posle kupovine kalema). Vraća id reda.
+ */
+function bumbaru_fil_cena_kg( $materijal, $boja, $cena_kg ) {
+	$fil  = bumbaru_filaments();
+	$isti = null;
+	$slic = null;
+	foreach ( $fil as $i => $f ) {
+		if ( strtolower( $f['material'] ) === strtolower( $materijal ) ) {
+			$slic = null === $slic ? (float) $f['price_kg'] : $slic;
+			if ( (string) $f['color'] === (string) $boja ) {
+				$isti = $i;
+			}
+		}
+	}
+	if ( null === $isti ) {
+		$id = sanitize_title( remove_accents( $materijal . '-' . $boja ) );
+		foreach ( $fil as $f ) {
+			if ( $f['id'] === $id ) {
+				$id .= '-2';
+			}
+		}
+		$fil[] = array( 'id' => $id, 'name' => $materijal . ' ' . mb_strtolower( bumbaru_fil_boja( $boja )['naziv'] ), 'material' => $materijal, 'color' => $boja, 'price_kg' => null !== $cena_kg ? $cena_kg : ( null !== $slic ? $slic : 2500 ) );
+		$isti  = count( $fil ) - 1;
+	} elseif ( null !== $cena_kg ) {
+		$fil[ $isti ]['price_kg'] = $cena_kg;
+	}
+	update_option( 'bumbaru_filaments', array_values( $fil ) );
+	return $fil[ $isti ]['id'];
+}
+
+/* ——— Strana „Filament i boje” ——— */
 
 // Odmah posle Početne (generator i modeli se dodaju kasnije, na poziciju 1 i 2).
 add_action( 'admin_menu', function () {
-	add_submenu_page( 'bumbaru-3d', 'Filament na stanju', 'Filament na stanju', 'manage_woocommerce', 'bumbaru-filament', 'bumbaru_page_filament', 1 );
+	add_submenu_page( 'bumbaru-3d', 'Filament i boje', 'Filament i boje', 'manage_woocommerce', 'bumbaru-filament', 'bumbaru_page_filament', 1 );
+	add_submenu_page( '', 'Boje', 'Boje', 'manage_woocommerce', 'bumbaru-boje', '__return_null' ); // stara adresa
 }, 30 );
+
+// Stara strana Boje je sada deo Filamenta i boja.
+add_action( 'admin_init', function () {
+	if ( isset( $_GET['page'] ) && 'bumbaru-boje' === $_GET['page'] ) { // phpcs:ignore
+		wp_safe_redirect( admin_url( 'admin.php?page=bumbaru-filament' ) );
+		exit;
+	}
+} );
+
+/** Nova boja na sajtu (iz obrasca za kalem). Vraća oznaku. */
+function bumbaru_fil_nova_boja( $naziv, $hex ) {
+	$boje = bumbaru_colors_sacuvane();
+	$id   = bumbaru_fil_kljuc( $naziv );
+	foreach ( $boje as $c ) {
+		if ( $c['id'] === $id ) {
+			return $id;
+		}
+	}
+	$face   = bumbaru_sanitize_hex( $hex, '#9A9A9A' );
+	$boje[] = array( 'id' => $id, 'label' => $naziv, 'face' => $face, 'edge' => bumbaru_darken( $face ), 'dostupna' => 0 );
+	update_option( 'bumbaru_colors', array_values( $boje ) );
+	return $id;
+}
 
 add_action( 'admin_post_bumbaru_fil_dodaj', function () {
 	check_admin_referer( 'bumbaru_fil_dodaj' );
 	if ( ! current_user_can( 'manage_woocommerce' ) ) {
 		wp_die( 'Nemate dozvolu.' );
 	}
-	$p     = wp_unslash( $_POST ); // phpcs:ignore
-	$boja  = isset( $p['boja'] ) ? sanitize_key( $p['boja'] ) : '';
-	$nova  = isset( $p['nova'] ) ? sanitize_text_field( $p['nova'] ) : '';
-	$hex   = isset( $p['hex'] ) ? sanitize_hex_color( $p['hex'] ) : '';
-	if ( '_nova' === $boja || ( ! $boja && $nova ) ) {
-		$boja = bumbaru_fil_kljuc( $nova );
+	$p    = wp_unslash( $_POST ); // phpcs:ignore
+	$boja = isset( $p['boja'] ) ? sanitize_key( $p['boja'] ) : '';
+	$nova = isset( $p['nova'] ) ? trim( sanitize_text_field( $p['nova'] ) ) : '';
+	if ( '_nova' === $boja ) {
+		$boja = '' !== $nova ? bumbaru_fil_nova_boja( $nova, isset( $p['hex'] ) ? $p['hex'] : '' ) : '';
 	}
 	if ( ! $boja ) {
 		bumbaru_admin_redirect( 'bumbaru-filament', array( 'greska' => 'boja' ) );
 	}
 	$b      = bumbaru_fil_boja( $boja );
-	$naziv  = $b['sajt'] || ! $nova ? $b['naziv'] : $nova;
-	$hex    = $b['sajt'] ? $b['hex'] : ( $hex ? $hex : $b['hex'] );
+	$mat    = isset( $p['materijal'] ) ? sanitize_text_field( $p['materijal'] ) : 'PLA';
 	$tezina = max( 1, (float) str_replace( ',', '.', isset( $p['tezina'] ) ? $p['tezina'] : 1000 ) );
 	$puno   = min( 100, max( 0, (float) ( isset( $p['puno'] ) ? $p['puno'] : 100 ) ) );
-	$n      = min( 50, max( 1, (int) ( isset( $p['kom'] ) ? $p['kom'] : 1 ) ) );
-	$k      = bumbaru_kalemi();
+	$n      = min( 50, max( 0, (int) ( isset( $p['kom'] ) ? $p['kom'] : 1 ) ) );
+	$cena   = isset( $p['cena'] ) && '' !== $p['cena'] ? max( 0, (float) str_replace( ',', '.', $p['cena'] ) ) : '';
+	// Cena za kg u kalkulatoru = cena ovog kalema (ili postojeća, ako cena nije upisana).
+	bumbaru_fil_cena_kg( $mat, $boja, '' !== $cena ? round( $cena / $tezina * 1000 ) : null );
+	$k = bumbaru_kalemi();
 	for ( $i = 0; $i < $n; $i++ ) {
 		$k[] = array(
 			'id'        => wp_generate_password( 8, false ),
 			'boja'      => $boja,
-			'naziv'     => $naziv,
-			'hex'       => $hex,
-			'materijal' => isset( $p['materijal'] ) ? sanitize_text_field( $p['materijal'] ) : 'PLA',
+			'naziv'     => $b['naziv'],
+			'hex'       => $b['hex'],
+			'materijal' => $mat,
 			'tezina'    => $tezina,
 			'ostalo'    => round( $tezina * $puno / 100, 1 ),
 			'kupljen'   => isset( $p['kupljen'] ) && preg_match( '#^\d{4}-\d{2}-\d{2}$#', $p['kupljen'] ) ? $p['kupljen'] : '',
-			'cena'      => isset( $p['cena'] ) && '' !== $p['cena'] ? max( 0, (float) str_replace( ',', '.', $p['cena'] ) ) : '',
-			'napomena'  => isset( $p['napomena'] ) ? sanitize_text_field( $p['napomena'] ) : '',
+			'cena'      => $cena,
+			'napomena'  => '',
 		);
 	}
 	bumbaru_kalemi_sacuvaj( $k );
@@ -555,33 +659,102 @@ add_action( 'admin_post_bumbaru_fil_stanje', function () {
 	if ( ! current_user_can( 'manage_woocommerce' ) ) {
 		wp_die( 'Nemate dozvolu.' );
 	}
-	$in     = isset( $_POST['k'] ) ? (array) wp_unslash( $_POST['k'] ) : array(); // phpcs:ignore
-	$out    = array();
+	$post = wp_unslash( $_POST ); // phpcs:ignore
+	$pre  = bumbaru_fil_dostupne();
+
+	// Kalemi
+	$in  = isset( $post['k'] ) ? (array) $post['k'] : array();
+	$out = array();
 	foreach ( bumbaru_kalemi() as $k ) {
 		$r = isset( $in[ $k['id'] ] ) ? (array) $in[ $k['id'] ] : null;
 		if ( $r && ! empty( $r['obrisi'] ) ) {
 			continue;
 		}
 		if ( $r ) {
-			$k['tezina'] = max( 1, (float) str_replace( ',', '.', isset( $r['tezina'] ) ? $r['tezina'] : $k['tezina'] ) );
-			$k['ostalo'] = ! empty( $r['potrosen'] ) ? 0 : min( $k['tezina'], max( 0, (float) str_replace( ',', '.', isset( $r['ostalo'] ) ? $r['ostalo'] : $k['ostalo'] ) ) );
+			$k['tezina']   = max( 1, (float) str_replace( ',', '.', isset( $r['tezina'] ) ? $r['tezina'] : $k['tezina'] ) );
+			$k['ostalo']   = ! empty( $r['potrosen'] ) ? 0 : min( $k['tezina'], max( 0, (float) str_replace( ',', '.', isset( $r['ostalo'] ) ? $r['ostalo'] : $k['ostalo'] ) ) );
 			$k['napomena'] = isset( $r['napomena'] ) ? sanitize_text_field( $r['napomena'] ) : $k['napomena'];
 		}
 		$out[] = $k;
 	}
-	bumbaru_kalemi_sacuvaj( $out );
-	$s = bumbaru_fil_set();
-	foreach ( array( 'gustina', 'zid', 'ispuna', 'otpad', 'prag' ) as $f ) {
-		if ( isset( $_POST['set'][ $f ] ) ) { // phpcs:ignore
-			$s[ $f ] = max( 0, (float) str_replace( ',', '.', wp_unslash( $_POST['set'][ $f ] ) ) ); // phpcs:ignore
+	update_option( 'bumbaru_kalemi', array_values( $out ), false );
+	$imaju = array_unique( wp_list_pluck( $out, 'boja' ) );
+
+	// Boje (naziv, nijanse, kada je kupci biraju); boja sa kalemom se ne briše
+	$bi    = isset( $post['b'] ) ? (array) $post['b'] : array();
+	$boje  = array();
+	foreach ( bumbaru_colors_sacuvane() as $c ) {
+		$r = isset( $bi[ $c['id'] ] ) ? (array) $bi[ $c['id'] ] : null;
+		if ( $r && ! empty( $r['obrisi'] ) && ! in_array( $c['id'], $imaju, true ) ) {
+			continue;
+		}
+		if ( $r ) {
+			$c['label'] = '' !== trim( (string) $r['label'] ) ? sanitize_text_field( $r['label'] ) : $c['label'];
+			$c['face']  = bumbaru_sanitize_hex( isset( $r['face'] ) ? $r['face'] : '', $c['face'] );
+			$c['edge']  = bumbaru_sanitize_hex( isset( $r['edge'] ) ? $r['edge'] : '', $c['edge'] );
+			$c['rezim'] = isset( $r['rezim'] ) && in_array( $r['rezim'], array( 'auto', 'uvek', 'nikad' ), true ) ? $r['rezim'] : 'auto';
+		}
+		$boje[] = $c;
+	}
+	if ( $boje ) {
+		update_option( 'bumbaru_colors', $boje );
+	}
+	// Nazivi i nijanse na kalemima prate boju
+	$po = array();
+	foreach ( $boje as $c ) {
+		$po[ $c['id'] ] = $c;
+	}
+	foreach ( $out as $i => $k ) {
+		if ( isset( $po[ $k['boja'] ] ) ) {
+			$out[ $i ]['naziv'] = $po[ $k['boja'] ]['label'];
+			$out[ $i ]['hex']   = $po[ $k['boja'] ]['face'];
 		}
 	}
-	if ( isset( $_POST['set']['bez'] ) ) { // phpcs:ignore
-		$s['bez'] = sanitize_key( wp_unslash( $_POST['set']['bez'] ) ); // phpcs:ignore
+	update_option( 'bumbaru_kalemi', array_values( $out ), false );
+
+	// Cene filamenta za kalkulator (materijal + boja); prazan naziv briše red
+	if ( isset( $post['fil'] ) ) {
+		$fil  = array();
+		$used = array();
+		foreach ( (array) $post['fil'] as $row ) {
+			$name = sanitize_text_field( isset( $row['name'] ) ? $row['name'] : '' );
+			if ( '' === $name ) {
+				continue;
+			}
+			$id = sanitize_title( ! empty( $row['id'] ) ? $row['id'] : remove_accents( $name ) );
+			while ( isset( $used[ $id ] ) ) {
+				$id .= '-2';
+			}
+			$used[ $id ] = 1;
+			$fil[]       = array(
+				'id'       => $id,
+				'name'     => $name,
+				'material' => sanitize_text_field( isset( $row['material'] ) ? $row['material'] : 'PLA' ),
+				'color'    => sanitize_key( isset( $row['color'] ) ? $row['color'] : '' ),
+				'price_kg' => max( 0, (float) str_replace( ',', '.', isset( $row['price_kg'] ) ? $row['price_kg'] : 0 ) ),
+			);
+		}
+		update_option( 'bumbaru_filaments', $fil );
 	}
+
+	// Podešavanja potrošnje
+	$s = get_option( 'bumbaru_fil_set' );
+	$s = wp_parse_args( is_array( $s ) ? $s : array(), bumbaru_fil_default_set() );
+	foreach ( array( 'gustina', 'zid', 'ispuna', 'prag', 'min_kupci' ) as $f ) {
+		if ( isset( $post['set'][ $f ] ) ) {
+			$s[ $f ] = max( 0, (float) str_replace( ',', '.', $post['set'][ $f ] ) );
+		}
+	}
+	if ( isset( $post['set']['bez'] ) ) {
+		$s['bez'] = sanitize_key( $post['set']['bez'] );
+	}
+	unset( $s['otpad'] );
 	update_option( 'bumbaru_fil_set', $s );
+	if ( bumbaru_fil_dostupne() !== $pre ) {
+		do_action( 'litespeed_purge_all' );
+	}
 	delete_transient( 'bumbaru_fil_procena' );
-	bumbaru_admin_redirect( 'bumbaru-filament' );
+	bumbaru_admin_redirect( 'bumbaru-filament', array( 'sacuvano' => 1 ) );
 } );
 
 add_action( 'admin_post_bumbaru_fil_rucno', function () {
@@ -620,15 +793,39 @@ function bumbaru_fil_tacka( $hex ) {
 }
 
 function bumbaru_page_filament() {
-	bumbaru_admin_head( 'Filament na stanju', 'Upišite kalem kad ga kupite, a stanje se dalje menja samo: kad iz porudžbine skinete 3MF, potrošnja se izračuna iz modela, doda se otpad i oduzme sa kalema te boje. Svaku potrošnju možete vratiti ispod, a stanje kalema ispraviti ručno (npr. posle merenja vagom).' );
+	bumbaru_admin_head( 'Filament i boje', 'Sve o filamentu na jednom mestu: boje koje kupci vide, koliko čega imate i koliko košta. Upišite kalem kad ga kupite. Kad iz porudžbine skinete 3MF, potrošnja se izračuna iz modela i oduzme sama. Kupci na sajtu biraju samo boje koje imate na stanju.' );
 	if ( isset( $_GET['greska'] ) ) { // phpcs:ignore
 		echo '<div class="notice notice-error"><p>Izaberite boju ili upišite naziv nove boje.</p></div>';
 	}
+	if ( isset( $_GET['sacuvano'] ) ) { // phpcs:ignore
+		echo '<div class="notice notice-success is-dismissible"><p>Sačuvano.</p></div>';
+	}
 	$set    = bumbaru_fil_set();
-	$boje   = bumbaru_fil_boje();
 	$stanje = bumbaru_fil_stanje();
 	$kalemi = bumbaru_kalemi();
+	$sacuv  = bumbaru_colors_sacuvane();
+	$dost   = array();
+	foreach ( bumbaru_colors() as $c ) {
+		$dost[ $c['id'] ] = ! empty( $c['dostupna'] );
+	}
+	$fil    = bumbaru_filaments();
 	$mats   = array( 'PLA', 'PLA+', 'PLA Silk', 'PLA Matte', 'PETG', 'ASA', 'ABS', 'TPU', 'Drugo' );
+	// Boje sa filamentom prvo, pa ostale
+	usort( $sacuv, function ( $a, $b ) use ( $stanje ) {
+		$ga = isset( $stanje[ $a['id'] ] ) ? $stanje[ $a['id'] ]['ostalo'] : -1;
+		$gb = isset( $stanje[ $b['id'] ] ) ? $stanje[ $b['id'] ]['ostalo'] : -1;
+		return ( $ga > 0 ) === ( $gb > 0 ) ? 0 : ( $ga > 0 ? -1 : 1 );
+	} );
+	$fi = 0;
+	$fil_red = function ( $f, $boja ) use ( &$fi, $mats ) {
+		$n = 'fil[' . ( $fi++ ) . ']';
+		$o = '<span class="bu-fil-cena"><input type="hidden" name="' . $n . '[id]" value="' . esc_attr( $f['id'] ) . '" /><input type="hidden" name="' . $n . '[name]" value="' . esc_attr( $f['name'] ) . '" /><input type="hidden" name="' . $n . '[color]" value="' . esc_attr( $boja ) . '" />';
+		$o .= '<select name="' . $n . '[material]">';
+		foreach ( $mats as $m ) {
+			$o .= '<option' . selected( $f['material'], $m, false ) . '>' . esc_html( $m ) . '</option>';
+		}
+		return $o . '</select><input type="number" step="1" min="0" name="' . $n . '[price_kg]" value="' . esc_attr( $f['price_kg'] ) . '" /> din/kg</span>';
+	};
 	?>
 	<form class="bu-card honey" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="bumbaru_fil_dodaj" />
@@ -636,18 +833,18 @@ function bumbaru_page_filament() {
 		<h2>+ Novi kalem</h2>
 		<div class="bu-fields bu-fil-forma">
 			<label>Boja<select name="boja" data-fil-boja>
-				<?php foreach ( $boje as $id => $b ) : ?>
-					<option value="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $b['naziv'] ); ?></option>
+				<?php foreach ( bumbaru_colors_sacuvane() as $c ) : ?>
+					<option value="<?php echo esc_attr( $c['id'] ); ?>"><?php echo esc_html( $c['label'] ); ?></option>
 				<?php endforeach; ?>
 				<option value="_nova">Nova boja…</option>
 			</select></label>
-			<label data-fil-nova hidden>Naziv nove boje<input type="text" name="nova" placeholder="npr. Svetlo siva" /></label>
+			<label data-fil-nova hidden>Naziv nove boje<input type="text" name="nova" placeholder="npr. Svetlo siva" /><small>Takav je i na sajtu.</small></label>
 			<label data-fil-nova hidden>Nijansa<input type="color" name="hex" value="#9a9a9a" /></label>
 			<label>Materijal<select name="materijal"><?php foreach ( $mats as $m ) { echo '<option>' . esc_html( $m ) . '</option>'; } ?></select></label>
 			<label>Težina kalema, g<input type="number" name="tezina" value="1000" min="1" step="1" /></label>
-			<label>Koliko kalema<input type="number" name="kom" value="1" min="1" max="50" step="1" /></label>
+			<label>Koliko kalema<input type="number" name="kom" value="1" min="0" max="50" step="1" /><small>0 = samo nova boja, bez kalema</small></label>
 			<label>Napunjen, %<input type="number" name="puno" value="100" min="0" max="100" step="1" /><small>100 = nov, pun kalem</small></label>
-			<label>Cena kalema, din<input type="number" name="cena" min="0" step="1" placeholder="nije obavezno" /></label>
+			<label>Cena kalema, din<input type="number" name="cena" min="0" step="1" placeholder="nije obavezno" /><small>Postaje cena za kg u kalkulatoru.</small></label>
 			<label>Kupljen<input type="date" name="kupljen" value="<?php echo esc_attr( current_time( 'Y-m-d' ) ); ?>" /></label>
 		</div>
 		<p><button class="button bu-btn" type="submit">Dodaj na stanje</button></p>
@@ -657,48 +854,79 @@ function bumbaru_page_filament() {
 		<input type="hidden" name="action" value="bumbaru_fil_stanje" />
 		<?php wp_nonce_field( 'bumbaru_fil_stanje' ); ?>
 		<div class="bu-card">
-			<h2>Na stanju: <?php echo esc_html( bumbaru_fil_g( array_sum( wp_list_pluck( $stanje, 'ostalo' ) ) ) ); ?> u <?php echo (int) count( array_filter( $stanje, function ( $s ) { return $s['ostalo'] > 0; } ) ); ?> boja</h2>
-			<?php if ( ! $kalemi ) : ?>
-				<p>Još nema upisanih kalemova.</p>
-			<?php else : ?>
+			<h2>Na stanju: <?php echo esc_html( bumbaru_fil_g( array_sum( wp_list_pluck( $stanje, 'ostalo' ) ) ) ); ?> · kupci biraju <?php echo (int) count( array_filter( $dost ) ); ?> od <?php echo (int) count( $dost ); ?> boja</h2>
 			<table class="bu-table bu-fil-tabela">
-				<thead><tr><th>Boja</th><th>Ostalo</th><th class="w-s">Ostalo, g</th><th class="w-s">Težina, g</th><th>Kupljen</th><th>Napomena</th><th class="w-s">Potrošen</th><th class="w-xs">Obriši</th></tr></thead>
-				<?php foreach ( $stanje as $bid => $s ) : $nisko = $s['ostalo'] < (float) $set['prag']; ?>
+				<thead><tr><th>Boja</th><th>Na stanju</th><th>Na sajtu</th><th>Cena za kalkulator</th><th class="w-xs"></th></tr></thead>
+				<?php foreach ( $sacuv as $c ) :
+					$id    = $c['id'];
+					$s     = isset( $stanje[ $id ] ) ? $stanje[ $id ] : null;
+					$ima   = $s ? $s['ostalo'] : 0;
+					$nisko = $s && $ima < (float) $set['prag'];
+					$rez   = isset( $c['rezim'] ) ? $c['rezim'] : 'auto';
+					$bn    = 'b[' . esc_attr( $id ) . ']';
+					$moji  = array_filter( $fil, function ( $f ) use ( $id ) {
+						return (string) $f['color'] === $id;
+					} );
+					?>
 					<tbody>
-					<tr class="bu-fil-grupa<?php echo $nisko ? ' is-nisko' : ''; ?>">
-						<td><?php echo bumbaru_fil_tacka( $s['hex'] ); // phpcs:ignore ?><b><?php echo esc_html( $s['naziv'] ); ?></b> <span class="description"><?php echo esc_html( $s['materijal'] . ' · ' . $s['kalema'] . ( 1 === $s['kalema'] ? ' kalem' : ' kalema' ) ); ?></span></td>
-						<td colspan="7"><?php echo bumbaru_fil_traka( $s['ostalo'], $s['kupljeno'], $s['hex'], $nisko ); // phpcs:ignore ?> <b><?php echo esc_html( bumbaru_fil_g( $s['ostalo'] ) ); ?></b> <span class="description">od <?php echo esc_html( bumbaru_fil_g( $s['kupljeno'] ) ); ?> kupljeno<?php echo $s['ostalo'] <= 0 ? ' · nema na stanju' : ( $nisko ? ' · pri kraju' : '' ); ?></span></td>
+					<tr class="bu-fil-grupa<?php echo $nisko ? ' is-nisko' : ''; ?><?php echo $s ? '' : ' is-bez'; ?>">
+						<td class="bu-fil-boja">
+							<input type="color" name="<?php echo $bn; // phpcs:ignore ?>[face]" value="<?php echo esc_attr( $c['face'] ); ?>" title="Boja (površina)" />
+							<input type="color" name="<?php echo $bn; // phpcs:ignore ?>[edge]" value="<?php echo esc_attr( $c['edge'] ); ?>" title="Ivica (tamnija, za 3D pregled)" />
+							<input type="text" name="<?php echo $bn; // phpcs:ignore ?>[label]" value="<?php echo esc_attr( $c['label'] ); ?>" />
+						</td>
+						<td>
+							<?php if ( $s ) : ?>
+								<?php echo bumbaru_fil_traka( $ima, $s['kupljeno'], $c['face'], $nisko ); // phpcs:ignore ?> <b><?php echo esc_html( bumbaru_fil_g( $ima ) ); ?></b>
+								<br /><span class="description"><?php echo esc_html( $s['kalema'] . ( 1 === $s['kalema'] ? ' kalem' : ' kalema' ) . ', ' . bumbaru_fil_g( $s['kupljeno'] ) . ' kupljeno' ); ?><?php echo $ima <= 0 ? ' · nema' : ( $nisko ? ' · pri kraju' : '' ); ?></span>
+							<?php else : ?>
+								<span class="description">nema kalema</span>
+							<?php endif; ?>
+						</td>
+						<td>
+							<select name="<?php echo $bn; // phpcs:ignore ?>[rezim]">
+								<option value="auto"<?php selected( $rez, 'auto' ); ?>>Po stanju</option>
+								<option value="uvek"<?php selected( $rez, 'uvek' ); ?>>Uvek</option>
+								<option value="nikad"<?php selected( $rez, 'nikad' ); ?>>Nikad</option>
+							</select>
+							<br /><span class="<?php echo $dost[ $id ] ? 'bu-fil-da' : 'description'; ?>"><?php echo $dost[ $id ] ? 'kupci je biraju' : 'skrivena'; ?></span>
+						</td>
+						<td><?php foreach ( $moji as $f ) { echo $fil_red( $f, $id ); } // phpcs:ignore ?><?php echo $moji ? '' : '<span class="description">dodaje se sa prvim kalemom</span>'; ?></td>
+						<td><?php if ( ! $s ) : ?><label title="Obriši boju"><input type="checkbox" name="<?php echo $bn; // phpcs:ignore ?>[obrisi]" value="1" /> ×</label><?php endif; ?></td>
 					</tr>
-					<?php foreach ( $kalemi as $k ) : if ( $k['boja'] !== $bid ) { continue; } $n = 'k[' . esc_attr( $k['id'] ) . ']'; ?>
-						<tr class="<?php echo $k['ostalo'] <= 0 ? 'is-prazan' : ''; ?>">
-							<td class="bu-fil-kalem">kalem<?php echo $k['ostalo'] <= 0 ? ' (potrošen)' : ''; ?></td>
-							<td><?php echo bumbaru_fil_traka( $k['ostalo'], $k['tezina'], $s['hex'] ); // phpcs:ignore ?> <?php echo esc_html( round( $k['tezina'] > 0 ? $k['ostalo'] / $k['tezina'] * 100 : 0 ) ); ?> %</td>
-							<td><input type="number" name="<?php echo $n; // phpcs:ignore ?>[ostalo]" value="<?php echo esc_attr( round( $k['ostalo'] ) ); ?>" min="0" step="1" /></td>
-							<td><input type="number" name="<?php echo $n; // phpcs:ignore ?>[tezina]" value="<?php echo esc_attr( round( $k['tezina'] ) ); ?>" min="1" step="1" /></td>
-							<td><?php echo esc_html( $k['kupljen'] ? mysql2date( 'j. n. Y.', $k['kupljen'] ) : '—' ); ?><?php echo '' !== $k['cena'] ? '<br /><span class="description">' . esc_html( number_format( (float) $k['cena'], 0, ',', '.' ) ) . ' din</span>' : ''; ?></td>
-							<td><input type="text" name="<?php echo $n; // phpcs:ignore ?>[napomena]" value="<?php echo esc_attr( $k['napomena'] ); ?>" /></td>
+					<?php foreach ( $kalemi as $k ) : if ( $k['boja'] !== $id ) { continue; } $n = 'k[' . esc_attr( $k['id'] ) . ']'; ?>
+						<tr class="bu-fil-kalem-red<?php echo $k['ostalo'] <= 0 ? ' is-prazan' : ''; ?>">
+							<td class="bu-fil-kalem"><?php echo esc_html( $k['materijal'] ); ?> kalem<?php echo $k['kupljen'] ? ', ' . esc_html( mysql2date( 'j. n. Y.', $k['kupljen'] ) ) : ''; ?><?php echo '' !== $k['cena'] ? ', ' . esc_html( number_format( (float) $k['cena'], 0, ',', '.' ) ) . ' din' : ''; ?></td>
+							<td><?php echo bumbaru_fil_traka( $k['ostalo'], $k['tezina'], $c['face'] ); // phpcs:ignore ?> <input class="bu-fil-g" type="number" name="<?php echo $n; // phpcs:ignore ?>[ostalo]" value="<?php echo esc_attr( round( $k['ostalo'] ) ); ?>" min="0" step="1" /> od <input class="bu-fil-g" type="number" name="<?php echo $n; // phpcs:ignore ?>[tezina]" value="<?php echo esc_attr( round( $k['tezina'] ) ); ?>" min="1" step="1" /> g</td>
 							<td><label><input type="checkbox" name="<?php echo $n; // phpcs:ignore ?>[potrosen]" value="1" /> potrošen</label></td>
-							<td><input type="checkbox" name="<?php echo $n; // phpcs:ignore ?>[obrisi]" value="1" title="Obriši kalem iz evidencije" /></td>
+							<td><input type="text" name="<?php echo $n; // phpcs:ignore ?>[napomena]" value="<?php echo esc_attr( $k['napomena'] ); ?>" placeholder="napomena" /></td>
+							<td><label title="Obriši kalem iz evidencije"><input type="checkbox" name="<?php echo $n; // phpcs:ignore ?>[obrisi]" value="1" /> ×</label></td>
 						</tr>
 					<?php endforeach; ?>
 					</tbody>
 				<?php endforeach; ?>
+				<?php $sve_ids = wp_list_pluck( $sacuv, 'id' ); $bez = array_filter( $fil, function ( $f ) use ( $sve_ids ) { return ! in_array( (string) $f['color'], $sve_ids, true ); } ); if ( $bez ) : ?>
+					<tbody><tr class="bu-fil-grupa"><td><b>Filament bez boje</b><br /><span class="description">npr. opšti PLA u kalkulatoru</span></td><td colspan="2"></td><td><?php foreach ( $bez as $f ) { echo $fil_red( $f, (string) $f['color'] ); } // phpcs:ignore ?></td><td></td></tr></tbody>
+				<?php endif; ?>
 			</table>
+			<?php $prazni = count( array_filter( $kalemi, function ( $k ) { return $k['ostalo'] <= 0; } ) ); if ( $prazni ) : ?>
+				<p><label><input type="checkbox" onchange="this.closest('.bu-card').querySelector('.bu-fil-tabela').classList.toggle('is-svi', this.checked)" /> Prikaži potrošene kaleme (<?php echo (int) $prazni; ?>)</label></p>
 			<?php endif; ?>
+			<p class="bu-note">„Po stanju”: kupci biraju boju dok je ima bar <?php echo esc_html( bumbaru_fil_g( $set['min_kupci'] ) ); ?>. „Uvek” i „Nikad” važe bez obzira na stanje. Boja koja ima kalem ne može da se obriše; obrišite prvo kalem. Cena za kg se menja i sama kad upišete cenu novog kalema.</p>
 		</div>
 		<details class="bu-card">
 			<summary><b>Kako se računa potrošnja</b> (gustina <?php echo esc_html( $set['gustina'] ); ?> g/cm³, zid <?php echo esc_html( $set['zid'] ); ?> mm, ispuna <?php echo esc_html( $set['ispuna'] ); ?> %, otpad <?php echo esc_html( $set['otpad'] ); ?> %)</summary>
-			<p class="bu-note">Iz 3MF-a se za svaku boju izmere zapremina i površina dela. Spoljni sloj debljine „zid” je pun, a unutrašnjost ima „ispunu”; to puta gustina daje grame, pa se doda otpad (promena boje, prime tower, podrška). Ako slicer pokazuje drugačije grame, ispravite zid ili ispunu da odgovaraju vašem profilu.</p>
+			<p class="bu-note">Iz 3MF-a se za svaku boju izmere zapremina i površina dela. Spoljni sloj debljine „zid” je pun, a unutrašnjost ima „ispunu”; to puta gustina daje grame, pa se doda otpad. Otpad je isti broj kao u <a href="<?php echo esc_url( admin_url( 'admin.php?page=bumbaru-troskovi' ) ); ?>">Troškovima i zaradi</a>, za cenu i za stanje. Kod štampe u više boja menjanje boja potroši mnogo više (CS2 mapa: ~57 g na 39 g mape), pa je stvarna potrošnja veća od procene.</p>
 			<div class="bu-fields">
 				<label>Gustina, g/cm³<input type="number" step="0.01" name="set[gustina]" value="<?php echo esc_attr( $set['gustina'] ); ?>" /><small>PLA 1,24 · PETG 1,27</small></label>
 				<label>Zid i slojevi, mm<input type="number" step="0.1" name="set[zid]" value="<?php echo esc_attr( $set['zid'] ); ?>" /><small>2 zida × 0,4 mm</small></label>
 				<label>Ispuna, %<input type="number" step="1" name="set[ispuna]" value="<?php echo esc_attr( $set['ispuna'] ); ?>" /></label>
-				<label>Otpad, %<input type="number" step="1" name="set[otpad]" value="<?php echo esc_attr( $set['otpad'] ); ?>" /></label>
-				<label>Pri kraju ispod, g<input type="number" step="10" name="set[prag]" value="<?php echo esc_attr( $set['prag'] ); ?>" /></label>
-				<label>Modeli bez boje (modlice) idu na<select name="set[bez]"><option value="">ne oduzimaj, samo upiši</option><?php foreach ( $boje as $id => $b ) { echo '<option value="' . esc_attr( $id ) . '"' . selected( $set['bez'], $id, false ) . '>' . esc_html( $b['naziv'] ) . '</option>'; } ?></select></label>
+				<label>Pri kraju ispod, g<input type="number" step="10" name="set[prag]" value="<?php echo esc_attr( $set['prag'] ); ?>" /><small>upozorenje na Početnoj</small></label>
+				<label>Kupci biraju boju dok ima bar, g<input type="number" step="10" name="set[min_kupci]" value="<?php echo esc_attr( $set['min_kupci'] ); ?>" /></label>
+				<label>Modeli bez boje (modlice) idu na<select name="set[bez]"><option value="">ne oduzimaj, samo upiši</option><?php foreach ( bumbaru_colors_sacuvane() as $c ) { echo '<option value="' . esc_attr( $c['id'] ) . '"' . selected( $set['bez'], $c['id'], false ) . '>' . esc_html( $c['label'] ) . '</option>'; } ?></select></label>
 			</div>
 		</details>
-		<p><button class="button bu-btn" type="submit">Sačuvaj stanje</button></p>
+		<p><button class="button bu-btn" type="submit">Sačuvaj</button></p>
 	</form>
 
 	<div class="bu-card">
