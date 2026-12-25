@@ -144,8 +144,10 @@ add_action( 'admin_post_bumbaru_sl_3mf', function () {
 <script src="<?php echo esc_url( $u . 'gen/bumbaru-gen.js' . $v ); ?>"></script>
 <script src="<?php echo esc_url( $u . 'slovo-geo.js' . $v ); ?>"></script>
 <script src="<?php echo esc_url( $u . 'slovo-3mf.js' . $v ); ?>"></script>
+<script src="<?php echo esc_url( $u . 'filament.js' . $v ); ?>"></script>
 <script>
 (function () {
+	var FIL = <?php echo $sa ? bumbaru_fil_js_cfg( $oid, $iid, $it->get_quantity(), 'slovo' ) : 'null'; // phpcs:ignore -- JSON ?>;
 	var RAW = <?php echo wp_json_encode( $raw ); ?>, BOJE = <?php echo wp_json_encode( $boje ); ?>, FI = <?php echo wp_json_encode( $fi ); ?>;
 	var BASE = <?php echo wp_json_encode( $u . 'slovo/' ); ?>, V = <?php echo wp_json_encode( $v ); ?>, FAJL = <?php echo wp_json_encode( $fajl ); ?>, AUTO = <?php echo $sa ? 'true' : 'false'; ?>;
 	var S = BumbaruSlovoGeo, q = function (s) { return document.querySelector(s); };
@@ -178,6 +180,8 @@ add_action( 'admin_post_bumbaru_sl_3mf', function () {
 	}).catch(function (e) { q('[data-sklop]').textContent = 'Model nije napravljen: ' + e; });
 	function skini(k) {
 		if (!model) return;
+		// potrošnja filamenta: slovo i delovi zajedno, jednom po stavci
+		if (FIL && window.BumbaruFil) { BumbaruFil.posalji(FIL, model.slovo.items.concat(model.delovi.items)); FIL = null; }
 		var a = document.createElement('a');
 		a.href = URL.createObjectURL(new Blob([model[k].bajtovi], { type: 'model/3mf' }));
 		a.download = [FAJL, RAW.slovo, RAW.ime, k].join('-').replace(/\s+/g, '-') + '.3mf';
