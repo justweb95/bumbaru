@@ -149,6 +149,23 @@ function bumbaru_gen_order_data( $o ) {
 		$cs   = function_exists( 'bumbaru_cs_item_raw' ) ? bumbaru_cs_item_raw( $it ) : null;
 		$sz   = function_exists( 'bumbaru_st_item_raw' ) ? bumbaru_st_item_raw( $it ) : null;
 		$sl   = function_exists( 'bumbaru_sl_item_raw' ) ? bumbaru_sl_item_raw( $it ) : null;
+		$ja   = function_exists( 'bumbaru_ja_item_raw' ) ? bumbaru_ja_item_raw( $it ) : null;
+		if ( $ja ) {
+			// Božićni stalak sa podmetačima: ZIP sa delovima i pločicom sa prezimenom (jaslice-admin.php).
+			$sk      = (string) $it->get_meta( '_bu_gen_skinuto' );
+			$items[] = array(
+				'id'      => (int) $iid,
+				'naziv'   => $it->get_name(),
+				'kom'     => (int) $it->get_quantity(),
+				'rows'    => array(),
+				'fajlovi' => bumbaru_ja_3mf_url( $o->get_id(), $iid ),
+				'tab'     => 1,
+				'lFajl'   => 'Skini 3MF (ZIP)',
+				'opis'    => bumbaru_ja_opis( $ja ),
+				'skinuto' => $sk ? mysql2date( 'j. n. \u H:i', $sk ) : '',
+			);
+			continue;
+		}
 		if ( $sl ) {
 			// Slovo za bebu: strana „3MF slova” pravi dva fajla (slovo i delovi) iz rasporeda kupca.
 			$sk      = (string) $it->get_meta( '_bu_gen_skinuto' );
@@ -301,6 +318,9 @@ function bumbaru_gen_pending_count() {
 				}
 				if ( function_exists( 'bumbaru_sl_item_raw' ) && bumbaru_sl_item_raw( $it ) && ! $it->get_meta( '_bu_gen_skinuto' ) ) {
 					$n++; // slovo za bebu: dok 3MF nije skinut
+				}
+				if ( function_exists( 'bumbaru_ja_item_raw' ) && bumbaru_ja_item_raw( $it ) && ! $it->get_meta( '_bu_gen_skinuto' ) ) {
+					$n++; // božićni stalak ili podmetači: dok ZIP nije skinut
 				}
 				if ( function_exists( 'bumbaru_st_item_raw' ) && bumbaru_st_item_raw( $it ) && bumbaru_st_ceka( $it ) ) {
 					$n++; // trkačka staza: dok nisu skinuti i 3MF staze i podloga

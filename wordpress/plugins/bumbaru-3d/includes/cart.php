@@ -130,6 +130,16 @@ function bumbaru_read_choice( $product, $src ) {
 		$raw        = $r['raw'];
 		$unit_list += $r['doplata'];
 	}
+	// Božićni stalak sa podmetačima: scena, prezime, šest podmetača (jaslice.php); doplata za drugu scenu.
+	if ( 'jaslice' === $type ) {
+		$r = bumbaru_ja_choice( $product, $get );
+		if ( is_wp_error( $r ) ) {
+			return $r;
+		}
+		$lines      = $r['lines'];
+		$raw        = $r['raw'];
+		$unit_list += $r['doplata'];
+	}
 	if ( 'csmapa' === $type ) {
 		$r = bumbaru_cs_choice( $product, $get );
 		if ( is_wp_error( $r ) ) {

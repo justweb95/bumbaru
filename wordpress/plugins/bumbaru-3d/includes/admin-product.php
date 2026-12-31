@@ -199,6 +199,13 @@ add_action( 'woocommerce_product_data_panels', function () {
 			woocommerce_wp_select( array( 'id' => 'bu_st_poc', 'name' => 'bu_config[staza][pocetna]', 'label' => 'Staza na početku', 'value' => $stc['pocetna'], 'options' => $sto ) );
 			?>
 		</div>
+		<div class="options_group" data-for-type="jaslice">
+			<?php
+			$jac = ! empty( $cfg['jaslice'] ) ? $cfg['jaslice'] : bumbaru_ja_parse( array() );
+			woocommerce_wp_select( array( 'id' => 'bu_ja_st', 'name' => 'bu_config[jaslice][stalak]', 'label' => 'Šta se prodaje', 'value' => (string) $jac['stalak'], 'options' => array( '1' => 'Stalak sa scenom, prezimenom i 6 podmetača', '0' => 'Samo 6 podmetača' ) ) );
+			woocommerce_wp_text_input( array( 'id' => 'bu_ja_dr', 'name' => 'bu_config[jaslice][druga_scena]', 'label' => 'Doplata za drugu scenu (din)', 'value' => $jac['druga_scena'], 'type' => 'number', 'custom_attributes' => array( 'min' => '0', 'step' => '10' ), 'description' => '0 = druga scena se ne nudi.' ) );
+			?>
+		</div>
 		<div class="options_group" data-for-type="slovo">
 			<?php
 			$slc = ! empty( $cfg['slovo'] ) ? $cfg['slovo'] : bumbaru_sl_parse( array() );
@@ -370,6 +377,13 @@ add_action( 'woocommerce_process_product_meta', function ( $id ) {
 		}
 	}
 	// Slovo za bebu: doplata po ukrasu, najviše ukrasa, pločice na početku.
+	if ( 'jaslice' === $cfg['type'] ) {
+		if ( isset( $in['jaslice'] ) && is_array( $in['jaslice'] ) ) {
+			$cfg['jaslice'] = bumbaru_ja_parse( $in['jaslice'] );
+		} elseif ( ! empty( $prev['jaslice'] ) ) {
+			$cfg['jaslice'] = $prev['jaslice'];
+		}
+	}
 	if ( 'slovo' === $cfg['type'] ) {
 		if ( isset( $in['slovo'] ) && is_array( $in['slovo'] ) ) {
 			$cfg['slovo'] = bumbaru_sl_parse( array(

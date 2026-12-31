@@ -1059,3 +1059,59 @@ function bumbaru_migrate_290() {
 	delete_option( 'bumbaru_migrate_290_brava' );
 }
 add_action( 'admin_init', 'bumbaru_migrate_290' );
+
+/**
+ * 3.1.0: „Božićna dekoracija za sto sa prezimenom i podmetačima” (PK-06) i „Božićni podmetači za čaše, set od 6” (PK-07).
+ * Prave se iz data/products.json kao NACRTI, samo ako ih još nema: objavljuje ih vlasnik posle probne štampe.
+ * Ostali proizvodi, kategorije, cene i fotografije se ne diraju.
+ */
+function bumbaru_migrate_310() {
+	if ( get_option( 'bumbaru_migrate_310' ) || ! function_exists( 'wc_get_product' ) || ! function_exists( 'bumbaru_import_product' ) ) {
+		return;
+	}
+	// Proizvode pravi samo jedno otvaranje sajta (brava 5 minuta), kao u 2.9.0.
+	$brava = (int) get_option( 'bumbaru_migrate_310_brava' );
+	if ( $brava && time() - $brava < 5 * MINUTE_IN_SECONDS ) {
+		return;
+	}
+	delete_option( 'bumbaru_migrate_310_brava' );
+	if ( ! add_option( 'bumbaru_migrate_310_brava', time(), '', false ) ) {
+		return;
+	}
+	$novi = array( 'PK-06', 'PK-07' );
+	$ids  = array();
+	foreach ( bumbaru_import_data( 'products.json' ) as $i => $p ) {
+		if ( ! in_array( $p['id'], $novi, true ) ) {
+			continue;
+		}
+		$post = get_page_by_path( $p['slug'], OBJECT, 'product' );
+		$id   = $post ? $post->ID : wc_get_product_id_by_sku( $p['id'] );
+		if ( ! $id ) {
+			bumbaru_import_product( $i );
+			$id = wc_get_product_id_by_sku( $p['id'] );
+			if ( $id && function_exists( 'bumbaru_yoast_active' ) && bumbaru_yoast_active() ) {
+				bumbaru_yoast_sync_product( $id );
+			}
+			if ( $id ) {
+				$ids[ $p['id'] ] = (int) $id;
+			}
+		} else {
+			$ids[ $p['id'] ] = 0; // već postoji: ne diramo ga
+		}
+	}
+	if ( count( $ids ) < count( $novi ) ) {
+		return; // nije uspelo: pokušava ponovo za 5 minuta, iz administracije
+	}
+	if ( $ids['PK-06'] && $ids['PK-07'] ) {
+		foreach ( array( 'PK-06' => 'PK-07', 'PK-07' => 'PK-06' ) as $a => $b ) {
+			$product = wc_get_product( $ids[ $a ] );
+			$product->set_upsell_ids( array( $ids[ $b ] ) );
+			$product->save();
+		}
+	}
+	wp_cache_flush();
+	do_action( 'litespeed_purge_all' );
+	update_option( 'bumbaru_migrate_310', 1 );
+	delete_option( 'bumbaru_migrate_310_brava' );
+}
+add_action( 'admin_init', 'bumbaru_migrate_310' );
