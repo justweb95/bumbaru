@@ -86,6 +86,9 @@ add_action( 'wp_enqueue_scripts', function () {
 			wp_enqueue_script( 'bumbaru-slovo-geo', BUMBARU3D_URL . 'assets/slovo-geo.js', array( 'bumbaru-gen' ), BUMBARU3D_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 			wp_enqueue_script( 'bumbaru-slovo', BUMBARU3D_URL . 'assets/slovo.js', array( 'bumbaru-product', 'bumbaru-slovo-geo', 'bumbaru-opentype' ), BUMBARU3D_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
+		if ( $p && 'jaslice' === bumbaru_config( $p )['type'] ) {
+			wp_enqueue_script( 'bumbaru-jaslice', BUMBARU3D_URL . 'assets/jaslice.js', array( 'bumbaru-product' ), BUMBARU3D_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		}
 		if ( $p && 'scena' === bumbaru_config( $p )['type'] ) {
 			wp_enqueue_script( 'bumbaru-scena', BUMBARU3D_URL . 'assets/scena.js', array( 'bumbaru-product' ), BUMBARU3D_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
@@ -309,6 +312,9 @@ function bumbaru_live_slide( $product ) {
 	if ( 'staza' === $c['type'] ) {
 		return bumbaru_st_slide( $product );
 	}
+	if ( 'jaslice' === $c['type'] ) {
+		return bumbaru_ja_slide( $product );
+	}
 	if ( 'slovo' === $c['type'] ) {
 		return bumbaru_sl_slide( $product );
 	}
@@ -436,7 +442,7 @@ function bumbaru_extra_thumbs( $product ) {
 	$c   = bumbaru_config( $product );
 	$out = '';
 	if ( bumbaru_has_live( $product ) ) {
-		$out .= '<button type="button" class="thumb thumb-live" data-thumb="live" aria-pressed="true" aria-label="' . esc_attr( 'jelka' === $c['type'] ? 'Pregled jelke sa izabranom zvezdicom' : ( in_array( $c['type'], array( 'csmapa', 'staza' ), true ) ? 'Pregled podloge u ramu' : ( 'slovo' === $c['type'] ? 'Pregled slova, elementi se prevlače' : 'Pregled sa vašim imenom' ) ) ) . '">' . bumbaru_icon( 'star', 22 ) . '<span>Pregled</span></button>';
+		$out .= '<button type="button" class="thumb thumb-live" data-thumb="live" aria-pressed="true" aria-label="' . esc_attr( 'jelka' === $c['type'] ? 'Pregled jelke sa izabranom zvezdicom' : ( in_array( $c['type'], array( 'csmapa', 'staza' ), true ) ? 'Pregled podloge u ramu' : ( 'jaslice' === $c['type'] ? 'Pregled vašeg izbora' : ( 'slovo' === $c['type'] ? 'Pregled slova, elementi se prevlače' : 'Pregled sa vašim imenom' ) ) ) ) . '">' . bumbaru_icon( 'star', 22 ) . '<span>Pregled</span></button>';
 	}
 	if ( 'sastav' === $c['type'] ) {
 		$med  = bumbaru_set_medaljon( $c['sastav']['medaljon'] );
@@ -487,6 +493,10 @@ function bumbaru_config_fields( $product ) {
 	// Trkačka staza u ramu: staza, podloga, jezik, posveta (staze.php).
 	if ( 'staza' === $type ) {
 		$out .= bumbaru_st_fields( $product );
+	}
+	// Božićni stalak sa podmetačima: scena, prezime, šest podmetača (jaslice.php).
+	if ( 'jaslice' === $type ) {
+		$out .= bumbaru_ja_fields( $product );
 	}
 	// Slovo za bebu: ime, izgled slova i imena, pločice, ukrasi, boje (slovo.php).
 	if ( 'slovo' === $type ) {
