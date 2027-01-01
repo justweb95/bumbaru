@@ -162,6 +162,10 @@ ul, ol { margin: 0; padding: 0; }
 .nav-kat.is-current { border-color: var(--ink); }
 .nav .nav-ak { background: var(--berry); color: #fff; }
 .nav .nav-ak:hover, .nav .nav-ak[aria-current="page"] { background: #7f2a19; transform: rotate(-2deg); }
+.nav .nav-bozic { background: var(--berry); color: #fff; }
+.nav .nav-bozic:hover { background: #7f2a19; }
+.ribbon .rib-bozic { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; font-weight: 800; }
+.ribbon .rib-bozic:hover { text-decoration: underline; text-underline-offset: 3px; }
 .nav .nav-kviz { border: 2px dashed var(--ink); background: var(--honey-soft); }
 .nav .nav-kviz:hover, .nav .nav-kviz[aria-current="page"] { background: var(--honey); transform: rotate(-2deg); }
 .nav-kat:focus-visible, .nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -1362,3 +1366,5 @@ body.has-sbar .kp-toast { bottom: 88px !important; }
 .badge-oos { background: #E9E4DC; color: #5A4A3E; }
 .oos-box { margin: 18px 0; padding: 18px 20px; border-radius: 18px; background: var(--honey-soft); display: grid; gap: 8px; justify-items: start; }
 .oos-box .h3 { margin: 0; }
+.step-art .pay { white-space: nowrap; }
+.step-art .pay svg { width: 16px; height: 16px; flex: none; }
