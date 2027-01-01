@@ -9992,9 +9992,9 @@
   "title": "Božićni podmetači za čaše sa držačem i prezimenom",
   "category": "pokloni-sa-imenom",
   "short": "Šest podmetača za čaše sa božićnim motivima i držač sa prezimenom vaše porodice. Birate motive, pismo i slova.",
-  "lead": "Šest božićnih podmetača stoji složeno u braon držaču, a na njegovom poklopcu piše prezime vaše porodice.",
+  "lead": "Šest božićnih podmetača stoji složeno u braon držaču, a na poklopcu su hrastova grančica, zvezda i prezime vaše porodice.",
   "about": [
-   "Držač je jednostavna kutija otvorena spreda. Na sredini ima udubljenje za prste, pa podmetač izvučete jednom rukom. Na poklopcu piše „Porodica” i vaše prezime, latinicom ili ćirilicom.",
+   "Držač je jednostavna kutija otvorena spreda. Na sredini ima udubljenje za prste, pa podmetač izvučete jednom rukom. Na poklopcu je hrastova grančica sa zvezdom, kao badnjak, a ispod nje „Porodica” i vaše prezime, latinicom ili ćirilicom.",
    "Svaki podmetač ima svoju sliku. Ovca nosi zvono, vo leži na slami, a golub nosi maslinovu grančicu. U drugoj polovini su badnjak, sekira u panju, božićni kolač sa krstom i klasjem, vino, opanci i manastir u snegu.",
    "Svi imaju istu tamnoplavu podlogu i bež ivicu, pa se slažu kako god da ih izaberete. Slika je blago ispupčena i odštampana u boji plastike, pa ne može da se izliže kao nalepnica.",
    "Dobar je poklon kad idete u goste za Božić: domaćin vidi svoje prezime i koristi ga istog dana."
@@ -10006,7 +10006,7 @@
    ],
    [
     "Držač",
-    "11 × 10,5 × 4 cm, braon sa bež slovima"
+    "11 × 10,5 × 4 cm, braon, sa bež slovima i bež-žutom grančicom"
    ],
    [
     "Podmetači",
@@ -10085,18 +10085,18 @@
   "priceFrom": false,
   "images": [
    {
-    "full": "p/bozicni-podmetaci-za-case/drzac-lg.webp",
-    "card": "p/bozicni-podmetaci-za-case/drzac-sq.webp",
+    "full": "p/bozicni-podmetaci-za-case/drzac-grancica-lg.webp",
+    "card": "p/bozicni-podmetaci-za-case/drzac-grancica-sq.webp",
     "w": 1200,
     "h": 1200,
-    "alt": "Božićni podmetači za čaše u držaču sa natpisom Porodica Petrović"
+    "alt": "Božićni podmetači za čaše u držaču sa hrastovom grančicom i natpisom Porodica Petrović"
    },
    {
-    "full": "p/bozicni-podmetaci-za-case/drzac-cirilica-lg.webp",
-    "card": "p/bozicni-podmetaci-za-case/drzac-cirilica-sq.webp",
+    "full": "p/bozicni-podmetaci-za-case/drzac-cirilica-grancica-lg.webp",
+    "card": "p/bozicni-podmetaci-za-case/drzac-cirilica-grancica-sq.webp",
     "w": 1200,
     "h": 1200,
-    "alt": "Držač za podmetače sa natpisom Породица Љубичић, ćirilicom"
+    "alt": "Držač za podmetače sa hrastovom grančicom i natpisom Породица Љубичић, ćirilicom"
    },
    {
     "full": "p/bozicni-podmetaci-za-case/svi-lg.webp",
@@ -10126,7 +10126,7 @@
   ],
   "homeOrder": 0,
   "hidden": true,
-  "og": "p/bozicni-podmetaci-za-case/og.jpg",
+  "og": "p/bozicni-podmetaci-za-case/og-2.jpg",
   "config": {
    "type": "jaslice",
    "options": "",

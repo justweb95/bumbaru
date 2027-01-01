@@ -21,7 +21,7 @@
   var FN = { pisani: 'BumbaruJaPisani', klasicni: 'BumbaruJaKlasicni' }, cv = document.createElement('canvas').getContext('2d');
   // 80 jedinica = 15 mm slova, 213 = 40 mm širine: isto kao na odštampanoj pločici (jaslice-3mf.js)
   // držač (stalak 2): mere iz MESTO.poklopac u jaslice-3mf.js; kamera gleda pod 50°, 5,6 tačaka po mm
-  var KX = 5.6, KY = KX * Math.sin(50 * Math.PI / 180), MX = [[15, 60, 18], [27, 90, -14]];
+  var KX = 5.6, KY = KX * Math.sin(50 * Math.PI / 180), MX = [[13.5, 56, 5], [23.5, 90, -24]];
   function natpis(el, t, f, i) {
     cv.font = '100px ' + FN[f];
     if (D.stalak === 2) {

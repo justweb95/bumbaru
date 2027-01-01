@@ -18,3 +18,6 @@ Beleška za sledećeg programera. Stanje 1. 1. 2027. Osnova je 3.0.1.
 
 ## Tema 2.7.6
 - Oznaka „Izrada …” na strani proizvoda čita rok iz karakteristika. `BUMBARU_THEME_VERSION` usklađen (bio 2.6.5).
+
+## 3.2.1 (1. 1. 2027)
+Na poklopcu držača je hrastova grančica sa zvezdom (bež + žuta, 0,8 mm), deo je poklopac.json. Natpis je spušten i malo manji (MESTO.poklopac i MX u jaslice.js moraju da budu isti). Migracija 321 osvežava nacrte PK-06 i PK-07, objavljene ne dira.
