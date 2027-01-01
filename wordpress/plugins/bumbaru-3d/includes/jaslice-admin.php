@@ -1,8 +1,8 @@
 <?php
 /**
  * Božićni stalak sa podmetačima, administracija: strana „Skini 3MF (ZIP)” sklapa sve što se štampa za jednu stavku.
- * Gotovi delovi (scena, stalak, podmetači) su u assets/jaslice/3mf, a pločica sa prezimenom se pravi u pregledaču
- * (assets/jaslice-3mf.js). ZIP ima i UPUTSTVO.txt sa bojama po delu.
+ * Gotovi delovi (scena, stalak, podmetači) su u assets/jaslice/3mf, a pločica ili poklopac sa prezimenom se pravi u pregledaču
+ * (assets/jaslice-3mf.js). ZIP ima folder „ploce” (raspoređeno, najviše 4 boje po ploči), „pojedinacno” i UPUTSTVO.txt.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -29,7 +29,7 @@ function bumbaru_ja_opis( $raw ) {
 	$o = array();
 	if ( ! empty( $raw['stalak'] ) ) {
 		$s   = bumbaru_ja_scene();
-		$o[] = ! empty( $raw['obe'] ) ? 'obe scene' : $s[ $raw['scena'] ]['naziv'];
+		$o[] = 2 === (int) $raw['stalak'] ? 'držač' : ( ! empty( $raw['obe'] ) ? 'obe scene' : $s[ $raw['scena'] ]['naziv'] );
 		$o[] = $raw['prezime'];
 	}
 	$o[] = count( $raw['podmetaci'] ) . ' podmetača';
@@ -39,7 +39,9 @@ function bumbaru_ja_opis( $raw ) {
 /** Fajlovi iz assets/jaslice/3mf za izbor kupca (bez pločice sa prezimenom). */
 function bumbaru_ja_fajlovi( $raw ) {
 	$f = array();
-	if ( ! empty( $raw['stalak'] ) ) {
+	if ( ! empty( $raw['stalak'] ) && 2 === (int) $raw['stalak'] ) {
+		$f[] = 'drzac-telo';
+	} elseif ( ! empty( $raw['stalak'] ) ) {
 		foreach ( bumbaru_ja_scene() as $id => $s ) {
 			if ( ! empty( $raw['obe'] ) || $id === $raw['scena'] ) {
 				$f = array_merge( $f, $s['fajl'] );
@@ -105,6 +107,10 @@ add_action( 'admin_post_bumbaru_ja_3mf', function () {
 			$raw['prezime'] = $p;
 			$raw['pismo']   = bumbaru_ja_pismo( $p );
 		}
+		if ( isset( $_GET['drzac'] ) ) {
+			$raw['stalak'] = 2;
+			$naslov        = 'Proba: držač i svih 12 podmetača';
+		}
 		$raw['font'] = isset( $_GET['font'] ) && 'klasicni' === $_GET['font'] ? 'klasicni' : 'pisani';
 	}
 	// phpcs:enable
@@ -116,9 +122,13 @@ add_action( 'admin_post_bumbaru_ja_3mf', function () {
 			wp_die( 'Stavka nije nađena.' );
 		}
 		$raw    = $r;
+		if ( ! empty( $raw['stalak'] ) ) {
+			$raw['stalak'] = (int) $raw['stalak'];
+		}
 		$sa     = true;
 		$kom    = max( 1, (int) $it->get_quantity() );
-		$fajl   = 'JS-' . $o->get_order_number();
+		$vrsta  = array( 'podmetaci', 'dekoracija', 'drzac' );
+		$fajl   = $o->get_order_number() . '-' . $vrsta[ (int) $raw['stalak'] ] . '-' . $iid;
 		$naslov = 'Porudžbina #' . $o->get_order_number() . ' · ' . bumbaru_ja_opis( $raw ) . ( $kom > 1 ? ' · ' . $kom . ' kom' : '' );
 	}
 	$boje = array(
@@ -161,8 +171,8 @@ add_action( 'admin_post_bumbaru_ja_3mf', function () {
 	<h1><?php echo esc_html( $naslov ); ?></h1>
 	<button type="button" data-skini disabled>Skini ZIP za štampu</button>
 	<p class="st" data-st role="status">Pripremam fajlove…</p>
-	<?php if ( ! empty( $raw['stalak'] ) ) : ?><h2>Pločica sa prezimenom</h2><div data-ploca></div><?php endif; ?>
-	<h2>Šta se štampa</h2>
+	<?php if ( ! empty( $raw['stalak'] ) ) : ?><h2>Natpis</h2><div data-ploca></div><?php endif; ?>
+	<h2>Ploče</h2>
 	<table data-tab></table>
 </main>
 <script src="<?php echo esc_url( $u . 'gen/vendor/clipper.js' . $v ); ?>"></script>
@@ -178,42 +188,58 @@ add_action( 'admin_post_bumbaru_ja_3mf', function () {
 	var BASE = <?php echo wp_json_encode( $u . 'jaslice/' ); ?>, V = <?php echo wp_json_encode( $v ); ?>, IME = <?php echo wp_json_encode( $fajl ); ?>;
 	var FONT = <?php echo wp_json_encode( array( 'pisani' => $u . 'slovo/fontovi/Pacifico.ttf' . $v, 'klasicni' => $u . 'jaslice/Kurale-Regular.ttf' . $v ) ); ?>;
 	var OZN = <?php echo wp_json_encode( array( 'url' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'bumbaru_ja' ), 'porudzbina' => $oid, 'stavka' => $iid ) ); ?>;
+	var KOCKA = RAW.stalak === 2, KOM = <?php echo (int) min( 20, $kom ); ?>;
 	var G = BumbaruGen, q = function (s) { return document.querySelector(s); }, zip = null, mere = {};
 	var uzmi = function (u) { return fetch(u + V).then(function (r) { if (!r.ok) throw new Error(u.split('/').pop() + ' (' + r.status + ')'); return r; }); };
 	var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
 	var font = RAW.stalak ? new Promise(function (ok, no) { opentype.load(FONT[RAW.font] || FONT.pisani, function (e, f) { if (e) no(e); else ok(f); }); }) : null;
 	Promise.all([
-		Promise.all(FAJLOVI.map(function (f) { return uzmi(BASE + '3mf/' + f + '.3mf').then(function (r) { return r.arrayBuffer(); }).then(function (b) { return { name: IME + '/' + f + '.3mf', data: new Uint8Array(b) }; }); })),
+		Promise.all(FAJLOVI.map(function (f) { return uzmi(BASE + '3mf/' + f + '.3mf').then(function (r) { return r.arrayBuffer(); }).then(function (b) { return { f: f, data: new Uint8Array(b) }; }); })),
 		uzmi(BASE + 'mere.json').then(function (r) { return r.json(); }),
-		RAW.stalak ? uzmi(BASE + 'plocica.json').then(function (r) { return r.json(); }) : null, font
+		RAW.stalak ? uzmi(BASE + (KOCKA ? 'poklopac.json' : 'plocica.json')).then(function (r) { return r.json(); }) : null, font
 	]).then(function (r) {
-		var svi = r[0], M = {}, opis = [];
+		var J = BumbaruJaslice3MF, boja = function (id) { return BOJE[id]; }, nat = null, M = {}, opis = [];
 		FAJLOVI.forEach(function (f) { M[f] = r[1][f.replace('podmetac-', '')] || {}; });
 		if (RAW.stalak) {
-			var p = BumbaruJaslice3MF.napravi(RAW, r[2], r[3], function (id) { return BOJE[id]; }), naz = 'plocica-' + RAW.prezime.replace(/\s+/g, '-');
-			svi.push({ name: IME + '/' + naz + '.3mf', data: p.bajtovi });
-			var m = BumbaruFil.izmeri(p.items); M[naz] = {};
-			Object.keys(m).forEach(function (k) { M[naz][k] = [m[k].mm3, m[k].mm2]; });
-			q('[data-ploca]').innerHTML = plocica(p.items[0].delovi[p.items[0].delovi.length - 1]);
-			if (p.visina < 6) opis.push('Prezime je sitno (slova ' + p.visina.toFixed(1).replace('.', ',') + ' mm). Proverite prvi sloj natpisa.');
+			nat = J.natpis(KOCKA ? 'poklopac' : 'plocica', RAW, r[2], r[3], boja);
+			var m = BumbaruFil.izmeri([nat]); M[nat.naziv] = {};
+			Object.keys(m).forEach(function (k) { M[nat.naziv][k] = [m[k].mm3, m[k].mm2]; });
+			q('[data-ploca]').innerHTML = slika(nat.delovi[nat.delovi.length - 1]);
+			if (nat.visina < 6) opis.push('Prezime je sitno (slova ' + nat.visina.toFixed(1).replace('.', ',') + ' mm). Proverite prvi sloj natpisa.');
 		}
-		var red = '';
 		Object.keys(M).forEach(function (f) {
-			var b = Object.keys(M[f]);
-			b.forEach(function (k) { if (!mere[k]) mere[k] = { naziv: BOJE[k].naziv, mm3: 0, mm2: 0 }; mere[k].mm3 += M[f][k][0]; mere[k].mm2 += M[f][k][1]; });
-			red += '<tr><td>' + esc(f) + '</td><td>' + b.map(function (k) { return '<span class="b"><i style="background:' + BOJE[k].hex + '"></i>' + BOJE[k].naziv + '</span>'; }).join('') + '</td></tr>';
+			Object.keys(M[f]).forEach(function (k) { if (!mere[k]) mere[k] = { naziv: BOJE[k].naziv, mm3: 0, mm2: 0 }; mere[k].mm3 += M[f][k][0]; mere[k].mm2 += M[f][k][1]; });
 		});
-		q('[data-tab]').innerHTML = red;
-		var t = ['PRE ŠTAMPE', '', 'Svi delovi: PLA, sloj 0,2 mm, dizna 0,4, 2 zida, ispuna 15 %, bez podrške.', 'Boje se menjaju tek u reljefu (poslednja 0,8 mm). Više ploča ili podmetača na jednoj ploči = manje zamena boje.', RAW.stalak ? 'Stalak se štampa na leđima. Scenu ubacite odozgo u proreze: pozadina ide u zadnji, a prednja ploča u prvi prorez.' : '', RAW.stalak ? 'Pločica sa prezimenom ide spreda, na 4 čepa. Prvo probajte da li čepovi ulaze, pa zalepite.' : '', '', 'BOJE PO DELU', ''];
-		Object.keys(M).forEach(function (f) { t.push(f + ': ' + Object.keys(M[f]).map(function (k) { return BOJE[k].naziv; }).join(', ')); });
-		svi.push({ name: IME + '/UPUTSTVO.txt', data: '\ufeff' + t.join('\r\n') });
-		zip = G.zip(svi);
-		q('[data-st]').textContent = ['Spremno: ' + (svi.length - 1) + ' fajlova za štampu.'].concat(opis).join(' ');
-		q('[data-skini]').disabled = false;
+		return Promise.all(r[0].map(function (x) { return J.procitaj(x.f, x.data, boja); })).then(function (del) {
+			if (nat) del.push(nat);
+			var sve = [], svi = [], t, red = '';
+			for (var i = 0; i < KOM; i++) sve = sve.concat(del);
+			var P = J.slozi(sve), ime = function (b) { return b.map(function (k) { return BOJE[k].naziv; }).join(', '); };
+			t = ['PRE ŠTAMPE', '', 'U folderu „ploce” je sve što treba, već raspoređeno. Jedan fajl = jedna ploča, najviše 4 boje.', 'Folder „pojedinacno” služi samo ako neki deo štampate ponovo.', 'PLA, sloj 0,2 mm, dizna 0,4, 2 zida, ispuna 15 %, bez podrške.', 'Boje se menjaju tek u reljefu, poslednjih 0,8 mm.'];
+			if (KOCKA) t.push('Držač: telo je celo braon. Poklopac sa prezimenom legne u udubljenje odozgo. Zalepite ga sa par kapi ili ga ostavite da se skida.');
+			else if (RAW.stalak) t.push('Stalak se štampa na leđima. Scenu ubacite odozgo u proreze: pozadina ide u zadnji, a prednja ploča u prvi prorez.', 'Pločica sa prezimenom ide spreda, na 4 čepa. Prvo probajte da li čepovi ulaze, pa zalepite.');
+			t.push('', 'PLOČE (boje su redom kojim idu u ACE)', '');
+			P.forEach(function (p, i) {
+				var kol = {}; p.stavke.forEach(function (n) { kol[n] = (kol[n] || 0) + 1; });
+				var l = Object.keys(kol).map(function (n) { return (kol[n] > 1 ? kol[n] + ' × ' : '') + n; }).join(', ');
+				svi.push({ name: IME + '/ploce/' + p.naziv + '.3mf', data: G.to3MF(p.items, { naslov: IME + ' ' + p.naziv }) });
+				t.push((i + 1) + '. ' + l + '  |  ' + ime(p.boje));
+				red += '<tr><td><strong>' + (i + 1) + '</strong></td><td>' + esc(l) + '</td><td>' + p.boje.map(function (k) { return '<span class="b"><i style="background:' + BOJE[k].hex + '"></i>' + BOJE[k].naziv + '</span>'; }).join('') + '</td></tr>';
+			});
+			r[0].forEach(function (x) { svi.push({ name: IME + '/pojedinacno/' + x.f + '.3mf', data: x.data }); });
+			if (nat) svi.push({ name: IME + '/pojedinacno/' + nat.naziv + '.3mf', data: G.to3MF([Object.assign({ x: 125, y: 125 }, nat)], { naslov: nat.naziv }) });
+			svi.push({ name: IME + '/UPUTSTVO.txt', data: '\ufeff' + t.join('\r\n') });
+			q('[data-tab]').innerHTML = red;
+			zip = G.zip(svi);
+			q('[data-st]').textContent = ['Spremno, ploča za štampu: ' + P.length + '.'].concat(opis).join(' ');
+			q('[data-skini]').disabled = false;
+		});
 	}).catch(function (e) { q('[data-st]').textContent = 'ZIP nije napravljen: ' + e.message + '. Osvežite stranu.'; });
-	function plocica(n) {
+	function slika(n) {
 		var d = n.oblik.map(function (e) { return [e.outer].concat(e.holes).map(function (r) { return 'M' + r.map(function (p) { return p[0].toFixed(2) + ' ' + (-p[1]).toFixed(2); }).join('L') + 'Z'; }).join(''); }).join('');
-		return '<svg viewBox="-102 -42 204 44" role="img" aria-label="Natpis na pločici"><rect x="-100" y="-40" width="200" height="40" fill="#7A5236"/><rect x="-50.5" y="-35" width="101" height="32" fill="#4E321F"/><path d="' + d + '" fill="#D9C3A0" fill-rule="evenodd"/></svg>';
+		return (KOCKA
+			? '<svg viewBox="-102 -54 204 110" role="img" aria-label="Poklopac sa natpisom"><path d="M-52-51H52V51H15A15 15 0 0 0-15 51H-52Z" fill="#7A5236"/>'
+			: '<svg viewBox="-102 -42 204 44" role="img" aria-label="Natpis na pločici"><rect x="-100" y="-40" width="200" height="40" fill="#7A5236"/><rect x="-50.5" y="-35" width="101" height="32" fill="#4E321F"/>') + '<path d="' + d + '" fill="#D9C3A0" fill-rule="evenodd"/></svg>';
 	}
 	q('[data-skini]').addEventListener('click', function () {
 		if (!zip) return;

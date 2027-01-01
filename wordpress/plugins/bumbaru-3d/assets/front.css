@@ -266,6 +266,7 @@ body:has(form.is-set) .sbar { display: none !important; }
 .tpl-product .slide.ja-slide { background: #E9DAC0; }
 .ja-stage { position: absolute; inset: 0; display: flex; flex-direction: column; }
 .ja-samo .ja-stage { justify-content: center; }
+.tpl-product .slide.ja-kocka { background: #E8D9BF; }
 .ja-slika { position: relative; flex: none; width: 100%; aspect-ratio: 1200 / 760; }
 .ja-slika::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14%; background: linear-gradient(rgba(233, 218, 192, 0), #E9DAC0); }
 .tpl-product .ja-slika img, .tpl-product .slide.live .ja-slika svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }

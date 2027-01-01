@@ -1,7 +1,7 @@
 <?php
 /**
  * Božićni stalak sa podmetačima (tip „jaslice”): scena, prezime porodice i šest podmetača po izboru.
- * Isti tip radi i bez stalka: kupac bira samo šest podmetača (config jaslice.stalak = 0).
+ * config jaslice.stalak: 1 = stalak sa scenom, 2 = jednostavan držač sa prezimenom na poklopcu, 0 = samo podmetači.
  *
  * Scene su ploče koje se ubacuju u proreze na stalku, pa ista osnova prima obe scene (doplata za drugu).
  * Pregled crta assets/jaslice.js; slike, fontovi i 3MF delovi su u assets/jaslice/.
@@ -57,18 +57,18 @@ function bumbaru_ja_fontovi() {
 }
 
 const BUMBARU_JA_KOM = 6;
-const BUMBARU_JA_MAX = 14;
+const BUMBARU_JA_MAX = 18;
 
 /** Podešavanje iz _bu_config. */
 function bumbaru_ja_parse( $raw ) {
 	$raw = is_array( $raw ) ? $raw : array();
 	return array(
-		'stalak'      => isset( $raw['stalak'] ) ? (int) (bool) $raw['stalak'] : 1,
+		'stalak'      => isset( $raw['stalak'] ) ? max( 0, min( 2, (int) $raw['stalak'] ) ) : 1,
 		'druga_scena' => isset( $raw['druga_scena'] ) ? max( 0, (float) $raw['druga_scena'] ) : 790,
 	);
 }
 
-/** Prezime: slova, razmak, crtica i apostrof; najviše 14 znakova. */
+/** Prezime: slova, razmak, crtica i apostrof; najviše 18 znakova. */
 function bumbaru_ja_prezime( $v ) {
 	$v = preg_replace( '/[^\p{L}\p{M} \-\']/u', '', wp_strip_all_tags( (string) $v ) );
 	$v = trim( preg_replace( '/\s+/u', ' ', (string) $v ) );
@@ -96,16 +96,22 @@ function bumbaru_ja_choice( $product, $get ) {
 			$iz[] = $m;
 		}
 	}
-	if ( $cfg['stalak'] ) {
+	if ( 1 === $cfg['stalak'] ) {
 		$scene = bumbaru_ja_scene();
 		$sc    = sanitize_key( (string) $get( 'scena', 'rodjenje' ) );
 		if ( ! isset( $scene[ $sc ] ) ) {
 			return new WP_Error( 'scena', 'Izaberite scenu.' );
 		}
-		$obe = (bool) $get( 'obe', false );
+		$obe     = (bool) $get( 'obe', false );
+		$lines[] = array( 'Scena', $obe ? implode( ' + ', wp_list_pluck( $scene, 'naziv' ) ) : $scene[ $sc ]['naziv'] );
+		$raw     = array_merge( $raw, array( 'scena' => $sc, 'obe' => $obe ? 1 : 0 ) );
+		$doplata = $obe ? $cfg['druga_scena'] : 0;
+	}
+	if ( $cfg['stalak'] ) {
+		$gde = 2 === $cfg['stalak'] ? 'držaču' : 'stalku';
 		$pr  = bumbaru_ja_prezime( $get( 'prezime', '' ) );
 		if ( '' === $pr ) {
-			return new WP_Error( 'prezime', 'Upišite prezime koje štampamo na stalku.' );
+			return new WP_Error( 'prezime', 'Upišite prezime koje štampamo na ' . $gde . '.' );
 		}
 		$pi = bumbaru_ja_pismo( $pr );
 		if ( '' === $pi ) {
@@ -113,11 +119,9 @@ function bumbaru_ja_choice( $product, $get ) {
 		}
 		$fo      = 'klasicni' === $get( 'font', 'pisani' ) ? 'klasicni' : 'pisani';
 		$natpis  = ( 'cir' === $pi ? 'Породица ' : 'Porodica ' ) . $pr;
-		$lines[] = array( 'Scena', $obe ? implode( ' + ', wp_list_pluck( $scene, 'naziv' ) ) : $scene[ $sc ]['naziv'] );
 		$lines[] = array( 'Natpis', $natpis );
 		$lines[] = array( 'Slova', bumbaru_ja_fontovi()[ $fo ] );
-		$raw     = array_merge( $raw, array( 'scena' => $sc, 'obe' => $obe ? 1 : 0, 'prezime' => $pr, 'pismo' => $pi, 'font' => $fo ) );
-		$doplata = $obe ? $cfg['druga_scena'] : 0;
+		$raw     = array_merge( $raw, array( 'prezime' => $pr, 'pismo' => $pi, 'font' => $fo ) );
 	}
 	if ( BUMBARU_JA_KOM !== count( $iz ) ) {
 		return new WP_Error( 'podmetaci', 'Izaberite šest podmetača. Sada ih je ' . count( $iz ) . '.' );
@@ -136,8 +140,13 @@ function bumbaru_ja_slide( $product ) {
 	$cfg = bumbaru_config( $product )['jaslice'];
 	$u   = BUMBARU3D_URL . 'assets/jaslice/';
 	$v   = '?v=' . BUMBARU3D_VERSION;
-	$o   = '<div class="slide live ja-slide' . ( $cfg['stalak'] ? '' : ' ja-samo' ) . '" data-slide="live"><span class="badge live-badge"><i class="dotlive"></i>Pregled uživo</span><div class="ja-stage">';
-	if ( $cfg['stalak'] ) {
+	$o   = '<div class="slide live ja-slide' . ( 1 === $cfg['stalak'] ? '' : ( $cfg['stalak'] ? ' ja-kocka' : ' ja-samo' ) ) . '" data-slide="live"><span class="badge live-badge"><i class="dotlive"></i>Pregled uživo</span><div class="ja-stage">';
+	if ( 2 === $cfg['stalak'] ) {
+		// slika je snimljena odozgo pod 50° bez perspektive, pa je natpis samo spljošten (JA_SY u jaslice.js)
+		$o .= '<div class="ja-slika"><img src="' . esc_url( $u . 'k3.webp' . $v ) . '" alt="Držač sa šest podmetača i natpisom na poklopcu" width="1200" height="760" />'
+			. '<svg viewBox="0 0 1200 760" aria-hidden="true"><g fill="#E3CDA9" text-anchor="middle"><text data-ja-t1></text><text data-ja-t2></text></g></svg></div>';
+	}
+	if ( 1 === $cfg['stalak'] ) {
 		$o    .= '<div class="ja-slika">';
 		$prva  = true;
 		foreach ( bumbaru_ja_scene() as $id => $s ) {
@@ -165,10 +174,10 @@ function bumbaru_ja_fields( $product ) {
 		'cena'    => bumbaru_eff( $product, bumbaru_base_price( $product ) ),
 		'kom'     => BUMBARU_JA_KOM,
 		'motivi'  => $mot,
-		'pocetni' => $cfg['stalak'] ? array( 'ovca', 'magarac', 'golub', 'badnjak', 'kolac', 'manastir' ) : array( 'ovca', 'vo', 'golub', 'badnjak', 'kolac', 'vino' ),
+		'pocetni' => 1 === $cfg['stalak'] ? array( 'ovca', 'magarac', 'golub', 'badnjak', 'kolac', 'manastir' ) : array( 'golub', 'zec', 'manastir', 'badnjak', 'kolac', 'vo' ),
 	);
 	$o = '<div class="ja-cfg" data-jaslice="' . esc_attr( wp_json_encode( $data ) ) . '">';
-	if ( $cfg['stalak'] ) {
+	if ( 1 === $cfg['stalak'] ) {
 		$o .= '<fieldset class="field"><legend class="flabel">Scena</legend><div class="ja-scene">';
 		$i  = 0;
 		foreach ( bumbaru_ja_scene() as $id => $s ) {
@@ -179,9 +188,11 @@ function bumbaru_ja_fields( $product ) {
 			$o .= '<label class="ja-obe"><input type="checkbox" name="ja_obe" value="1" /><span><strong>Dodajte i drugu scenu, ' . esc_html( bumbaru_din( $data['doplata'] ) ) . '</strong><small>Ide u isti stalak: izvadite jednu, ubacite drugu.</small></span></label>';
 		}
 		$o .= '</fieldset>';
+	}
+	if ( $cfg['stalak'] ) {
 		$o .= '<div class="field"><label for="f-ja-prezime">Prezime porodice</label>'
 			. '<input id="f-ja-prezime" class="input" name="ja_prezime" maxlength="' . BUMBARU_JA_MAX . '" placeholder="npr. Petrović ili Петровић" autocomplete="off" spellcheck="false" data-ja-prezime />'
-			. '<p class="hint"><span data-ja-err-p>Na stalku piše „Porodica” i vaše prezime.</span><span data-ja-cnt>0/' . BUMBARU_JA_MAX . '</span></p></div>';
+			. '<p class="hint"><span data-ja-err-p>Pišemo „Porodica” i vaše prezime.</span><span data-ja-cnt>0/' . BUMBARU_JA_MAX . '</span></p></div>';
 		$o .= '<fieldset class="field"><legend class="flabel">Pismo</legend><div class="chips">'
 			. '<label class="chip"><input type="radio" name="ja_pismo" value="lat" checked />Latinica</label>'
 			. '<label class="chip"><input type="radio" name="ja_pismo" value="cir" /><span lang="sr-Cyrl">Ћирилица</span></label></div></fieldset>';
