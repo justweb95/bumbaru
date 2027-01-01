@@ -9,7 +9,7 @@
   var val = function (n) { var r = box.querySelector('input[name="' + n + '"]:checked'); return r ? r.value : ''; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var din = function (n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' din'; };
-  var iz = D.pocetni.slice(), pr = $('[data-ja-prezime]'), poruka = '';
+  var iz = D.pocetni.slice(), GDE = D.stalak === 2 ? 'držaču' : 'stalku', JA_Y0 = 311.2, pr = $('[data-ja-prezime]'), poruka = '';
 
   // ——— pismo: prezime se samo prebaci ———
   var L2C = { 'lj': 'љ', 'nj': 'њ', 'dž': 'џ', a: 'а', b: 'б', c: 'ц', 'č': 'ч', 'ć': 'ћ', d: 'д', 'đ': 'ђ', e: 'е', f: 'ф', g: 'г', h: 'х', i: 'и', j: 'ј', k: 'к', l: 'л', m: 'м', n: 'н', o: 'о', p: 'п', r: 'р', s: 'с', 'š': 'ш', t: 'т', u: 'у', v: 'в', z: 'з', 'ž': 'ж' };
@@ -20,8 +20,18 @@
 
   var FN = { pisani: 'BumbaruJaPisani', klasicni: 'BumbaruJaKlasicni' }, cv = document.createElement('canvas').getContext('2d');
   // 80 jedinica = 15 mm slova, 213 = 40 mm širine: isto kao na odštampanoj pločici (jaslice-3mf.js)
-  function natpis(el, t, f) {
+  // držač (stalak 2): mere iz MESTO.poklopac u jaslice-3mf.js; kamera gleda pod 50°, 5,6 tačaka po mm
+  var KX = 5.6, KY = KX * Math.sin(50 * Math.PI / 180), MX = [[15, 60, 18], [27, 90, -14]];
+  function natpis(el, t, f, i) {
     cv.font = '100px ' + FN[f];
+    if (D.stalak === 2) {
+      var m = MX[i], e = Math.min(m[0], m[1] / (cv.measureText(t).width || 1) * 100);
+      el.setAttribute('font-family', FN[f]); el.setAttribute('font-size', e.toFixed(2));
+      el.setAttribute('stroke', '#E3CDA9'); el.setAttribute('stroke-width', f === 'klasicni' ? 0.4 : 0.2);
+      el.setAttribute('transform', 'translate(600 ' + (JA_Y0 - m[2] * KY).toFixed(1) + ') scale(' + KX + ' ' + KY.toFixed(3) + ')');
+      el.textContent = t;
+      return i ? e * 4 : 99;
+    }
     var v = Math.min(80, 213 / (cv.measureText(t).width || 1) * 100);
     el.setAttribute('font-family', FN[f]); el.setAttribute('font-size', v.toFixed(1));
     el.setAttribute('stroke', '#E3CDA9'); el.setAttribute('stroke-width', f === 'klasicni' ? 1.3 : 0.4);
@@ -33,12 +43,12 @@
       var sc = val('ja_scena'), cir = val('ja_pismo') === 'cir', f = val('ja_font') || 'pisani', t = pr.value.trim();
       document.querySelectorAll('[data-ja-sc]').forEach(function (i) { var on = i.getAttribute('data-ja-sc') === sc; i.classList.toggle('off', !on); if (on) i.removeAttribute('aria-hidden'); else i.setAttribute('aria-hidden', 'true'); });
       var uz = t || (cir ? 'Петровић' : 'Petrović'), t2 = q('[data-ja-t2]');
-      natpis(q('[data-ja-t1]'), cir ? 'Породица' : 'Porodica', f);
-      var v = natpis(t2, uz, f);
+      natpis(q('[data-ja-t1]'), cir ? 'Породица' : 'Porodica', f, 0);
+      var v = natpis(t2, uz, f, 1);
       t2.setAttribute('opacity', t ? 1 : 0.55);
       box.querySelectorAll('[data-ja-uzorak]').forEach(function (s) { s.textContent = t || (cir ? 'Породица' : 'Porodica'); });
       $('[data-ja-cnt]').textContent = pr.value.length + '/' + pr.maxLength;
-      if (!pr.classList.contains('is-err')) $('[data-ja-err-p]').textContent = v < 32 ? 'Dugo prezime ispada sitno. Probajte druga slova ili drugo pismo.' : 'Na stalku piše „' + (cir ? 'Породица' : 'Porodica') + '” i vaše prezime.';
+      if (!pr.classList.contains('is-err')) $('[data-ja-err-p]').textContent = v < 32 ? 'Dugo prezime ispada sitno. Probajte druga slova ili drugo pismo.' : 'Na ' + GDE + ' piše „' + (cir ? 'Породица' : 'Porodica') + '” i vaše prezime.';
     }
     var h = '';
     for (var i = 0; i < D.kom; i++) h += iz[i] ? '<img src="' + esc(D.motivi[iz[i]].s) + '" alt="' + esc(D.motivi[iz[i]].n) + '" width="360" height="360" />' : '<i></i>';
@@ -88,7 +98,7 @@
 
   function proveri() {
     if (D.stalak && !pr.value.trim()) {
-      pr.classList.add('is-err'); $('[data-ja-err-p]').textContent = 'Upišite prezime koje štampamo na stalku.';
+      pr.classList.add('is-err'); $('[data-ja-err-p]').textContent = 'Upišite prezime koje štampamo na ' + GDE + '.';
       pr.scrollIntoView({ behavior: 'smooth', block: 'center' }); pr.focus({ preventScroll: true });
       return null;
     }
@@ -103,9 +113,11 @@
   }
   function linije(st) {
     var out = [];
-    if (D.stalak) {
+    if (D.stalak === 1) {
       var naz = {}; box.querySelectorAll('input[name="ja_scena"]').forEach(function (r) { naz[r.value] = r.parentNode.querySelector('strong').textContent; });
       out.push('Scena: ' + (st.obe ? Object.keys(naz).map(function (k) { return naz[k]; }).join(' + ') : naz[st.scena]));
+    }
+    if (D.stalak) {
       out.push('Natpis: ' + (val('ja_pismo') === 'cir' ? 'Породица ' : 'Porodica ') + st.prezime, 'Slova: ' + (st.font === 'klasicni' ? 'Klasična' : 'Pisana'));
     }
     out.push('Podmetači: ' + st.podmetaci.map(function (k) { return D.motivi[k].n; }).join(', '));
