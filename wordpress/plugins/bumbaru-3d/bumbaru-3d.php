@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Bumbaru 3D
  * Description:       Generator 3MF/STL modela za štampu, sajt na srpskom (latinica), konfiguratori proizvoda (ukras sa imenom, porodični set, privesci sa imenom u 5 stilova, slavske modlice i slavski set, CS2 mapa u ramu, F1 i MotoGP staza u ramu, slovo za bebu, božićni stalak sa podmetačima, izbor boja i motiva sa popustom, komplet, jelke sa zvezdicom), akcija za kategoriju, boje, početna strana prodavnice, filament na stanju sa potrošnjom iz 3MF-a, filamenti i kalkulator cene 3D štampe, uvoz proizvoda i podešavanje prodavnice (plaćanje pouzećem, Post Express, besplatna dostava od 2.500 din).
- * Version:           3.2.0
+ * Version:           3.2.1
  * Author:            Bumbaru
  * Requires at least: 6.5
  * Requires PHP:      7.4
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BUMBARU3D_VERSION', '3.2.0' );
+define( 'BUMBARU3D_VERSION', '3.2.1' );
 define( 'BUMBARU3D_FILE', __FILE__ );
 define( 'BUMBARU3D_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BUMBARU3D_URL', plugin_dir_url( __FILE__ ) );
@@ -102,7 +102,7 @@ add_action( 'init', function () {
 	bumbaru_migrate_278();
 	bumbaru_migrate_280();
 	bumbaru_migrate_290();
-	bumbaru_migrate_320();
+	bumbaru_migrate_321();
 	update_option( 'bumbaru3d_db', BUMBARU3D_VERSION );
 } );
 

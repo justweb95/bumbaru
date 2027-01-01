@@ -1061,21 +1061,21 @@ function bumbaru_migrate_290() {
 add_action( 'admin_init', 'bumbaru_migrate_290' );
 
 /**
- * 3.2.0: „Božićna dekoracija za sto sa prezimenom i podmetačima” (PK-06) i „Božićni podmetači za čaše sa držačem i prezimenom” (PK-07).
+ * 3.2.1 (ranije 3.2.0): „Božićna dekoracija za sto sa prezimenom i podmetačima” (PK-06) i „Božićni podmetači za čaše sa držačem i prezimenom” (PK-07).
  * Prave se iz data/products.json kao NACRTI, a postojeći nacrt iz 3.1.x se osveži. Objavljen proizvod se ne dira.
  * Ostali proizvodi, kategorije, cene i fotografije se ne diraju.
  */
-function bumbaru_migrate_320() {
-	if ( get_option( 'bumbaru_migrate_320' ) || ! function_exists( 'wc_get_product' ) || ! function_exists( 'bumbaru_import_product' ) ) {
+function bumbaru_migrate_321() {
+	if ( get_option( 'bumbaru_migrate_321' ) || ! function_exists( 'wc_get_product' ) || ! function_exists( 'bumbaru_import_product' ) ) {
 		return;
 	}
 	// Proizvode pravi samo jedno otvaranje sajta (brava 5 minuta), kao u 2.9.0.
-	$brava = (int) get_option( 'bumbaru_migrate_320_brava' );
+	$brava = (int) get_option( 'bumbaru_migrate_321_brava' );
 	if ( $brava && time() - $brava < 5 * MINUTE_IN_SECONDS ) {
 		return;
 	}
-	delete_option( 'bumbaru_migrate_320_brava' );
-	if ( ! add_option( 'bumbaru_migrate_320_brava', time(), '', false ) ) {
+	delete_option( 'bumbaru_migrate_321_brava' );
+	if ( ! add_option( 'bumbaru_migrate_321_brava', time(), '', false ) ) {
 		return;
 	}
 	$novi = array( 'PK-06', 'PK-07' );
@@ -1115,7 +1115,7 @@ function bumbaru_migrate_320() {
 	}
 	wp_cache_flush();
 	do_action( 'litespeed_purge_all' );
-	update_option( 'bumbaru_migrate_320', 1 );
-	delete_option( 'bumbaru_migrate_320_brava' );
+	update_option( 'bumbaru_migrate_321', 1 );
+	delete_option( 'bumbaru_migrate_321_brava' );
 }
-add_action( 'admin_init', 'bumbaru_migrate_320' );
+add_action( 'admin_init', 'bumbaru_migrate_321' );

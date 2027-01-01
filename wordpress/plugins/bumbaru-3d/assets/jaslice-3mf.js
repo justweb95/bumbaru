@@ -12,7 +12,7 @@
   // mm: em = visina slova, sir = najveća širina, x = sredina, y = osnovna linija
   var MESTO = {
     plocica: [{ em: 15, sir: 40, x: -75.5, y: 12.5 }, { em: 15, sir: 40, x: 75.5, y: 12.5 }],
-    poklopac: [{ em: 15, sir: 60, x: 0, y: 18 }, { em: 27, sir: 90, x: 0, y: -14 }]
+    poklopac: [{ em: 13.5, sir: 56, x: 0, y: 5 }, { em: 23.5, sir: 90, x: 0, y: -24 }]
   };
   var IME = { 'Tamno plava': 'tamno-plava', 'Bela': 'bela', 'Bež': 'bez', 'Braon': 'braon', 'Žuta': 'zuta', 'Zelena': 'zelena' };
   function area(r) { for (var a = 0, i = 0, n = r.length; i < n; i++) { var p = r[i], q = r[(i + 1) % n]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; }
