@@ -6,6 +6,8 @@
 defined( 'ABSPATH' ) || exit;
 $season  = bu_site( 'season' );
 $ribbon  = 'stalna' === $season ? bu_site( 'ribbon_stalna' ) : bu_site( 'ribbon_ng' );
+$rok     = bu_bozic_rok();
+$bozic   = 'bozic' === bu_pocetna_faza();
 $search  = bu_page_url( 'pretraga' );
 $cart    = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : '';
 $ak      = function_exists( 'bumbaru_akcija' ) ? bumbaru_akcija() : null;
@@ -37,7 +39,11 @@ $shop    = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( '
 		<?php if ( $ak ) : ?>
 			<a class="rib-akcija ak-on" href="<?php echo esc_url( $ak_url ); ?>"><?php echo bu_icon( 'gift', 16 ); ?><?php echo esc_html( $ak['naziv'] . ' −' . (float) $ak['procenat'] . '% do ' . bumbaru_datum_kratko( $ak['do'] ) ); ?></a><i class="dot opt ak-on" aria-hidden="true"></i>
 		<?php endif; ?>
-		<span class="rib-rok"><?php echo bu_icon( 'truck', 16 ); ?><?php echo esc_html( $ribbon ); ?></span>
+		<?php if ( $rok ) : ?>
+			<a class="rib-rok rib-bozic" href="<?php echo esc_url( bu_bozic_url() ); ?>" data-do="<?php echo esc_attr( $rok['iso'] ); ?>"><?php echo bu_icon( 'truck', 16 ); ?>Za Božić poručite do <?php echo esc_html( $rok['do'] ); ?></a>
+		<?php else : ?>
+			<span class="rib-rok"><?php echo bu_icon( 'truck', 16 ); ?><?php echo esc_html( $ribbon ); ?></span>
+		<?php endif; ?>
 		<?php if ( bu_site( 'ribbon_2' ) ) : ?>
 			<i class="dot opt opt2" aria-hidden="true"></i>
 			<span class="opt opt2"><?php echo bu_icon( 'cash', 16 ); ?><?php echo esc_html( bu_site( 'ribbon_2' ) ); ?></span>
@@ -66,6 +72,7 @@ $shop    = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( '
 			<?php if ( $ak ) : ?>
 				<a href="<?php echo esc_url( $ak_url ); ?>" class="nav-ak ak-on"<?php echo 'akcija' === $cur ? ' aria-current="page"' : ''; ?>><?php echo bu_icon( 'gift', 17 ); ?>Akcija −<?php echo esc_html( (float) $ak['procenat'] ); ?>%</a>
 			<?php endif; ?>
+			<?php if ( $bozic ) : ?><a href="<?php echo esc_url( bu_bozic_url() ); ?>" class="nav-bozic">Božić</a><?php endif; ?>
 			<a href="<?php echo esc_url( $kv_url ); ?>" class="nav-kviz"<?php echo 'kviz' === $cur ? ' aria-current="page"' : ''; ?>><?php echo bu_icon( 'sparkle', 17 ); ?>Nađi poklon</a>
 			<a href="<?php echo esc_url( $pm_url ); ?>"<?php echo 'po-meri' === $cur ? ' aria-current="page"' : ''; ?>>Po meri</a>
 		</nav>
@@ -136,6 +143,7 @@ $shop    = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( '
 			<?php if ( $ak ) : ?>
 				<a class="m-ak ak-on" href="<?php echo esc_url( $ak_url ); ?>"><?php echo bu_icon( 'gift', 22 ); ?><span><strong>Akcija −<?php echo esc_html( (float) $ak['procenat'] ); ?>%</strong><span class="small"><?php echo esc_html( $ak['naziv'] . ' do ' . bumbaru_datum_kratko( $ak['do'] ) ); ?></span></span></a>
 			<?php endif; ?>
+			<?php if ( $bozic ) : ?><a class="m-ak" href="<?php echo esc_url( bu_bozic_url() ); ?>"><?php echo bu_icon( 'star', 22 ); ?><span><strong>Božić</strong><span class="small">Modlice za česnicu i kolač</span></span></a><?php endif; ?>
 			<a class="m-kviz" href="<?php echo esc_url( $kv_url ); ?>"><?php echo bu_icon( 'sparkle', 22 ); ?><span><strong>Nađi poklon</strong><span class="small">Kviz od 20 sekundi</span></span></a>
 		</div>
 		<p class="m-lab">Kategorije</p>

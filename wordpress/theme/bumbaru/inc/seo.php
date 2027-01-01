@@ -68,10 +68,12 @@ function bu_seo_data() {
 	if ( $page_id && empty( $d['noindex'] ) ) {
 		$mt = (string) get_post_meta( $page_id, '_bu_seo_title', true );
 		$md = (string) get_post_meta( $page_id, '_bu_seo_desc', true );
-		if ( '' !== $mt ) {
+		// Početna van novogodišnje sezone: upisani novogodišnji naslov ustupa mesto sezonskom; vaš tekst ostaje.
+		$sez = is_front_page() && bu_pocetna_stari_seo( $mt );
+		if ( '' !== $mt && ! $sez ) {
 			$d['title'] = $mt;
 		}
-		if ( '' !== $md ) {
+		if ( '' !== $md && ! $sez ) {
 			$d['desc'] = $md;
 		}
 	}

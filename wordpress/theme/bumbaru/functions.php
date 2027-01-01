@@ -9,9 +9,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BUMBARU_THEME_VERSION', '2.7.6' );
+define( 'BUMBARU_THEME_VERSION', '2.8.0' );
 
 require_once __DIR__ . '/inc/template-tags.php';
+require_once __DIR__ . '/inc/pocetna.php';
 require_once __DIR__ . '/inc/seo.php';
 require_once __DIR__ . '/inc/woo.php';
 
